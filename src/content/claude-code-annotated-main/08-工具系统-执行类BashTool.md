@@ -7,7 +7,7 @@
 
 > 阅读时间：9 分钟。
 
-## 一、模块概述
+## 8.1　模块概述
 
 执行类工具是 Claude Code 中风险最高、功能最强的一类工具，直接在用户系统上运行任意命令。三个工具覆盖不同运行时：
 
@@ -17,7 +17,7 @@
 
 BashTool 是三者中最复杂的，拥有独立的安全检测层（`bashSecurity.ts`）、权限系统（`bashPermissions.ts`）、沙箱决策（`shouldUseSandbox.ts`）和语义分类（`commandSemantics.ts`）。整个 BashTool 安全子系统横跨 18 个文件，构成一个纵深防御体系。
 
-## 二、架构设计
+## 8.2　架构设计
 
 ### 2.1 核心类/接口/函数
 
@@ -103,7 +103,7 @@ call()
   └─ isImageOutput() → resizeShellImageOutput()  ← 图像输出处理
 ```
 
-## 三、BashTool 8 层安全检查体系
+## 8.3　BashTool 8 层安全检查体系
 
 BashTool 的安全设计是 Claude Code 中工程密度最高的子系统。8 层检查按顺序叠加，形成纵深防御（Defense in Depth）。
 
@@ -358,7 +358,7 @@ async function checkCompoundCommand(command: string, rules: PermissionRules) {
 | Linux  | seccomp + namespace| 系统调用过滤 + 文件系统隔离|
 | Windows| PowerShell 受限模式  | 执行策略 + AppContainer  |
 
-## 四、ToolUseContext 与工具运行时环境
+## 8.4　ToolUseContext 与工具运行时环境
 
 每次工具调用，框架都会传入一个 `ToolUseContext` 对象，携带该次调用的完整运行时状态。理解这个对象是理解 Claude Code 工具系统运行机制的关键。
 
@@ -497,7 +497,7 @@ context.setToolJSX(
 
 并发安全工具（`isConcurrencySafe = true`）可能多个同时运行，修改共享的对话历史会导致竞态条件（race condition）。因此框架强制：并发安全工具的 `contextModifier` 始终为 `null`。
 
-## 五、isConcurrencySafe 的 Fail-Closed 原则
+## 8.5　isConcurrencySafe 的 Fail-Closed 原则
 
 ### 5.1 并发安全标记
 
@@ -590,7 +590,7 @@ flowchart LR
     并行分区1 --> 串行 --> 并行分区2
 ```
 
-## 六、工具注册的 3 种加载策略
+## 8.6　工具注册的 3 种加载策略
 
 Claude Code 中工具不是统一静态注册的，而是根据环境、功能开关和运行时发现动态组合。
 
@@ -676,7 +676,7 @@ Feature Gate 工具   编译时决定  是    工具自定义             工具
 MCP 工具            运行时发现  N/A   强制 false（fail-closed）强制 null
 ```
 
-## 七、核心实现走读
+## 8.7　核心实现走读
 
 ### 7.1 关键流程
 
@@ -767,7 +767,7 @@ BashTool 是复杂命令执行子系统的门面，对模型隐藏了沙箱决�
 
 工具注册的三种加载策略（静态/Feature Gate/MCP 动态发现）是策略模式的应用，同一个"工具集合"接口由三种不同的加载策略实现，框架调用时无需感知具体加载方式。
 
-## 八、高频面试 Q&A
+## 8.8　高频面试 Q&A
 
 ### 设计决策题
 

@@ -9,7 +9,7 @@
 
 ---
 
-## 一、目标与最小可行架构
+## 28.1　目标与最小可行架构
 
 ### 什么是"轻颗粒 Agent 客户端"
 
@@ -97,7 +97,7 @@ flowchart TD
 
 ---
 
-## 二、核心组件拆解
+## 28.2　核心组件拆解
 
 ### 2.1 QueryLoop（核心驱动循环）
 
@@ -263,7 +263,7 @@ async function callModel(messages: Message[], tools: MinimalTool[], client: Anth
 
 ---
 
-## 三、逐步实现路径
+## 28.3　逐步实现路径
 
 以下是从零到可运行的分阶段路径，每个阶段结束后都可以独立运行验证。
 
@@ -338,7 +338,7 @@ rl.prompt()
 
 ---
 
-## 四、与 Claude Code 的差异权衡
+## 28.4　与 Claude Code 的差异权衡
 
 ### 你主动放弃的能力
 
@@ -376,7 +376,7 @@ async function confirmWrite(description: string): Promise<boolean> {
 
 ---
 
-## 五、进阶：可选扩展点
+## 28.5　进阶：可选扩展点
 
 ### 5.1 MCP 工具集成
 
@@ -421,7 +421,7 @@ async function confirmWrite(description: string): Promise<boolean> {
 
 ---
 
-## 六、高频 Q&A
+## 28.6　高频 Q&A
 
 ### 设计决策题
 

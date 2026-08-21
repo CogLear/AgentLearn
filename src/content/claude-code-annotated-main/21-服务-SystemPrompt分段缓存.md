@@ -7,7 +7,7 @@
 
 > 阅读时间：7 分钟。
 
-## 一、模块概述
+## 21.1　模块概述
 
 Claude Code 的系统提示不是一个静态字符串，而是在每次 API 调用前动态组装的**结构化文档**。其核心挑战是：
 
@@ -19,7 +19,7 @@ Claude Code 的系统提示不是一个静态字符串，而是在每次 API 调
 
 ---
 
-## 二、架构设计
+## 21.2　架构设计
 
 ### 2.1 分段缓存架构：Prompt 级别的 Memoization
 
@@ -106,7 +106,7 @@ QueryEngine.fetchSystemPromptParts()
 
 ---
 
-## 三、核心实现走读
+## 21.3　核心实现走读
 
 ### 3.1 SYSTEM_PROMPT_DYNAMIC_BOUNDARY 的缓存边界设计
 
@@ -303,7 +303,7 @@ return mcpInstructions
 
 ---
 
-## 四、高频面试 Q&A
+## 21.4　高频面试 Q&A
 
 ### 设计决策题
 

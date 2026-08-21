@@ -7,7 +7,7 @@
 
 > 阅读时间：6 分钟。
 
-## 一、模块概述
+## 22.1　模块概述
 
 Claude Code 的 UI 层并非直接操作终端转义序列，而是借助 **Ink** —— 一套将 React 组件模型移植到 CLI 环境的渲染引擎。`src/ink/` 目录包含 50 余个文件，实现了从 React 组件树到终端字符帧的完整渲染管线：自定义 React 协调器（`reconciler.ts`）、虚拟 DOM（`dom.ts`）、基于 Yoga 布局引擎的 Flexbox 排版（`layout/`）、字符输出缓冲（`output.ts`）以及终端差量渲染（`renderer.ts`）。
 
@@ -15,7 +15,7 @@ Claude Code 的 UI 层并非直接操作终端转义序列，而是借助 **Ink*
 
 ---
 
-## 二、架构设计
+## 22.2　架构设计
 
 ### 2.1 核心类/接口/函数
 
@@ -54,7 +54,7 @@ flowchart TD
 
 ---
 
-## 三、核心实现走读
+## 22.3　核心实现走读
 
 ### 3.1 关键流程
 
@@ -137,7 +137,7 @@ export default function createRenderer(node, stylePool) {
 
 ---
 
-## 四、高频面试 Q&A
+## 22.4　高频面试 Q&A
 
 ### 设计决策题
 

@@ -8,7 +8,7 @@
 > 阅读时间：6 分钟。
 
 
-## 全局状态（state）
+## 20.1　全局状态（state）
 
 ### 一、模块概述
 
@@ -290,7 +290,7 @@ if (newState.settings !== oldState.settings) {
 
 ---
 
-## Zod Schema 校验体系
+## 20.2　Zod Schema 校验体系
 
 ### 一、模块概述
 

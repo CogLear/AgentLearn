@@ -7,7 +7,7 @@
 
 > 阅读时间：8 分钟。
 
-## 一、模块概述
+## 18.1　模块概述
 
 `src/services/api/` 是 Claude Code 与外部 AI 接口交互的唯一出口。该层负责：
 
@@ -18,7 +18,7 @@
 
 该层对调用方透明——上层的 `QueryEngine` 只关心异步生成器接口，不感知底层是哪家云提供器。
 
-## 二、架构设计
+## 18.2　架构设计
 
 ### 2.1 核心类/接口/函数
 
@@ -63,7 +63,7 @@ flowchart TD
     H --> I[SSE 事件流 ➜ normalizeContentFromAPI\n➜ AsyncGenerator StreamEvent]
 ```
 
-## 三、核心实现走读
+## 18.3　核心实现走读
 
 ### 3.1 关键流程
 
@@ -337,7 +337,7 @@ API 服务层通过在请求参数中设置 `cache_control: { type: 'ephemeral' 
 - **策略模式**：重试判断（`shouldRetry`、`shouldRetry529`）通过查询源（`querySource`）区分前台/后台任务的重试策略。
 - **装饰器模式**：`buildFetch` 包装全局 `fetch`，透明注入追踪头。
 
-## 四、高频面试 Q&A
+## 18.4　高频面试 Q&A
 
 ### 设计决策题
 

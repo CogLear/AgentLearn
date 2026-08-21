@@ -35,14 +35,191 @@ export interface ProjectMeta {
 
 export const projects: ProjectMeta[] = [
   {
+    slug: 'opencode-book-main',
+    name: 'OpenCode 源码解析',
+    summary:
+      '22 章 + 3 附录的完整中文源码解析（v1.2.27）。Bun 运行时 + SolidJS TUI + Hono HTTP，100% 开源（MIT），Provider 无关的 Claude Code 替代品，4 大支柱：Agent / Session / 工具生态 / ACP 协议。',
+    tags: [
+      'open-source',
+      'bun',
+      'typescript',
+      'solidjs',
+      'opentui',
+      'hono',
+      'acp',
+      'mcp',
+      'provider-agnostic',
+      'mit-license',
+    ],
+    sourcePath: 'E:\\learning\\AgentLearn\\_inbox\\opencode-book-main',
+    readMinutes: 180,
+    order: 5,
+    parts: [
+      { name: '第一部分：宏观认知', chapters: [
+        { id: '01-overview' },
+        { id: '02-repo-structure' },
+        { id: '03-quick-start' },
+      ]},
+      { name: '第二部分：Agent 核心', chapters: [
+        { id: '04-agent' },
+        { id: '05-session' },
+        { id: '06-compaction' },
+      ]},
+      { name: '第三部分：工具集', chapters: [
+        { id: '07-file-tools' },
+        { id: '08-exec-tools' },
+        { id: '09-tool-registry' },
+      ]},
+      { name: '第四部分：Skills 系统', chapters: [
+        { id: '10-skill-arch' },
+        { id: '11-skill-custom' },
+      ]},
+      { name: '第五部分：ACP 协议', chapters: [
+        { id: '12-acp-design' },
+        { id: '13-acp-practice' },
+      ]},
+      { name: '第六部分：Server 与 Bus', chapters: [
+        { id: '14-server' },
+        { id: '15-bus' },
+      ]},
+      { name: '第七部分：高级功能', chapters: [
+        { id: '16-worktree' },
+        { id: '17-mcp' },
+        { id: '18-provider' },
+      ]},
+      { name: '第八部分：界面与生态', chapters: [
+        { id: '19-tui' },
+        { id: '20-desktop-web' },
+        { id: '21-plugin' },
+      ]},
+      { name: '第九部分：配置与生产化', chapters: [
+        { id: '22-config-deploy' },
+      ]},
+      { name: '附录', chapters: [
+        { id: 'appendix-a-reading-path' },
+        { id: 'appendix-b-tool-reference' },
+        { id: 'appendix-c-glossary' },
+      ]},
+    ],
+  },
+  {
+    slug: 'openclaw-analysis-main',
+    name: 'OpenClaw 源码分析',
+    summary:
+      '36 份 OpenClaw 完整源码分析（基于 2,664 个 TS 文件 / 52 个核心模块 / 35 插件 / 52 AI 技能）。多通道 AI Agent 平台，覆盖 40+ 通信渠道、Agent / Channels / Plugins / Gateway 全栈。',
+    tags: [
+      'multi-channel',
+      'agent-platform',
+      'typescript',
+      'bun-runtime',
+      'monorepo',
+      'discord',
+      'telegram',
+      'whatsapp',
+      'plugin-system',
+    ],
+    sourcePath: 'E:\\learning\\AgentLearn\\_inbox\\openclaw-analysis-main',
+    readMinutes: 180,
+    order: 4,
+    parts: [
+      { name: '第一部分：架构总览', chapters: [
+        { id: '01-OpenClaw 整体架构' },
+      ]},
+      { name: '第二部分：核心系统', chapters: [
+        { id: '02-300+ 文件的 Agent 核心' },
+        { id: '03-通道系统入门' },
+        { id: '04-渠道实现模块' },
+        { id: '05-Channels 插件' },
+        { id: '06-40+ 通信渠道综合' },
+        { id: '07-Telegram 频道模块' },
+        { id: '08-插件开发系统' },
+        { id: '09-API 与 Web 模块' },
+        { id: '10-核心网关模块' },
+        { id: '11-守护进程模块' },
+        { id: '12-配置系统模块' },
+        { id: '13-会话管理模块' },
+      ]},
+      { name: '第三部分：功能模块', chapters: [
+        { id: '14-Media Understanding 系统' },
+        { id: '15-媒体核心模块' },
+        { id: '16-浏览器控制系统' },
+        { id: '17-浏览器核心模块' },
+        { id: '18-配对、链接理解、Markdown、TTS' },
+        { id: '19-记忆系统' },
+        { id: '20-Cron 定时任务' },
+        { id: '21-配置向导模块' },
+        { id: '22-自动回复系统' },
+        { id: '23-路由 - Discord - TTS 综合' },
+        { id: '24-安全审计与防护' },
+        { id: '25-13 个生命周期钩子' },
+      ]},
+      { name: '第四部分：基础设施', chapters: [
+        { id: '26-命令行入口' },
+        { id: '27-终端 UI 模块' },
+        { id: '28-命令、日志、macOS、终端' },
+        { id: '29-进程管理与运行时' },
+        { id: '30-核心工具与类型' },
+        { id: '31-Infra 基础设施层' },
+        { id: '32-Providers 与 Web 模块' },
+      ]},
+      { name: '附录', chapters: [
+        { id: '附录A-扩展 - 技能 - 应用层' },
+        { id: '附录B-分析进度与文档导航' },
+        { id: '附录C-完成检查报告与质量验证' },
+      ]},
+    ],
+  },
+  {
     slug: 'pi-main',
     name: 'Pi Agent Harness',
     summary:
-      '多 runtime（TS + Python）模型无关的 agent 框架，强调可组合的 Tool / Skill / Extension。',
-    tags: ['agent-harness', 'multi-runtime', 'python', 'typescript'],
-    sourcePath: 'E:\\learning\\pi-main',
-    readMinutes: 14,
-    order: 3,
+      '17 章 + 序言的源码深度解析（v0.83.0）。九包分层 monorepo、pi-ai 统一 LLM 层、agent 循环、工具与会话树、AgentHarness 持久化、pi-tui 自研渲染、扩展系统、行为评估。',
+    tags: [
+      'agent-harness',
+      'multi-runtime',
+      'python',
+      'typescript',
+      'minimalist',
+      'session-tree',
+      'cbor-rpc',
+      'canvas-figs',
+    ],
+    sourcePath: 'E:\\learning\\AgentLearn\\_inbox\\pi-agent-from-source-main',
+    readMinutes: 120,
+    order: 2,
+    parts: [
+      { name: '第一部分：基础', chapters: [
+        { id: '01-架构总览——最小化 Agent 的设计哲学' },
+        { id: '02-与模型对话——pi-ai 统一 LLM 层' },
+      ]},
+      { name: '第二部分：Agent 核心', chapters: [
+        { id: '03-Agent 循环——两层嵌套的状态机' },
+        { id: '04-工具系统——从定义到执行' },
+        { id: '05-状态、消息与会话树' },
+      ]},
+      { name: '第三部分：持久化编排', chapters: [
+        { id: '06-AgentHarness——可持久化编排器' },
+        { id: '07-上下文压缩与分支摘要' },
+      ]},
+      { name: '第四部分：编码 Agent 产品', chapters: [
+        { id: '08-启动流水线——从 cli.ts 到模式分发' },
+        { id: '09-AgentSession——中央编排器' },
+        { id: '10-系统提示词与资源组装' },
+        { id: '11-三种运行模式' },
+      ]},
+      { name: '第五部分：终端界面', chapters: [
+        { id: '12-pi-tui——自研的差分渲染器' },
+        { id: '13-输入、键位与编辑器' },
+      ]},
+      { name: '第六部分：扩展与连接', chapters: [
+        { id: '14-扩展系统——扩展最小化核心' },
+        { id: '15-远程控制——守护进程、RPC 与协议' },
+      ]},
+      { name: '第七部分：质量与结语', chapters: [
+        { id: '16-行为评估——pi-evals' },
+        { id: '17-结语——最小化赌注' },
+      ]},
+    ],
   },
   {
     slug: 'deerflow-book-main',
@@ -52,7 +229,7 @@ export const projects: ProjectMeta[] = [
     tags: ['harness', 'langgraph', 'python', 'skills', 'subagent', 'sandbox'],
     sourcePath: 'E:\\learning\\deerflow-book-main',
     readMinutes: 60,
-    order: 4,
+    order: 3,
     parts: [
       { name: '第一部分：宏观认知', chapters: [
         { id: '01-what-is-deerflow' },

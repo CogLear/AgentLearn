@@ -8,7 +8,7 @@
 > 阅读时间：8 分钟。
 
 
-## Buddy AI 伴侣精灵
+## 24.1　Buddy AI 伴侣精灵
 
 ### 一、模块概述
 
@@ -246,7 +246,7 @@ Don't explain that you're not ${name} — they know.`
 
 ---
 
-## voice / vim 多模态
+## 24.2　voice / vim 多模态
 
 ### 一、模块概述
 
@@ -568,7 +568,7 @@ export function transition(
 
 ---
 
-## hooks 钩子系统
+## 24.3　hooks 钩子系统
 
 ### 一、模块概述
 
@@ -773,7 +773,7 @@ Vim 的命令状态机（`vimStateRef.current`）在每次击键时都会更新�
 
 ---
 
-## outputStyles 输出样式
+## 24.4　outputStyles 输出样式
 
 ### 一、模块概述
 

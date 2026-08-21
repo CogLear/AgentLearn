@@ -9,7 +9,7 @@
 
 ---
 
-## 一、模块概述
+## 14.1　模块概述
 
 `QueryEngine` 是 Claude Code SDK 路径（无头模式、Agent SDK、cowork/desktop）的**会话级持久对象**。与 `query.ts` 中的无状态查询循环不同，`QueryEngine` 在多次 `submitMessage()` 调用之间保留完整状态：消息历史（`mutableMessages`）、累计 token 用量（`totalUsage`）、文件状态缓存（`readFileState`）、权限拒绝记录（`permissionDenials`）等。
 
@@ -21,7 +21,7 @@
 
 ---
 
-## 二、两层循环模型
+## 14.2　两层循环模型
 
 ### 2.1 分层动机与职责边界
 
@@ -122,7 +122,7 @@ graph TD
 
 ---
 
-## 三、QueryEngine 详解
+## 14.3　QueryEngine 详解
 
 ### 3.1 核心状态字段
 
@@ -255,7 +255,7 @@ if (persistSession && messagesFromUserInput.length > 0) {
 
 ---
 
-## 四、queryLoop 状态机详解
+## 14.4　queryLoop 状态机详解
 
 ### 4.1 State 结构体
 
@@ -350,7 +350,7 @@ let state: State = {
 
 ---
 
-## 五、消息预处理管线（四级）
+## 14.5　消息预处理管线（四级）
 
 每轮循环开始时，`queryLoop` 在发起 API 调用前执行**从轻到重**的四级消息预处理管线。
 
@@ -456,7 +456,7 @@ Level 1-2 是纯内存操作，几乎零成本。若 Level 2 的 snip 就能把 
 
 ---
 
-## 六、流式工具执行器（StreamingToolExecutor）
+## 14.6　流式工具执行器（StreamingToolExecutor）
 
 ### 6.1 批量执行 vs 流式执行
 
@@ -542,7 +542,7 @@ function isToolConcurrencySafe(tool: Tool, input: ToolInput): boolean {
 
 ---
 
-## 七、消息扣留机制
+## 14.7　消息扣留机制
 
 ### 7.1 为什么需要"扣留"
 
@@ -598,7 +598,7 @@ if (reactiveCompact?.hasWithheld()) {
 
 ---
 
-## 八、Token Budget 与递减收益检测
+## 14.8　Token Budget 与递减收益检测
 
 ### 8.1 Token Budget 的整体设计
 
@@ -660,7 +660,7 @@ if (lastTurnOutputTokens < DIMINISHING_RETURNS_THRESHOLD) {
 
 ---
 
-## 九、设计模式深度分析
+## 14.9　设计模式深度分析
 
 ### 9.1 外观模式（Facade Pattern）
 
@@ -684,7 +684,7 @@ if (lastTurnOutputTokens < DIMINISHING_RETURNS_THRESHOLD) {
 
 ---
 
-## 十、高频面试 Q&A
+## 14.10　高频面试 Q&A
 
 ### 设计决策题
 

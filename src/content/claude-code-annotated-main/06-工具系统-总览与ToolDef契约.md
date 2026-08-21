@@ -7,13 +7,13 @@
 
 > 阅读时间：5 分钟。
 
-## 一、模块概述
+## 6.1　模块概述
 
 Claude Code 的工具系统是整个 AI 代理能力的基础设施层。它通过统一的 `ToolDef` 接口定义了 40+ 个内置工具，涵盖文件操作、命令执行、Agent 协作、MCP 集成、会话控制等各个维度。工具系统的核心设计理念是：**每个工具是一个独立的、可组合的单元**，拥有完整的生命周期（描述生成 → 输入验证 → 权限检查 → 执行 → 结果渲染）。
 
 所有工具通过 `buildTool()` 工厂函数构建，满足 `ToolDef` 类型约束，最终由 `assembleToolPool()` 汇聚成工具池，注入到主循环（main loop）中供模型调用。
 
-## 二、架构设计
+## 6.2　架构设计
 
 ### 2.1 核心类/接口/函数
 
@@ -73,7 +73,7 @@ flowchart TD
     G --> H[renderToolResultMessage\nUI 渲染]
 ```
 
-## 三、核心实现走读
+## 6.3　核心实现走读
 
 ### 3.1 关键流程
 
@@ -176,7 +176,7 @@ export function resolveTeammateModel(
 
 所有工具的 `inputSchema` 和 `outputSchema` 通过 getter + `lazySchema()` 实现懒加载，Zod 模式只在首次访问时构建，避免模块级副作用。
 
-## 四、高频面试 Q&A
+## 6.4　高频面试 Q&A
 
 ### 设计决策题
 

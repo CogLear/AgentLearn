@@ -8,7 +8,7 @@
 > 阅读时间：9 分钟。
 
 
-## assistant-KAIROS 助手后端
+## 26.1　assistant-KAIROS 助手后端
 
 ### 一、模块概述
 
@@ -297,7 +297,7 @@ Brief 模式下，REPL 使用紧凑布局渲染助手消息，减少每条消息
 
 ---
 
-## upstreamProxy / moreRight 上游代理
+## 26.2　upstreamProxy / moreRight 上游代理
 
 ### 一、模块概述
 
@@ -592,7 +592,7 @@ CCR 容器运行在 GKE（Google Kubernetes Engine）集群中，通过 L7 HTTP 
 
 ---
 
-## context-native-ts 本地原生上下文
+## 26.3　context-native-ts 本地原生上下文
 
 ### 一、模块概述
 
