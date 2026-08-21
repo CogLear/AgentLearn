@@ -1,0 +1,36 @@
+{
+  "slug": "claude-code-main",
+  "title": "Claude Code",
+  "docSlug": "claude-code-annotated-main",
+  "note": "主程序为闭源 npm 包;此目录只有 plugins/hooks/examples/CHANGELOG 周边。",
+  "root": "source_code/claude-code-main",
+  "version": {
+    "source": "(none)",
+    "version": "(none)",
+    "name": "(none)"
+  },
+  "topDirs": [
+    "examples",
+    "plugins",
+    "Script",
+    "scripts"
+  ],
+  "primary": {
+    "totalFiles": 192,
+    "totalBytes": 1831904,
+    "totalLines": 45007,
+    "extCounts": {
+      ".md": 103,
+      ".ts": 5,
+      ".sh": 20,
+      ".ps1": 2,
+      ".py": 21,
+      ".json": 12
+    },
+    "keyFileCandidates": [],
+    "truncated": false
+  },
+  "extras": [],
+  "extraSummary": [],
+  "entry": null
+}

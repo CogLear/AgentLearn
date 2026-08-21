@@ -1,0 +1,230 @@
+{
+  "slug": "openclaw-main",
+  "title": "OpenClaw",
+  "docSlug": "openclaw-analysis-main",
+  "note": "巨型 monorepo;实际 .ts 数量级与文档标称差异较大。",
+  "root": "source_code/openclaw-main",
+  "version": {
+    "source": "package.json (root)",
+    "version": "2026.8.1",
+    "name": "(from root)"
+  },
+  "topDirs": [
+    "apps",
+    "config",
+    "custodian-skills",
+    "deploy",
+    "docs",
+    "examples",
+    "extensions",
+    "git-hooks",
+    "packages",
+    "patches",
+    "qa",
+    "scripts"
+  ],
+  "primary": {
+    "totalFiles": 33063,
+    "totalBytes": 303939047,
+    "totalLines": 8491782,
+    "extCounts": {
+      ".yaml": 568,
+      ".json": 582,
+      ".md": 1216,
+      ".yml": 13,
+      ".toml": 16,
+      ".mjs": 267,
+      ".ts": 27221,
+      ".html": 8,
+      ".css": 65,
+      ".svg": 85,
+      ".js": 36,
+      ".sh": 219,
+      ".py": 14,
+      ".ps1": 2,
+      ".cjs": 1,
+      ".go": 29,
+      ".mdx": 3,
+      ".rs": 20,
+      ".bat": 1
+    },
+    "keyFileCandidates": [
+      {
+        "rel": "ui/src/main.ts",
+        "ext": ".ts",
+        "size": 2043
+      },
+      {
+        "rel": "ui/src/i18n/index.ts",
+        "ext": ".ts",
+        "size": 162
+      },
+      {
+        "rel": "ui/src/app/config.ts",
+        "ext": ".ts",
+        "size": 9207
+      },
+      {
+        "rel": "ui/src/app/gateway.ts",
+        "ext": ".ts",
+        "size": 1905
+      },
+      {
+        "rel": "ui/src/api/gateway.ts",
+        "ext": ".ts",
+        "size": 27419
+      },
+      {
+        "rel": "ui/src/api/types.ts",
+        "ext": ".ts",
+        "size": 21749
+      },
+      {
+        "rel": "src/index.ts",
+        "ext": ".ts",
+        "size": 5963
+      },
+      {
+        "rel": "src/wizard/i18n/index.ts",
+        "ext": ".ts",
+        "size": 3470
+      },
+      {
+        "rel": "src/wizard/i18n/types.ts",
+        "ext": ".ts",
+        "size": 429
+      },
+      {
+        "rel": "src/video-generation/types.ts",
+        "ext": ".ts",
+        "size": 7117
+      },
+      {
+        "rel": "src/tui/tui.ts",
+        "ext": ".ts",
+        "size": 61679
+      },
+      {
+        "rel": "src/transcripts/config.ts",
+        "ext": ".ts",
+        "size": 2563
+      },
+      {
+        "rel": "src/transcripts/store.ts",
+        "ext": ".ts",
+        "size": 22413
+      },
+      {
+        "rel": "src/trajectory/types.ts",
+        "ext": ".ts",
+        "size": 1956
+      },
+      {
+        "rel": "src/tools/types.ts",
+        "ext": ".ts",
+        "size": 2646
+      },
+      {
+        "rel": "src/status/types.ts",
+        "ext": ".ts",
+        "size": 2964
+      },
+      {
+        "rel": "src/skills/types.ts",
+        "ext": ".ts",
+        "size": 4346
+      },
+      {
+        "rel": "src/skills/workshop/config.ts",
+        "ext": ".ts",
+        "size": 2265
+      },
+      {
+        "rel": "src/skills/workshop/store.ts",
+        "ext": ".ts",
+        "size": 21597
+      },
+      {
+        "rel": "src/skills/workshop/types.ts",
+        "ext": ".ts",
+        "size": 10053
+      },
+      {
+        "rel": "src/skills/loading/config.ts",
+        "ext": ".ts",
+        "size": 5458
+      },
+      {
+        "rel": "src/proxy-capture/types.ts",
+        "ext": ".ts",
+        "size": 2383
+      },
+      {
+        "rel": "src/process/supervisor/index.ts",
+        "ext": ".ts",
+        "size": 550
+      },
+      {
+        "rel": "src/process/supervisor/types.ts",
+        "ext": ".ts",
+        "size": 3275
+      },
+      {
+        "rel": "src/plugins/cli.ts",
+        "ext": ".ts",
+        "size": 4267
+      },
+      {
+        "rel": "src/plugins/tools.ts",
+        "ext": ".ts",
+        "size": 54703
+      },
+      {
+        "rel": "src/plugins/types.ts",
+        "ext": ".ts",
+        "size": 9272
+      },
+      {
+        "rel": "src/plugins/runtime/index.ts",
+        "ext": ".ts",
+        "size": 12591
+      },
+      {
+        "rel": "src/plugins/runtime/types.ts",
+        "ext": ".ts",
+        "size": 6586
+      },
+      {
+        "rel": "src/plugins/compat/types.ts",
+        "ext": ".ts",
+        "size": 767
+      }
+    ],
+    "truncated": false
+  },
+  "extras": [],
+  "extraSummary": [],
+  "entry": {
+    "main": "dist/index.js",
+    "bin": {
+      "openclaw": "openclaw.mjs"
+    },
+    "src": null,
+    "module": null,
+    "types": null,
+    "scripts": [
+      "android:assemble",
+      "android:assemble:third-party",
+      "android:bundle:release",
+      "android:format",
+      "android:install",
+      "android:install:third-party",
+      "android:lint",
+      "android:lint:android",
+      "android:run",
+      "android:run:third-party"
+    ],
+    "packageManager": "pnpm@11.15.1+sha512.81350b07e53c9538a02f1f2303b4290fa2d7be04e56e2a970c4cc4b417dc761de196edabd49d55c7dc9580db81007c44143e4e3d7e462b3000d23c255122d065",
+    "workspaces": null
+  }
+}

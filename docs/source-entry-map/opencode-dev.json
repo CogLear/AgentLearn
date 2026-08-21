@@ -1,0 +1,294 @@
+{
+  "slug": "opencode-dev",
+  "title": "OpenCode",
+  "docSlug": "opencode-book-main",
+  "note": "dev 分支主战场。",
+  "root": "source_code/opencode-dev",
+  "version": {
+    "source": "packages/app/package.json",
+    "version": "1.18.20",
+    "name": "@opencode-ai/app"
+  },
+  "topDirs": [
+    "artifacts",
+    "github",
+    "infra",
+    "nix",
+    "packages",
+    "patches",
+    "perf",
+    "script",
+    "sdks",
+    "specs"
+  ],
+  "primary": {
+    "totalFiles": 6359,
+    "totalBytes": 50436881,
+    "totalLines": 1331941,
+    "extCounts": {
+      ".json": 321,
+      ".md": 120,
+      ".toml": 6,
+      ".ts": 2667,
+      ".html": 4,
+      ".mjs": 5,
+      ".js": 4,
+      ".ps1": 1,
+      ".sh": 1,
+      ".css": 174,
+      ".mdx": 627,
+      ".tsx": 602,
+      ".svg": 1251,
+      ".cjs": 1,
+      ".yml": 1
+    },
+    "keyFileCandidates": [
+      {
+        "rel": "packages/tui/src/app.tsx",
+        "ext": ".tsx",
+        "size": 37743
+      },
+      {
+        "rel": "packages/tui/src/index.tsx",
+        "ext": ".tsx",
+        "size": 43
+      },
+      {
+        "rel": "packages/slack/src/index.ts",
+        "ext": ".ts",
+        "size": 4601
+      },
+      {
+        "rel": "packages/sdk-next/src/index.ts",
+        "ext": ".ts",
+        "size": 366
+      },
+      {
+        "rel": "packages/sdk-next/src/tool.ts",
+        "ext": ".ts",
+        "size": 168
+      },
+      {
+        "rel": "packages/script/src/index.ts",
+        "ext": ".ts",
+        "size": 2573
+      },
+      {
+        "rel": "packages/schema/src/agent.ts",
+        "ext": ".ts",
+        "size": 1312
+      },
+      {
+        "rel": "packages/schema/src/index.ts",
+        "ext": ".ts",
+        "size": 1114
+      },
+      {
+        "rel": "packages/schema/src/provider.ts",
+        "ext": ".ts",
+        "size": 2352
+      },
+      {
+        "rel": "packages/schema/src/schema.ts",
+        "ext": ".ts",
+        "size": 1234
+      },
+      {
+        "rel": "packages/plugin/src/index.ts",
+        "ext": ".ts",
+        "size": 9053
+      },
+      {
+        "rel": "packages/plugin/src/tool.ts",
+        "ext": ".ts",
+        "size": 1219
+      },
+      {
+        "rel": "packages/plugin/src/tui.ts",
+        "ext": ".ts",
+        "size": 16686
+      },
+      {
+        "rel": "packages/opencode/src/index.ts",
+        "ext": ".ts",
+        "size": 4355
+      },
+      {
+        "rel": "packages/opencode/script/schema.ts",
+        "ext": ".ts",
+        "size": 2735
+      },
+      {
+        "rel": "packages/llm/src/index.ts",
+        "ext": ".ts",
+        "size": 963
+      },
+      {
+        "rel": "packages/llm/src/provider.ts",
+        "ext": ".ts",
+        "size": 1265
+      },
+      {
+        "rel": "packages/llm/src/tool.ts",
+        "ext": ".ts",
+        "size": 9667
+      },
+      {
+        "rel": "packages/httpapi-codegen/src/index.ts",
+        "ext": ".ts",
+        "size": 61958
+      },
+      {
+        "rel": "packages/http-recorder/src/index.ts",
+        "ext": ".ts",
+        "size": 849
+      },
+      {
+        "rel": "packages/http-recorder/src/schema.ts",
+        "ext": ".ts",
+        "size": 2610
+      },
+      {
+        "rel": "packages/http-recorder/src/types.ts",
+        "ext": ".ts",
+        "size": 3894
+      },
+      {
+        "rel": "packages/enterprise/src/app.tsx",
+        "ext": ".tsx",
+        "size": 3331
+      },
+      {
+        "rel": "packages/effect-sqlite-node/src/index.ts",
+        "ext": ".ts",
+        "size": 6536
+      },
+      {
+        "rel": "packages/effect-drizzle-sqlite/src/index.ts",
+        "ext": ".ts",
+        "size": 227
+      },
+      {
+        "rel": "packages/core/src/agent.ts",
+        "ext": ".ts",
+        "size": 3600
+      },
+      {
+        "rel": "packages/core/src/config.ts",
+        "ext": ".ts",
+        "size": 9624
+      },
+      {
+        "rel": "packages/core/src/provider.ts",
+        "ext": ".ts",
+        "size": 756
+      },
+      {
+        "rel": "packages/core/src/schema.ts",
+        "ext": ".ts",
+        "size": 2916
+      },
+      {
+        "rel": "packages/codemode/src/index.ts",
+        "ext": ".ts",
+        "size": 177
+      }
+    ],
+    "truncated": false
+  },
+  "extras": [],
+  "extraSummary": [],
+  "entry": {
+    "main": null,
+    "bin": null,
+    "src": null,
+    "module": null,
+    "types": null,
+    "scripts": [
+      "dev",
+      "dev:desktop",
+      "dev:web",
+      "dev:console",
+      "dev:stats",
+      "dev:storybook",
+      "lint",
+      "typecheck",
+      "upgrade-opentui",
+      "postinstall"
+    ],
+    "packageManager": "bun@1.3.14",
+    "workspaces": {
+      "packages": [
+        "packages/*",
+        "packages/console/*",
+        "packages/stats/*",
+        "packages/sdk/js",
+        "packages/slack"
+      ],
+      "catalog": {
+        "@effect/opentelemetry": "4.0.0-beta.83",
+        "@effect/platform-node": "4.0.0-beta.83",
+        "@effect/sql-sqlite-bun": "4.0.0-beta.83",
+        "@npmcli/arborist": "9.4.0",
+        "@types/bun": "1.3.13",
+        "@types/cross-spawn": "6.0.6",
+        "@octokit/rest": "22.0.0",
+        "@hono/standard-validator": "0.2.0",
+        "@hono/zod-validator": "0.4.2",
+        "@opentui/core": "0.4.5",
+        "@opentui/keymap": "0.4.5",
+        "@opentui/solid": "0.4.5",
+        "@tanstack/solid-virtual": "3.13.32",
+        "@shikijs/stream": "4.2.0",
+        "ulid": "3.0.1",
+        "@kobalte/core": "0.13.11",
+        "@corvu/drawer": "0.2.4",
+        "@types/luxon": "3.7.1",
+        "@types/node": "24.12.2",
+        "@types/semver": "7.7.1",
+        "@tsconfig/node22": "22.0.2",
+        "@tsconfig/bun": "1.0.9",
+        "@cloudflare/workers-types": "4.20251008.0",
+        "@openauthjs/openauth": "0.0.0-20250322224806",
+        "@pierre/diffs": "1.2.10",
+        "opentui-spinner": "0.0.7",
+        "@solid-primitives/storage": "4.3.3",
+        "@tailwindcss/vite": "4.1.11",
+        "diff": "8.0.2",
+        "dompurify": "3.3.1",
+        "drizzle-kit": "1.0.0-rc.2",
+        "drizzle-orm": "1.0.0-rc.2",
+        "effect": "4.0.0-beta.83",
+        "ai": "6.0.168",
+        "cross-spawn": "7.0.6",
+        "hono": "4.10.7",
+        "hono-openapi": "1.1.2",
+        "fuzzysort": "3.1.0",
+        "luxon": "3.6.1",
+        "marked": "18.0.7",
+        "marked-shiki": "1.2.1",
+        "remend": "1.3.0",
+        "@playwright/test": "1.59.1",
+        "semver": "7.7.4",
+        "typescript": "5.8.2",
+        "@typescript/native-preview": "7.0.0-dev.20251207.1",
+        "zod": "4.1.8",
+        "remeda": "2.26.0",
+        "sst": "4.13.1",
+        "shiki": "4.2.0",
+        "solid-list": "0.3.0",
+        "tailwindcss": "4.1.11",
+        "vite": "7.1.4",
+        "@solidjs/meta": "0.29.4",
+        "@solidjs/router": "0.15.4",
+        "@solidjs/start": "https://pkg.pr.new/@solidjs/start@dfb2020",
+        "@sentry/solid": "10.36.0",
+        "@sentry/vite-plugin": "4.6.0",
+        "solid-js": "1.9.10",
+        "solid-sonner": "0.3.1",
+        "vite-plugin-solid": "2.11.10",
+        "@lydell/node-pty": "1.2.0-beta.12"
+      }
+    }
+  }
+}

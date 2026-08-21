@@ -1,0 +1,174 @@
+{
+  "slug": "pi-agent-from-source-main",
+  "title": "Pi Agent Harness",
+  "docSlug": "pi-main",
+  "note": "pi-agent-src 原本是空 submodule;Sprint 0 已 git clone 落地。",
+  "root": "source_code/pi-agent-from-source-main",
+  "version": {
+    "source": "packages/agent/package.json",
+    "version": "0.84.2",
+    "name": "@earendil-works/pi-agent-core"
+  },
+  "topDirs": [
+    "book",
+    "pi-agent-src"
+  ],
+  "primary": {
+    "totalFiles": 1405,
+    "totalBytes": 12428323,
+    "totalLines": 317971,
+    "extCounts": {
+      ".md": 94,
+      ".json": 47,
+      ".bat": 1,
+      ".ps1": 1,
+      ".sh": 9,
+      ".ts": 1147,
+      ".mjs": 28,
+      ".js": 6,
+      ".css": 2,
+      ".html": 37
+    },
+    "keyFileCandidates": [],
+    "truncated": false
+  },
+  "extras": [
+    {
+      "rel": "pi-agent-src",
+      "totalFiles": 1373,
+      "totalBytes": 11425025,
+      "totalLines": 317605,
+      "extCounts": {
+        ".md": 97,
+        ".json": 47,
+        ".bat": 1,
+        ".ps1": 1,
+        ".sh": 9,
+        ".ts": 1151,
+        ".mjs": 28,
+        ".js": 5,
+        ".css": 1,
+        ".html": 1
+      },
+      "keyFileCandidates": [
+        {
+          "rel": "packages/tui/src/index.ts",
+          "ext": ".ts",
+          "size": 4048
+        },
+        {
+          "rel": "packages/tui/src/tui.ts",
+          "ext": ".ts",
+          "size": 41142
+        },
+        {
+          "rel": "packages/telemetry/src/index.ts",
+          "ext": ".ts",
+          "size": 13363
+        },
+        {
+          "rel": "packages/server/src/index.ts",
+          "ext": ".ts",
+          "size": 148
+        },
+        {
+          "rel": "packages/server/src/server.ts",
+          "ext": ".ts",
+          "size": 12867
+        },
+        {
+          "rel": "packages/server/src/types.ts",
+          "ext": ".ts",
+          "size": 2064
+        },
+        {
+          "rel": "packages/protocol/src/index.ts",
+          "ext": ".ts",
+          "size": 121
+        },
+        {
+          "rel": "packages/coding-agent/src/cli.ts",
+          "ext": ".ts",
+          "size": 711
+        },
+        {
+          "rel": "packages/coding-agent/src/config.ts",
+          "ext": ".ts",
+          "size": 19122
+        },
+        {
+          "rel": "packages/coding-agent/src/index.ts",
+          "ext": ".ts",
+          "size": 10006
+        },
+        {
+          "rel": "packages/coding-agent/src/main.ts",
+          "ext": ".ts",
+          "size": 34241
+        },
+        {
+          "rel": "packages/client/src/index.ts",
+          "ext": ".ts",
+          "size": 552
+        },
+        {
+          "rel": "packages/client/src/types.ts",
+          "ext": ".ts",
+          "size": 749
+        },
+        {
+          "rel": "packages/ai/src/cli.ts",
+          "ext": ".ts",
+          "size": 4295
+        },
+        {
+          "rel": "packages/ai/src/index.ts",
+          "ext": ".ts",
+          "size": 2291
+        },
+        {
+          "rel": "packages/ai/src/types.ts",
+          "ext": ".ts",
+          "size": 35602
+        },
+        {
+          "rel": "packages/agent/src/agent.ts",
+          "ext": ".ts",
+          "size": 18767
+        },
+        {
+          "rel": "packages/agent/src/index.ts",
+          "ext": ".ts",
+          "size": 3605
+        },
+        {
+          "rel": "packages/agent/src/types.ts",
+          "ext": ".ts",
+          "size": 17382
+        }
+      ],
+      "truncated": false
+    }
+  ],
+  "extraSummary": [
+    "pi-agent-src: 1373 files / 10.9 MB"
+  ],
+  "piPackages": [
+    "agent",
+    "ai",
+    "client",
+    "coding-agent",
+    "evals",
+    "protocol",
+    "server",
+    "session-backends",
+    "telemetry",
+    "tui"
+  ],
+  "piVersion": {
+    "source": "packages/agent/package.json",
+    "version": "0.84.2",
+    "name": "@earendil-works/pi-agent-core"
+  },
+  "entry": null
+}

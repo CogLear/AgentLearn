@@ -2,6 +2,10 @@
 # 2026-08-21 决定不入 git：体积过大、原始材料另通过云盘 / 邮件同步
 /_inbox/
 
+# source_code 由用户手工维护（含 5 个 agent 项目的真源码 700+ MB / pi-agent-src git clone）
+# 2026-08-21 决定不入 git：体积过大；产物（entry-map.json）已迁到 docs/source-entry-map/
+/source_code/
+
 node_modules
 dist
 dist-ssr

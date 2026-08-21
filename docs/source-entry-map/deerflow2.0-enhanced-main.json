@@ -1,0 +1,99 @@
+{
+  "slug": "deerflow2.0-enhanced-main",
+  "title": "DeerFlow 2.0",
+  "docSlug": "deerflow-book-main",
+  "note": "LangGraph 编排 + 沙箱 + Skills。",
+  "root": "source_code/deerflow2.0-enhanced-main",
+  "version": {
+    "source": "pyproject.toml",
+    "version": "0.1.0",
+    "name": "(python project)"
+  },
+  "topDirs": [
+    "backend",
+    "docker",
+    "docs",
+    "frontend",
+    "scripts",
+    "skills"
+  ],
+  "primary": {
+    "totalFiles": 634,
+    "totalBytes": 4984662,
+    "totalLines": 105335,
+    "extCounts": {
+      ".yaml": 5,
+      ".md": 96,
+      ".json": 18,
+      ".py": 201,
+      ".sh": 13,
+      ".html": 9,
+      ".js": 11,
+      ".ts": 84,
+      ".css": 7,
+      ".tsx": 135,
+      ".jsx": 1,
+      ".svg": 1,
+      ".toml": 3
+    },
+    "keyFileCandidates": [
+      {
+        "rel": "docker/provisioner/app.py",
+        "ext": ".py",
+        "size": 19598
+      },
+      {
+        "rel": "backend/app/gateway/app.py",
+        "ext": ".py",
+        "size": 6103
+      },
+      {
+        "rel": "backend/app/gateway/config.py",
+        "ext": ".py",
+        "size": 965
+      },
+      {
+        "rel": "backend/app/channels/store.py",
+        "ext": ".py",
+        "size": 5462
+      }
+    ],
+    "truncated": false
+  },
+  "extras": [
+    {
+      "rel": "backend",
+      "totalFiles": 211,
+      "totalBytes": 1367595,
+      "totalLines": 36664,
+      "extCounts": {
+        ".md": 22,
+        ".py": 180,
+        ".json": 1,
+        ".toml": 3
+      },
+      "keyFileCandidates": [
+        {
+          "rel": "app/gateway/app.py",
+          "ext": ".py",
+          "size": 6103
+        },
+        {
+          "rel": "app/gateway/config.py",
+          "ext": ".py",
+          "size": 965
+        },
+        {
+          "rel": "app/channels/store.py",
+          "ext": ".py",
+          "size": 5462
+        }
+      ],
+      "truncated": false
+    }
+  ],
+  "extraSummary": [
+    "backend: 211 files / 1.3 MB"
+  ],
+  "entry": null
+}
