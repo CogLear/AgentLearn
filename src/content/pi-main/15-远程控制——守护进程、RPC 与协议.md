@@ -5,6 +5,14 @@
 > **版本**：Pi Agent v0.83.0 · **许可**：CC BY 4.0（[原书许可](https://github.com/kuwii/pi-agent-from-source/blob/main/LICENSE)）
 > **阅读时间**：约 7 分钟
 
+> **[真源引用 · pi-agent-src v0.84.2（Sprint 2 校准）]**
+> 核心真源文件: `packages/protocol/src/{codec,framing,schemas,transports/}.ts` + `packages/server/src/{server,listener,sessions,snapshots,protocol}.ts` + `packages/client/src/{client,connection,transport,types,unix}.ts`
+>
+> 1. **协议类型化** — `protocol/src/schemas.ts`: 导出 `ClientMessage` / `ServerMessage` / `ClientMessageSchema` / `ServerMessageSchema` / `PROTOCOL_VERSION` 等,基于 typebox schema 序列化/反序列化。
+> 2. **CBOR 编码 + 帧分块** — `protocol/src/codec.ts` L1-19: 用 typebox/value `Check` + 自实现 `cbor` + `framing.ts`(`encodeFrame` / `FrameDecoder`)。
+> 3. **守护进程** — `server/src/server.ts` 启动监督器,`listener.ts` 监听 Unix socket / TCP,`sessions.ts` 管理子进程,`snapshots.ts` 持久化会话状态。
+> 4. **客户端** — `client/src/{client,connection,transport,types,unix}.ts`:运行时无关的客户端,通过 Unix socket / TCP 连到守护进程。
+
 *两套并存的远程设计：一个已实现的守护进程，一个等待服务端的协议*
 
 ## 15.1　走出 localhost {#hook}

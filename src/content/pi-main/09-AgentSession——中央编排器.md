@@ -5,6 +5,13 @@
 > **版本**：Pi Agent v0.83.0 · **许可**：CC BY 4.0（[原书许可](https://github.com/kuwii/pi-agent-from-source/blob/main/LICENSE)）
 > **阅读时间**：约 7 分钟
 
+> **[真源引用 · pi-agent-src v0.84.2（Sprint 2 校准）]**
+> 核心真源文件: `packages/coding-agent/src/core/agent-session.ts` + `agent-session-runtime.ts` + `agent-session-services.ts`
+>
+> 1. **三种模式共享 AgentSession** — `agent-session.ts` L1-22: "This class is shared between all run modes (interactive, print, rpc). It encapsulates: Agent state access, Event subscription with automatic session persistence, Model and thinking level management, Compaction (manual and auto), Bash execution, Session switching and branching."
+> 2. **三个文件分工** — `agent-session.ts`(主类)+ `agent-session-runtime.ts`(运行时注入:Provider/Model/Config)+ `agent-session-services.ts`(服务注册)。
+> 3. **导入** — `agent-session.ts` L14-19: `import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"`,AgentSession 直接做会话持久化(JSONL 落盘)。
+
 *产品层的心脏：一行输入如何经过扩展拦截、skill 展开、排队与校验，才被交给核心循环*
 
 ## 9.1　产品层的心脏 {#heart}

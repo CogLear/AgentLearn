@@ -3,7 +3,18 @@
 > **项目**：PI AGENT FROM SOURCE
 > **副题**：一个最小化 AI 编程 Agent 的架构、模式与内部机制
 > **来源**：[_inbox/pi-agent-from-source-main/book/index.html](https://kuwii.xyz/pi-agent-from-source/)
-> **版本**：Pi Agent v0.83.0 · **许可**：CC BY 4.0
+> **版本**：Pi Agent v0.84.2 · **许可**：CC BY 4.0
+
+> **[v0.83.0 → v0.84.2 校准说明（Sprint 2）]**
+> 本书原稿基于 Pi Agent **v0.83.0**(2025-09 前后),现已在 Sprint 2 校准到 **v0.84.2**(2026-08)。
+> **主要变化**(详见 17 章各小节开头的"真源引用"块):
+> - workspace 数量从 9 个增加到 **10 个**:`packages/telemetry/` 是 v0.84 新增(原 plan 提及,已在 Sprint 0 落地)
+> - Provider 数量从"约 38"增加到 **46 个**:`minimax` / `minimax-cn` / `opencode-go` / `kimi-coding` 等是 v0.84 新增
+> - Agent 循环入口 `agentLoop()` 仍然是 `runAgentLoop` + `EventStream` 桥接,但 types.ts 中 `AgentLoopConfig` 接口稳定
+> - `Session implements SessionTree` 的设计未变,idGenerator 默认用 uuidv7
+> - compaction 触发判断仍是 `contextTokens > contextWindow - reserveTokens`,但 `compaction.ts` 拆出 `utils.ts`(computeFileLists / serializeConversation 等辅助函数)
+> - pi-ai 使用 typebox(不是 zod)描述 schema,46 个 provider 全部基于 `Api` 协议适配
+> - 17 章每章都已加"**[真源引用 · pi-agent-src v0.84.2]**"块,含 3-5 个文件:行号 + 真源码片段
 
 *一个最小化 AI 编程 Agent 的架构、模式与内部机制*
 
@@ -138,7 +149,7 @@ Pi Agent 是一个 monorepo。理解这九个包各自的职责与依赖方向�
 
 - 书中所有文件路径均**相对于 `pi-agent-src/` 目录**（即 Pi Agent 仓库的根）。例如 `packages/agent/src/agent-loop.ts` 指 `pi-agent-src/packages/agent/src/agent-loop.ts`。
 - 代码片段为便于讲解可能省略了部分类型标注或分支，但函数名、类型名、字段名与文件位置均与源码一致，可直接检索核对。
-- 分析基于的版本为 monorepo 各包 `v0.83.0`。
+- 分析基于的版本为 monorepo 各包 `v0.84.2`(Sprint 2 校准自 `v0.83.0`)。
 
 >
 

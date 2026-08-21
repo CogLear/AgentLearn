@@ -5,6 +5,14 @@
 > **版本**：Pi Agent v0.83.0 · **许可**：CC BY 4.0（[原书许可](https://github.com/kuwii/pi-agent-from-source/blob/main/LICENSE)）
 > **阅读时间**：约 7 分钟
 
+> **[真源引用 · pi-agent-src v0.84.2（Sprint 2 校准）]**
+> 核心真源文件: `packages/tui/src/{index,layout,layout-node,tui,terminal-image,stdin-buffer,keybindings,keys}.ts`
+>
+> 1. **TUI 库入口** — `index.ts` 导出 Box / Editor / HStack / Image / Input / Loader / Markdown / ScrollView / Spinner / Text 等组件。
+> 2. **LayoutRect 是核心类型** — `layout.ts` L17-22: `interface LayoutRect { x, y, width, height }`,所有组件定位都基于这个矩形。
+> 3. **OSC 133 区域支持** — `layout.ts` L16: `const OSC133_ZONE_PREFIX = /^(?:\x1b\]133;[ABC](?:\x07|\x1b\\))+/`,支持 shell 集成(标记 Prompt / Command / Output 区域)。
+> 4. **Kitty 图像协议** — `terminal-image.ts`(`cropKittyImageLine` / `getKittyImageMetadata` / `isImageLine`)—— TUI 内显示图片。
+
 *把渲染回归到「行 + ANSI」：组件输出字符串数组，渲染器逐行比较、只写变化——一个自研的、无闪烁可滚动的终端渲染器*
 
 ## 12.1　一个不寻常的决定 {#unusual}

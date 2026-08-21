@@ -5,6 +5,20 @@
 > **版本**：Pi Agent v0.83.0 · **许可**：CC BY 4.0（[原书许可](https://github.com/kuwii/pi-agent-from-source/blob/main/LICENSE)）
 > **阅读时间**：约 7 分钟
 
+> **[真源引用 · pi-agent-src v0.84.2（Sprint 2 校准）]**
+> 核心真源文件: `packages/coding-agent/src/{cli,main,config,index,rpc-entry}.ts`
+>
+> 1. **CLI 入口** — `cli.ts` L1-17: `process.title = APP_NAME` + 设置 `PI_CODING_AGENT` / `AI_AGENT` 环境变量,然后调用 `main(argv.slice(2))`。
+>    ```typescript
+>    process.title = APP_NAME;
+>    process.env.PI_CODING_AGENT = "true";
+>    process.env.AI_AGENT = "pi";
+>    configureHttpDispatcher();
+>    main(process.argv.slice(2));
+>    ```
+> 2. **HTTP 拦截** — `cli.ts` L9 / `core/http-dispatcher.ts`: 在 provider SDK 发起请求前配置 undici 全局 dispatcher(用于拦截/记录/重定向)。
+> 3. **三种模式入口** — `rpc-entry.ts` 处理 RPC 模式,`main.ts` 处理交互模式 + print/headless,所有路径最终都进入 `AgentSession`(第 9 章)。
+
 *从进程级设置到三种运行形态的完整启动旅程：子命令提前退出、TTY 自动降级，一切为了不加载任何用不到的东西*
 
 ## 8.1　一个命令的诞生 {#birth}

@@ -5,6 +5,13 @@
 > **版本**：Pi Agent v0.83.0 · **许可**：CC BY 4.0（[原书许可](https://github.com/kuwii/pi-agent-from-source/blob/main/LICENSE)）
 > **阅读时间**：约 7 分钟
 
+> **[真源引用 · pi-agent-src v0.84.2（Sprint 2 校准）]**
+> 核心真源文件: `pi-agent-src/packages/*`(10 个 workspace,比 v0.83.0 多 1 个 `telemetry/`)
+>
+> 1. **10 个 workspace 实际清单** — `pi-agent-src/package.json` `workspaces` 字段:`packages/*`、`packages/session-backends/*`、`packages/coding-agent/examples/extensions/*`。包名清单:`agent` / `ai` / `client` / `coding-agent` / `evals` / `protocol` / `server` / `telemetry` / `tui`,加 `session-backends/`(SQLite-node 等后端)。**v0.84.2 比文档标注的 v0.83.0 新增 `telemetry/` 包**。
+> 2. **构建顺序** — `pi-agent-src/package.json` `build` 脚本:`tui → telemetry → ai → agent → session-backends/sqlite-node → protocol → client → server → coding-agent`,单向依赖图。
+> 3. **核心 vs Harness 二分** — `packages/agent/src/{agent.ts,agent-loop.ts,types.ts}` 是"纯净核心";`packages/agent/src/harness/*` 是"可选 Harness 编排器",产品层可以二选一。
+
 *九个单向依赖的包、一个纯净的两层循环，以及把复杂性挡在核心之外的组织哲学*
 
 ## 1.1　你正在面对的是什么 {#hook}

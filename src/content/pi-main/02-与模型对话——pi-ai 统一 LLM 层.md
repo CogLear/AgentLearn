@@ -5,6 +5,13 @@
 > **版本**：Pi Agent v0.83.0 · **许可**：CC BY 4.0（[原书许可](https://github.com/kuwii/pi-agent-from-source/blob/main/LICENSE)）
 > **阅读时间**：约 7 分钟
 
+> **[真源引用 · pi-agent-src v0.84.2（Sprint 2 校准）]**
+> 核心真源文件: `packages/ai/src/types.ts` + `providers/anthropic.ts` + `providers/all.ts` + `api/`
+>
+> 1. **Api/Provider 二分** — 真源 `packages/ai/src/types.ts` 定义 `Api` 协议类型(AnthropicMessages / OpenAICompletions / OpenAIResponses / BedrockConverse / GoogleGenerativeAI / 等约 10 种)与 `Provider`(端点)分离。
+> 2. **提供商数量** — `packages/ai/src/providers/` 下 46 个 .ts provider 文件(扣除 models / d.ts 命名);文档说"约 38 个"是 v0.83.0 时的数字,v0.84.2 实际增加到 46 个(含 `minimax` / `minimax-cn` / `opencode-go` / `kimi-coding` 等 v0.84 新增)。
+> 3. **事件流** — `packages/ai/src/api/transform-messages.ts` 把各 provider 的事件统一为 `AssistantMessageEventStream`(基于 EventStream 异步可迭代原语)。
+
 *如何让约 38 个 LLM 提供商看起来像一个：协议是少的，端点是多的*
 
 ## 2.1　一个被低估的难题 {#hook}

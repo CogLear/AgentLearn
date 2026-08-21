@@ -5,6 +5,13 @@
 > **版本**：Pi Agent v0.83.0 · **许可**：CC BY 4.0（[原书许可](https://github.com/kuwii/pi-agent-from-source/blob/main/LICENSE)）
 > **阅读时间**：约 7 分钟
 
+> **[真源引用 · pi-agent-src v0.84.2（Sprint 2 校准）]**
+> 核心真源文件: `packages/evals/src/{pi-harness,extensions.eval,smoke.eval}.ts` + `vitest-evals/` 子目录
+>
+> 1. **Harness for AgentSession** — `pi-harness.ts` L1-22: 把 AgentSession 包装成 vitest-evals 的 Harness —— `createPiCodingAgentHarness(input: PiCodingAgentInput)`,用 `createAgentSessionFromServices` / `createAgentSessionServices` / `ModelRuntime` / `SessionManager` / `SettingsManager` 等真源 API。
+> 2. **扩展编写评估** — `extensions.eval.ts`: 用 `createJudge` + `describeEval` 测"模型是否正确编写扩展";`ExtensionAuthoringOutput` 类型包含 `response` / `systemPromptHasGuidelines` / `systemPromptHasPiDocs` / `extensionErrors` / `loadedExtensions`。
+> 3. **Harness table 对照** — `vitest-evals/harness-table.ts` 跑多个 harness 配置的对照实验(测 pass-rate lift)。
+
 *把"我的 Agent 变好了吗"从一个感觉变成一个数字：隔离环境、对照矩阵、模型评判与 lift 指标*
 
 ## 16.1　你怎么知道它变好了 {#hook}

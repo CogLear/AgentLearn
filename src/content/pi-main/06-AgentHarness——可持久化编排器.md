@@ -5,6 +5,13 @@
 > **版本**：Pi Agent v0.83.0 · **许可**：CC BY 4.0（[原书许可](https://github.com/kuwii/pi-agent-from-source/blob/main/LICENSE)）
 > **阅读时间**：约 7 分钟
 
+> **[真源引用 · pi-agent-src v0.84.2（Sprint 2 校准）]**
+> 核心真源文件: `packages/agent/src/harness/agent-harness.ts` + `harness/{events,reducer,system-prompt,skills,types}.ts`
+>
+> 1. **AgentHarness 入口** — `agent-harness.ts` L20+: `export class LaneBusy extends TaggedError("LaneBusy")<{ lane, operationId, ... }>`,harness 用 `TaggedError` 显式给错误打标签,而不是字符串。
+> 2. **依赖注入** — `agent-harness.ts` L1-19: 从 `@earendil-works/pi-ai` 导入 `Api` / `AssistantMessage` / `Model` / `Usage` 等,严格分两层(ai vs agent core vs harness)。
+> 3. **Hook 系统** — `harness/types.ts` + `harness/events.ts` 联合定义 hook 协议;`reducer.ts` 把事件流折叠成状态;`system-prompt.ts` / `skills.ts` 是 prompt 装配钩子。
+
 *一个可持久化、由 hook 驱动的编排器：IO 依赖倒置、22 种类型化 hook、安全点落盘——以及产品层为什么最终绕开了它*
 
 ## 6.1　核心故意留下的空白 {#hook}

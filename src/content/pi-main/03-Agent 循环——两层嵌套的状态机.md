@@ -5,6 +5,30 @@
 > **版本**：Pi Agent v0.83.0 · **许可**：CC BY 4.0（[原书许可](https://github.com/kuwii/pi-agent-from-source/blob/main/LICENSE)）
 > **阅读时间**：约 7 分钟
 
+> **[真源引用 · pi-agent-src v0.84.2（Sprint 2 校准）]**
+> 核心真源文件: `packages/agent/src/agent-loop.ts` + `packages/agent/src/types.ts`
+>
+> 1. **循环入口** — `agent-loop.ts` L31-50: `agentLoop()` 包装 `runAgentLoop()` + `createAgentStream()`,emit 回调桥接到 `stream.push` / `stream.end`。
+>    ```typescript
+>    export function agentLoop(prompts, context, config, signal, streamFn): EventStream<AgentEvent, AgentMessage[]> {
+>      const stream = createAgentStream();
+>      void runAgentLoop(prompts, context, config,
+>        async (event) => { stream.push(event); }, signal, streamFn,
+>      ).then((messages) => { stream.end(messages); });
+>      return stream;
+>    }
+>    ```
+>
+> 2. **外推契约** — `types.ts` L149-178: `AgentLoopConfig` 包含 `convertToLlm` / `transformContext` / `shouldStopAfterTurn` / `prepareNextTurn` / `getSteeringMessages` / `getFollowUpMessages`,每个回调的 jsdoc 都明确写 "Contract: must not throw or reject. Return a safe fallback value instead."(L159)
+>
+> 3. **准备下一轮 + 停止决策** — `types.ts` L222-244:
+>    ```typescript
+>    shouldStopAfterTurn?: (context: ShouldStopAfterTurnContext) => boolean | Promise<boolean>;
+>    prepareNextTurn?: (context: PrepareNextTurnContext) => PrepareNextTurnResult | Promise<PrepareNextTurnResult>;
+>    getSteeringMessages?: () => Promise<AgentMessage[]>;
+>    getFollowUpMessages?: () => Promise<AgentMessage[]>;
+>    ```
+
 *两层嵌套的循环、十种生命周期事件，以及把压缩、停止与续接全部外推出去的"契约纪律"*
 
 ## 3.1　跳动的心脏 {#heart}
