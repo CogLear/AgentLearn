@@ -739,9 +739,9 @@ flowchart TD
     L1 -->|否| L2{消息历史中\n存在 fork-boilerplate 标签?}
     L2 -->|是| DENY2[拒绝: fallback 防递归]
     L2 -->|否| ALLOW[允许发起 fork]
-    style DENY1 fill:#ff6b6b,color:#fff
-    style DENY2 fill:#ff6b6b,color:#fff
-    style ALLOW fill:#51cf66,color:#fff
+    style DENY1 fill:#a85a5a,color:#fff
+    style DENY2 fill:#a85a5a,color:#fff
+    style ALLOW fill:#6a8a6a,color:#fff
 ```
 
 #### 3.3 指令格式：对抗 system prompt 继承的干扰

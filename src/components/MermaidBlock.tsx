@@ -1,28 +1,16 @@
 import { useEffect, useState } from 'react'
 import mermaid from 'mermaid'
 import { useTheme } from '@/contexts/ThemeContext'
+import { getMermaidConfig, type MermaidThemeMode } from '@/lib/mermaid-theme'
 
 // 模块级单例：mermaid 只需要 initialize 一次。
-// 主题切换时通过 mermaid.initialize({ theme }) 重新配置即可（v11 支持运行时切主题）。
-let mermaidInitVersion = 0
+// 主题切换时重新 initialize（v11 支持运行时切主题）。
+let lastInitMode: MermaidThemeMode | null = null
 
-function ensureMermaidInit(theme: 'light' | 'dark') {
-  const want = theme === 'dark' ? 'dark' : 'default'
-  // 每次主题变化都重新 initialize 一下（mermaid 自身缓存已渲 svg，重新 init 不重复）
-  // 用一个简单 counter 标记上次 init 用的主题，避免重复 init
-  const marker = theme === 'dark' ? 1 : 0
-  if (mermaidInitVersion !== marker) {
-    mermaid.initialize({
-      startOnLoad: false,
-      theme: want,
-      securityLevel: 'loose',
-      fontFamily:
-        'ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif',
-      // 避免反复打印「Use <br> for line break」类警告
-      flowchart: { htmlLabels: true },
-    })
-    mermaidInitVersion = marker
-  }
+function ensureMermaidInit(theme: MermaidThemeMode) {
+  if (lastInitMode === theme) return
+  mermaid.initialize(getMermaidConfig(theme))
+  lastInitMode = theme
 }
 
 interface MermaidBlockProps {
@@ -86,7 +74,7 @@ export function MermaidBlock({ code }: MermaidBlockProps) {
 
   return (
     <div
-      className="mermaid-diagram my-6 flex justify-center overflow-x-auto rounded-lg border border-line bg-bg p-4"
+      className="mermaid-diagram"
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   )

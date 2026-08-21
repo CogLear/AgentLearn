@@ -182,8 +182,8 @@ flowchart TD
     G -->|全部pass| H[7. SandboxManager\n路径/网络/socket限制]
     H --> I[8. checkPermissions回调\n工具级自定义检查]
     I --> J[执行命令]
-    style Z fill:#ff6b6b,color:#fff
-    style J fill:#51cf66,color:#fff
+    style Z fill:#a85a5a,color:#fff
+    style J fill:#6a8a6a,color:#fff
 ```
 
 ### 3.2 Layer 2：只读白名单的 flag 级验证

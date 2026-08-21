@@ -70,9 +70,9 @@ flowchart TD
     CB -->|否| SUMMARY[生成摘要 + 重建关键文件]
     SUMMARY --> PASS
 
-    style L4 fill:#ff6b6b,color:#fff
-    style L3 fill:#ffd43b,color:#333
-    style COLLAPSE fill:#ffd43b,color:#333
+    style L4 fill:#a85a5a,color:#fff
+    style L3 fill:#b8a878,color:#1a1a1a
+    style COLLAPSE fill:#b8a878,color:#1a1a1a
 ```
 
 ### 2.2 AutoCompact 的触发条件与阈值计算

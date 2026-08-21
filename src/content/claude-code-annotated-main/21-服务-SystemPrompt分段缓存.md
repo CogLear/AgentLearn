@@ -77,9 +77,9 @@ flowchart LR
     end
     Static -->|跨用户共享缓存| BOUNDARY
     BOUNDARY -->|不可跨用户缓存| Dynamic
-    style BOUNDARY fill:#ffd43b,color:#333
-    style Static fill:#e3fafc
-    style Dynamic fill:#fff3bf
+    style BOUNDARY fill:#b8a878,color:#1a1a1a
+    style Static fill:#d8e3e6
+    style Dynamic fill:#ece2c8
 ```
 
 ### 2.3 模块依赖关系图
@@ -240,7 +240,7 @@ flowchart TD
     UP --> CHECK
     NEXT -->|是| GLOBAL[加载 ~/.claude/CLAUDE.md\n用户全局配置]
     GLOBAL --> INJECT[注入动态区域\n子目录配置优先级最高]
-    style INJECT fill:#51cf66,color:#fff
+    style INJECT fill:#6a8a6a,color:#fff
 ```
 
 **CLAUDE.md 的双重用途**：发现的内容不仅注入动态区域，还被缓存到 `bootstrap/state.ts` 的 `cachedClaudeMdContent`，供 `auto` 模式分类器（yoloClassifier）读取。这打破了潜在循环依赖：`yoloClassifier → claudemd → filesystem` 如果实时读取，可能触发权限检查，而权限检查又依赖 yoloClassifier 的分类结果。缓存打断了这个环。
