@@ -13,7 +13,7 @@ export type Theme = 'light' | 'dark'
 
 const STORAGE_KEY = 'agentlearn-theme'
 /** 主题切换遮罩时长，覆盖 Mermaid/shiki 异步 re-render 期间 */
-const SWITCH_OVERLAY_MS = 520
+const SWITCH_OVERLAY_MS = 800
 
 interface ThemeContextValue {
   theme: Theme

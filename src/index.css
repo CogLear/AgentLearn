@@ -484,7 +484,7 @@ body.theme-switching::after {
   opacity: 0;
   transform: scale(1);
   transform-origin: center center;
-  animation: theme-switch-silk 520ms cubic-bezier(0.32, 0, 0.16, 1) forwards;
+  animation: theme-switch-silk 800ms cubic-bezier(0.32, 0, 0.16, 1) forwards;
 }
 @keyframes theme-switch-silk {
   0%   { opacity: 0;    background-position: 100% 0;  transform: scale(1); }
