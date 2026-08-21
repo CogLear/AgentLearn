@@ -465,8 +465,8 @@
   }
 }
 
-/* 主题切换动画：渐变扫光 + 微缩放，520ms 丝滑过渡
-   通过 background-position 动画让一条暖橙色的"光带"从右滑到左
+/* 主题切换遮罩：纯色淡入淡出，600ms 丝滑过渡
+   无渐变、无缩放，仅 opacity 变化；cubic-bezier 给前后段自然的加速减速
    注意：body::after 已经被前面通用规则设了 width:600px / height:600px /
    border-radius:50% / filter:blur(80px) — 必须显式覆盖 */
 body.theme-switching::after {
@@ -478,28 +478,15 @@ body.theme-switching::after {
   border-radius: 0;
   filter: none;
   z-index: 9999;
-  background: linear-gradient(
-    100deg,
-    var(--bg) 0%,
-    var(--bg) 38%,
-    var(--accent) 50%,
-    var(--bg) 62%,
-    var(--bg) 100%
-  );
-  background-size: 300% 100%;
-  background-position: 100% 0;
+  background: var(--bg);
   pointer-events: none;
   opacity: 0;
-  transform: scale(1);
-  transform-origin: center center;
-  animation: theme-switch-silk 800ms cubic-bezier(0.32, 0, 0.16, 1) forwards;
+  animation: theme-switch-fade 600ms cubic-bezier(0.32, 0, 0.16, 1) forwards;
 }
-@keyframes theme-switch-silk {
-  0%   { opacity: 0;    background-position: 100% 0;  transform: scale(1); }
-  20%  { opacity: 0.55; background-position: 75%  0;  transform: scale(1.005); }
-  50%  { opacity: 0.88; background-position: 0%   0;  transform: scale(1.018); }
-  80%  { opacity: 0.55; background-position: -50% 0;  transform: scale(1.025); }
-  100% { opacity: 0;    background-position: -100% 0; transform: scale(1.025); }
+@keyframes theme-switch-fade {
+  0%   { opacity: 0; }
+  35%  { opacity: 0.85; }
+  100% { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   body.theme-switching::after {
