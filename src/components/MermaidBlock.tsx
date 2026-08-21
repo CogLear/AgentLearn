@@ -4,7 +4,6 @@ import { useTheme } from '@/contexts/ThemeContext'
 import { getMermaidConfig, type MermaidThemeMode } from '@/lib/mermaid-theme'
 
 // 模块级单例：mermaid 只需要 initialize 一次。
-// 主题切换时重新 initialize（v11 支持运行时切主题）。
 let lastInitMode: MermaidThemeMode | null = null
 
 function ensureMermaidInit(theme: MermaidThemeMode) {
@@ -17,21 +16,17 @@ interface MermaidBlockProps {
   code: string
 }
 
-/**
- * 客户端异步渲染 mermaid 图。失败时回退到原始代码 + 错误信息。
- * 服务端不渲染（避免 mermaid 在 Node 跑），用占位 div 提示客户端会替换。
- */
 export function MermaidBlock({ code }: MermaidBlockProps) {
   const { theme } = useTheme()
   const [svg, setSvg] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [zoom, setZoom] = useState(false)
 
   useEffect(() => {
     let cancelled = false
     async function render() {
       try {
         ensureMermaidInit(theme)
-        // 每次用新 id 避免 mermaid 内部 dedup
         const id = `mermaid-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
         const result = await mermaid.render(id, code)
         if (!cancelled) {
@@ -50,6 +45,21 @@ export function MermaidBlock({ code }: MermaidBlockProps) {
       cancelled = true
     }
   }, [code, theme])
+
+  // ESC 关闭 + 锁 body 滚动
+  useEffect(() => {
+    if (!zoom) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoom(false)
+    }
+    document.addEventListener('keydown', onKey)
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prevOverflow
+    }
+  }, [zoom])
 
   if (error) {
     return (
@@ -73,9 +83,47 @@ export function MermaidBlock({ code }: MermaidBlockProps) {
   }
 
   return (
-    <div
-      className="mermaid-diagram mermaid-zoom"
-      dangerouslySetInnerHTML={{ __html: svg }}
-    />
+    <>
+      <div
+        className="mermaid-diagram"
+        role="button"
+        tabIndex={0}
+        aria-label="点击放大图表"
+        onClick={() => setZoom(true)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            setZoom(true)
+          }
+        }}
+        dangerouslySetInnerHTML={{ __html: svg }}
+      />
+      {zoom && (
+        <div
+          className="mermaid-zoom-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="放大的 Mermaid 图表"
+          onClick={() => setZoom(false)}
+        >
+          <button
+            type="button"
+            className="mermaid-zoom-close"
+            aria-label="关闭"
+            onClick={(e) => {
+              e.stopPropagation()
+              setZoom(false)
+            }}
+          >
+            ×
+          </button>
+          <div
+            className="mermaid-zoom-content"
+            onClick={(e) => e.stopPropagation()}
+            dangerouslySetInnerHTML={{ __html: svg }}
+          />
+        </div>
+      )}
+    </>
   )
 }
