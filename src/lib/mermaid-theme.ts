@@ -33,11 +33,13 @@ export function getMermaidConfig(_mode: MermaidThemeMode): MermaidConfig {
   const surface = readVar('--surface', '#ffffff')
   const bg = readVar('--bg', '#f7f5f0')
 
-  // MermaidConfig 的 themeCSS 不在公开类型里，整体用 any 透传
+  // MermaidConfig 的 themeCSS / panZoom 不在公开类型里，整体用 any 透传
   return {
     startOnLoad: false,
     securityLevel: 'loose',
     theme: 'base',
+    // 启用平移 / 缩放：滚轮缩放、拖拽平移、双击复位
+    panZoom: true,
     fontFamily:
       'Outfit, "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif',
     themeVariables: {

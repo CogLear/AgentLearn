@@ -74,7 +74,7 @@ export function MermaidBlock({ code }: MermaidBlockProps) {
 
   return (
     <div
-      className="mermaid-diagram"
+      className="mermaid-diagram mermaid-zoom"
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   )

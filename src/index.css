@@ -269,6 +269,7 @@
 
   /* Mermaid 图表容器：编辑风卡片 */
   .mermaid-diagram {
+    position: relative;
     margin-top: 1.6em;
     margin-bottom: 1.6em;
     display: flex;
@@ -286,6 +287,25 @@
   .mermaid-diagram svg {
     width: 100%;
     height: auto;
+    cursor: grab;
+    touch-action: none;
+  }
+  .mermaid-diagram svg:active {
+    cursor: grabbing;
+  }
+  /* 右上角小提示：拖拽 / 滚轮缩放 / 双击复位 */
+  .mermaid-diagram::after {
+    content: '拖动平移 · 滚轮缩放 · 双击复位';
+    position: absolute;
+    top: 0.5rem;
+    right: 0.75rem;
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+    opacity: 0.55;
+    pointer-events: none;
+    user-select: none;
+    font-family: 'Outfit', system-ui, sans-serif;
   }
   [data-theme='dark'] .mermaid-diagram {
     background: var(--surface);
