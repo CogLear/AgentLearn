@@ -10,6 +10,10 @@
 
 文件操作是 AI 编程助手最核心的能力。OpenCode 将文件操作拆分为三个独立工具——Read（读取）、Edit（编辑）、Write（写入），并辅以 Glob（文件搜索）和 Grep（内容搜索）两个检索工具。本章深入分析这五个工具的实现细节，重点剖析 Edit 工具独特的九级模糊匹配引擎。
 
+> **[v1.18.20 校准 #15, #16]**：v1.18 工具目录 `packages/opencode/src/tool/` 已有 25+ 文件，包括新增的 `apply_patch.ts`（配套 `apply_patch.txt` 提示词模板）——`edit` 工具在 v1.18 重构为 apply_patch 协议实现，以及 `code-mode.ts`（v1.18 新增：允许 Agent 在沙箱中执行 Node.js 代码的工具）。Read / Glob / Grep 仍在 `tool/read.ts` / `tool/glob.ts` / `tool/grep.ts`。
+
+> **[v1.18.20 校准 #17]**：v1.18 把 LSP 工具独立化为 `tool/lsp.ts` + `tool/lsp.txt`，全面 Effect 化（`import * as Option from "effect/Option"`）。
+
 ## 7.1 Read 工具：文件读取
 
 > **源码位置**：packages/opencode/src/tool/read.ts

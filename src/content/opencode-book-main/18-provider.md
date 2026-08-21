@@ -8,7 +8,13 @@
 > **阅读时间**：约 7-8 分钟
 
 
-OpenCode 的核心竞争力之一是对多种 LLM 提供商的统一支持。无论是 Anthropic Claude、OpenAI GPT、Google Gemini 还是开源模型，用户只需修改配置即可切换——底层的工具调用、消息格式和流式输出都由 Provider 抽象层自动适配。
+OpenCode 的核心竞争力之一是对多种 LLM 提供商的支持。无论是 Anthropic Claude、OpenAI GPT、Google Gemini 还是开源模型，用户只需修改配置即可切换——底层的工具调用、消息格式和流式输出都由 Provider 抽象层自动适配。
+
+> **[v1.18.20 校准 #23, #25]**：v1.18 把 Provider 分层为 v1 / v2：内部 ID 用 `ProviderV2.ID` / `ModelV2.ID` 品牌类型（`@opencode-ai/core/provider` / `@opencode-ai/core/model`），Vercel AI SDK 输出由 `packages/opencode/src/provider/transform.ts` 转成 v2 内部表示。`provider/` 下 6 个文件：`provider.ts`（主入口）/ `transform.ts` / `llm.ts` / `auth.ts` / `error.ts` / `model-status.ts`。
+>
+> 错误类型也变成 Effect 风格：`Provider.DefaultModelError`（generate Agent 时若用户未配置默认模型触发）。
+
+> **[v1.18.20 校准 #24]**：`ProviderTransform.maxOutputTokens(model)` 在 v1.18 签名加了一个可选参数 `outputTokenMax?: number`（`session/overflow.ts` L8 / L21），允许调用方覆盖 provider 默认值。
 
 ## 18.1 Provider 注册表
 

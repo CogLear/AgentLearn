@@ -12,6 +12,45 @@
 
 > **源码位置**：packages/opencode/src/session/compaction.ts
 
+> **[v1.18.20 校准 #11, #12]**：`isOverflow` 在 v1.18 已从 `compaction.ts` 抽到独立文件 `packages/opencode/src/session/overflow.ts`，并改为同步纯函数（之前是 `async function` 内部 `await Config.get()`），签名也变了：`input: { cfg: ConfigV1.Info; tokens; model; outputTokenMax? }`。
+>
+> 真源完整（`session/overflow.ts`）：
+> ```typescript
+> const COMPACTION_BUFFER = 20_000
+> export function usable(input: { cfg: ConfigV1.Info; model: Provider.Model; outputTokenMax?: number }) {
+>   const context = input.model.limit.context
+>   if (context === 0) return 0
+>   const reserved = input.cfg.compaction?.reserved ??
+>     Math.min(COMPACTION_BUFFER, ProviderTransform.maxOutputTokens(input.model, input.outputTokenMax))
+>   return input.model.limit.input
+>     ? Math.max(0, input.model.limit.input - reserved)
+>     : Math.max(0, context - ProviderTransform.maxOutputTokens(input.model, input.outputTokenMax))
+> }
+> export function isOverflow(input: { cfg: ConfigV1.Info; tokens: SessionV1.Assistant["tokens"]; model: Provider.Model; outputTokenMax?: number }) {
+>   if (input.cfg.compaction?.auto === false) return false
+>   if (input.model.limit.context === 0) return false
+>   const count = input.tokens.total || input.tokens.input + input.tokens.output + input.tokens.cache.read + input.tokens.cache.write
+>   return count >= usable(input)
+> }
+> ```
+
+> **[v1.18.20 校准 #13]**：`PRUNE_MINIMUM` 等常量定义在 `compaction.ts` 顶部（`packages/opencode/src/session/compaction.ts` L28-32）：
+> ```typescript
+> export const PRUNE_MINIMUM = 20_000
+> export const PRUNE_PROTECT = 40_000
+> const TOOL_OUTPUT_MAX_CHARS = 2_000
+> const PRUNE_PROTECTED_TOOLS = ["skill"]  // v1.18 新增：skill 工具不被剪
+> const MIN_PRESERVE_RECENT_TOKENS = 2_000
+> const MAX_PRESERVE_RECENT_TOKENS = 15_000
+> ```
+
+> **[v1.18.20 校准 #14]**：`compaction` 本身在 v1.18 也是 Effect Service：
+> ```typescript
+> export const Event = SessionCompactionEvent
+> export class Service extends Context.Service<Service, Interface>()("@opencode/SessionCompaction") {}
+> ```
+> 而不是 v1.2 的"模块函数"风格。
+
 ## 6.1 为什么需要 Context 压缩
 
 大语言模型的上下文窗口是有限的资源。Claude 系列模型通常支持 200K tokens，GPT-4 系列为 128K tokens。在长时间编码会话中，工具调用的输入输出会迅速消耗上下文空间——一次文件读取可能产生 2K-10K tokens，bash 命令的输出在截断前可以达到 50KB，多轮工具交互后总量很容易突破限制。

@@ -10,6 +10,10 @@
 
 文件操作之外，AI 编程助手还需要执行 Shell 命令、委派子任务、以及与语言服务器交互。OpenCode 为这三类能力分别设计了 Bash、Task 和 LSP 工具。本章分析它们的实现，重点探讨 Bash 工具的安全边界和 Task 工具的子 Agent 委派机制。
 
+> **[v1.18.20 校准 #18]**：v1.18 中 bash 工具已抽到独立目录 `packages/opencode/src/tool/shell/`，不再是单文件 `bash.ts`。内含安全检查（命令白名单）、环境变量净化、超时与信号处理。
+
+> **[v1.18.20 校准 #19]**：v1.18 工具注册全面 Effect 化，`packages/opencode/src/tool/registry.ts` 用 `Layer` + `Effect.gen` 把每个工具注册为 Effect Service，`Tool.define()` 工厂保留但 execute 返回 `Effect<Output, Error>` 而非 `Promise<Output>`。
+
 ## 8.1 Bash 工具：Shell 命令执行
 
 > **源码位置**：packages/opencode/src/tool/bash.ts

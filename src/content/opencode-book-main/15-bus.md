@@ -12,6 +12,8 @@
 
 OpenCode 的各个子系统之间通过事件总线进行通信，而非直接调用。这种消息驱动架构实现了模块间的松耦合，使得 Session 层的变化能自动传播到 TUI、SSE 端点和桌面应用。本章深入分析事件总线的类型安全设计和运作机制。
 
+> **[v1.18.20 校准 #27]**：v1.18 中 `packages/opencode/src/bus/bus.ts` 的事件总线底层用 Effect 的 `PubSub` / `Queue` 抽象实现（不再手写订阅列表）。所有事件类型都通过 Effect Schema 声明，注册订阅方用 `Bus.subscribe(EventType, handler)`，handler 返回 `Effect<Unit, Error, Deps>`。
+
 ## 15.1 从直接调用到事件驱动
 
 假设 Session 模块处理完消息后需要通知 UI 更新。最直觉的做法是直接 import TUI 模块调用其更新方法，但这导致 Session 需要知道每个消费者的存在——TUI、SSE 端点、ACP 协议层，每增加一个消费者就多一个依赖：

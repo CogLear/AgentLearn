@@ -12,6 +12,34 @@ Session 是 OpenCode 中管理对话状态的核心实体。从创建到归档�
 
 > **源码位置**：packages/opencode/src/session/index.ts
 
+> **[v1.18.20 校准 #6, #7]**：v1.18 已将 `session/index.ts` 拆分为 `session/` 目录下 18 个文件——主入口 `session.ts`、处理器 `processor.ts`、压缩 `compaction.ts`、溢出检测 `overflow.ts`、消息模型 `message.ts` / `message-v2.ts`、提示词装配 `instruction.ts` / `prompt.ts` / `system.ts`、ID 类型 `schema.ts` 等。`Info` schema 不再在 `index.ts` 第 122-163 行，而是在 `session/session.ts` 第 224+ 行。
+
+> **[v1.18.20 校准 #8, #10]**：`Session.Info` 字段顺序与语义基本保留，但 v1.18 新增 `Tokens.reasoning` 字段（`packages/opencode/src/session/session.ts` L182-190），且 `Summary` / `Time` / `Revert` / `Model` 都拆成独立的 `Schema.Struct`。
+>
+> 真源片段（`session/session.ts` L182-220）：
+> ```typescript
+> const Tokens = Schema.Struct({
+>   input: Schema.Finite, output: Schema.Finite,
+>   reasoning: Schema.Finite,    // v1.18 新增
+>   cache: Schema.Struct({ read: Schema.Finite, write: Schema.Finite }),
+> })
+> const Model = Schema.Struct({ id: ModelV2.ID, providerID: ProviderV2.ID, variant: optional(Schema.String) })
+> ```
+
+> **[v1.18.20 校准 #9]**：v1.2 的 `SessionID.zod` / `MessageID.zod` / `PartID.zod` 都是 zod 风格字符串。v1.18 改为 `Schema.brand` 品牌类型，ID 必须以特定前缀开头：
+>
+> 真源（`session/schema.ts`）：
+> ```typescript
+> export const MessageID = Schema.String.check(Schema.isStartsWith("msg")).pipe(
+>   Schema.brand("MessageID"),
+>   statics((s) => ({ ascending: (id?: string) => s.make(Identifier.ascending("message", id)) })),
+> )
+> export const PartID = Schema.String.check(Schema.isStartsWith("prt")).pipe(Schema.brand("PartID"), ...)
+> ```
+> 影响：所有 `SessionID.descending()` 调用改成 `Identifier.ascending/descending` 工具函数。
+
+## 5.1 Session.Info 数据结构
+
 ## 5.1 Session.Info 数据结构
 
 Session 的核心数据结构使用 Zod schema 定义，每个字段都承载着明确的领域语义。理解这些字段是掌握 Session 生命周期的基础。

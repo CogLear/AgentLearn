@@ -10,6 +10,14 @@
 
 OpenCode 不仅提供终端界面，还拥有完整的 Desktop 桌面客户端和 Web 客户端。本章将分析这两种客户端的架构设计、与后端的通信机制，以及如何通过 Platform 抽象层统一不同客户端的连接方式。
 
+> **[v1.18.20 校准 #30, #31]**：v1.18 中 Desktop 与 Web 都已抽到独立 monorepo package（不只是 `src/desktop` 目录）：
+> - `packages/desktop/` 独立包（9 个根文件，Tauri 壳 + 渲染层）
+> - `packages/web/` 独立包（Vite + React）
+> - `packages/console/` 独立包（控制台 Web 应用）
+> - `packages/app/` 独立包（与 web 配套）
+>
+> 客户端 ↔ 后端通过 `packages/opencode/src/server/` 暴露的 HTTP API + SSE 通信。
+
 ## 20.1 Desktop App 架构
 
 ### 20.1.1 基于 Tauri 的桌面应用

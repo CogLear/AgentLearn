@@ -10,6 +10,8 @@
 
 OpenCode 采用前后端分离架构，核心逻辑运行在一个 HTTP Server 中，TUI、桌面应用和 Web 界面都通过 API 与之通信。本章深入分析 Server 的实现，理解其路由设计、认证机制和实时事件推送方案。
 
+> **[v1.18.20 校准 #26]**：v1.18 server 已全面 Effect 化。`packages/opencode/src/server/` 下 6+ 个文件，主入口 `server.ts` 通过 `Layer.effect(Server, ...)` 启动 Hono，所有路由处理器都是 `Effect.gen(function*(){...})` 函数。`server/` 子目录包括：`server.ts` / `routes.ts` / `middleware.ts` 等。
+
 ## 14.1 Hono 框架选择
 
 > **源码位置**：packages/opencode/src/server/server.ts

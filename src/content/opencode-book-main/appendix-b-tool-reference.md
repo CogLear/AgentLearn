@@ -10,6 +10,8 @@
 
 本附录列出 OpenCode 内置的所有工具（Tool），包括名称、功能描述、关键参数和权限级别。这些工具在 Agent 执行任务时被调用，是 OpenCode 与代码交互的核心能力。
 
+> **[v1.18.20 校准 #34]**：v1.18 中 `packages/opencode/src/tool/` 下实际有 25+ 文件，比 v1.2 的 20+ 多 5+：`apply_patch.ts`（Edit 重构为 apply_patch 协议）、`code-mode.ts`（v1.18 新增的 Node.js 沙箱执行工具）、`lsp.ts`（独立化）、`mcp-websearch.ts`（web search 工具）、`question.ts`（v1.18 新增：让 Agent 向用户提问）、`registry.ts`（注册表）。工具总数 25-30（取决于是否合并 sub-tool）。
+
 ## 文件操作类
 
 | 工具名称 | 描述 | 关键参数 | 默认权限 |

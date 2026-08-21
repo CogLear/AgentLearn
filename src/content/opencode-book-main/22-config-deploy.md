@@ -10,6 +10,10 @@
 
 OpenCode 拥有一套精心设计的多层配置体系，支持从个人开发到企业级部署的各种场景。本章将全面解析配置文件的加载优先级、变量替换机制、权限系统、依赖管理以及生产环境部署方案。
 
+> **[v1.18.20 校准 #32, #33]**：
+> - v1.18 中 `packages/opencode/src/config/config.ts` 的 Config 模块从 zod 全面迁移到 Effect Schema。`@opencode-ai/core/v1/config/config` 提供 v1 兼容层。
+> - v1.18 仓库根目录新增 `Dockerfile` / `docker-compose.yml` / `nix/` / `infra/` / `patches/` —— 部署路径从"二进制 + npm"扩展到 Docker 容器化 + Nix 包管理 + 基础设施即代码。
+
 ## 22.1 配置文件体系
 
 ### 22.1.1 核心配置 Schema

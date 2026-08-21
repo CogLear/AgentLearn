@@ -12,6 +12,8 @@
 
 终端用户界面（TUI）是 OpenCode 最核心的交互方式。不同于 Claude Code 基于 Ink（React 的终端渲染器）构建的 TUI，OpenCode 选择了 **OpenTUI + SolidJS** 这一更高性能的组合。本章将深入分析 TUI 的架构设计、组件模型、键盘事件处理与流式渲染管线。
 
+> **[v1.18.20 校准 #28, #29]**：v1.18 TUI 模块独立为 `packages/opencode/src/tui/`（注意是 `src/tui/` 而非独立的 `packages/tui/`），含 5+ 文件，主入口 `tui/src/app.tsx`（36.9 KB）。新增 `@opentui/core` 依赖（v1.18 的核心运行时）；`packages/opencode/package.json` 中 opentui 替代了 v1.2 时代的部分渲染底层。
+
 ## 19.1 OpenTUI + SolidJS：终端中的响应式 UI
 
 ### 19.1.1 技术选型

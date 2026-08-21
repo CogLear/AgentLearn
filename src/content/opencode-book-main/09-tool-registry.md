@@ -10,6 +10,22 @@
 
 前两章分析了 OpenCode 的具体工具实现。本章向上一层，剖析工具系统的基础架构：`Tool.define()` 定义 API、类型体系、执行上下文、权限模型，以及工具注册表。理解这些机制后，你将能够编写自定义工具来扩展 OpenCode 的能力。
 
+> **[v1.18.20 校准 #20, #21]**：v1.18 中 `Tool.define()` 仍存在但参数已用 Effect Schema 描述，且 execute 返回 `Effect<Output, Error>`。权限层从"三级 allow/deny/ask"扩展为 v1.18 的多维规则：新增 `doom_loop: "ask"`（循环检测）、`plan_enter: "deny"` / `plan_exit: "deny"`（plan 模式边界），以及基于 `external_directory` 的外部目录白名单（skill / reference 目录默认 allow）。
+>
+> 真源片段（`packages/opencode/src/agent/agent.ts` L119-128）：
+> ```typescript
+> const defaults = Permission.fromConfig({
+>   "*": "allow",
+>   doom_loop: "ask",          // v1.18 新增
+>   external_directory: { "*": "ask", ...whitelistedDirs 映射为 "allow" },
+>   question: "deny",
+>   plan_enter: "deny",        // v1.18 新增
+>   plan_exit: "deny",         // v1.18 新增
+> })
+> ```
+
+> **[v1.18.20 校准 #22]**：v1.18 权限模块分裂为 v0/v1 兼容层，旧名 `Permission` 仍可用但内部指向 `PermissionV1`。`packages/opencode/src/permission/` 下三个文件：`arity.ts`（参数元数校验）、`evaluate.ts`（规则求值）、`index.ts`（入口）。
+
 ## 9.1 Tool.define()：工具定义 API
 
 > **源码位置**：packages/opencode/src/tool/tool.ts

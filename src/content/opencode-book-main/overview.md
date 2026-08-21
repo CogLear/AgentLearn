@@ -3,9 +3,22 @@
 > **副题**：开源 AI 编程助手深度解析——从 Agent 架构到 ACP 协议
 > **来源**：[_inbox/opencode-book-main/README.md](https://github.com/anomalyco/opencode)
 > **在线阅读**：[https://opencode-book.myhubs.dev](https://opencode-book.myhubs.dev)
-> **版本**：OpenCode v1.2.27 · **许可**：CC BY-NC-SA 4.0
+> **版本**：OpenCode v1.18.20(dev 分支) · **许可**：CC BY-NC-SA 4.0
 
 *OpenCode 是一个 100% 开源的 AI 编程助手（MIT 协议），用 TypeScript + Bun 构建，定位为 Claude Code 的开源替代方案。本板块是其完整中文源码解析（22 章 + 3 附录）。*
+
+> **[v1.2.27 → v1.18.20 校准说明（Sprint 1）]**
+> 本书原稿基于 OpenCode **v1.2.27**（约 2025 年中），现已在 Sprint 1 校准到 **v1.18.20**（2026-08 dev 分支）。
+> **主要变化**（详见 [`docs/calibration/opencode-v1.2-vs-v1.18.md`](../../../../../docs/calibration/opencode-v1.2-vs-v1.18.md)）：
+> - 全部 schema 从 **Zod** 迁到 **Effect Schema**（`@effect/schema`）
+> - Agent / Compaction / Session 等核心模块从"模块函数"迁到 **Effect Service**（`Context.Service` + `Layer.effect`）
+> - Session 模块从单文件 `session/index.ts` 拆分为 18 个文件（`session/overflow.ts` 抽出 `isOverflow` 等）
+> - ID 类型从 `xxx.zod` 字符串升级为 `Schema.brand` 品牌类型（`MessageID` 必须以 `msg_` 开头）
+> - 权限系统从三级扩展为多维（新增 `doom_loop: ask` / `plan_enter: deny` / `plan_exit: deny`）
+> - Provider 抽象分层 V1/V2（`ProviderV2.ID` / `ModelV2.ID` 品牌类型）
+> - 部署新增 Docker / Nix / Infra
+>
+> 13 个核心章节（04 / 05 / 06 / 07 / 08 / 09 / 14 / 15 / 18 / 19 / 20 / 22 / 附录 B）已加 `[v1.18.20 校准 #N]` 注脚。共记录 34 处差异。
 
 ---
 

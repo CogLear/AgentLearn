@@ -14,6 +14,40 @@
 
 > **源码位置**：packages/opencode/src/agent/agent.ts
 
+> **[v1.18.20 校准 #1, #4]**：本页 L25-49 的 zod 风格代码样例已过时。v1.18 全面切换为 **Effect Schema**（`@effect/schema`），`Info` 改用 `Schema.Struct({...}).annotate({identifier: "Agent"})`，且 `Permission.Ruleset` 已迁到 `PermissionV1.Ruleset`（v1 兼容层）。
+>
+> 真源片段（`packages/opencode/src/agent/agent.ts` L35-56）：
+> ```typescript
+> export const Info = Schema.Struct({
+>   name: Schema.String,
+>   mode: Schema.Literals(["subagent", "primary", "all"]),
+>   topP: Schema.optional(Schema.Finite),     // Finite 而非 z.number()
+>   model: Schema.optional(Schema.Struct({ modelID: ModelV2.ID, providerID: ProviderV2.ID })),
+>   options: Schema.Record(Schema.String, Schema.Unknown),
+>   // ...
+> }).annotate({ identifier: "Agent" })
+> export type Info = DeepMutable<Schema.Schema.Type<typeof Info>>
+> ```
+> 详见 `docs/calibration/opencode-v1.2-vs-v1.18.md` 校准报告。
+
+> **[v1.18.20 校准 #2, #3]**：v1.18 的 Agent 已经是 **Effect Service**（`Context.Service`）模式，不是直接的 async function。新增 `generate(input)` 方法通过 LLM 动态生成 Agent 配置。
+>
+> 真源（`agent/agent.ts` L64-86）：
+> ```typescript
+> export interface Interface {
+>   readonly get: (agent: string) => Effect.Effect<Info>
+>   readonly list: () => Effect.Effect<Info[]>
+>   readonly defaultInfo: () => Effect.Effect<Info>
+>   readonly defaultAgent: () => Effect.Effect<string>
+>   readonly generate: (input: { description: string; model?: { providerID: ProviderV2.ID; modelID: ModelV2.ID } }) =>
+>     Effect.Effect<{ identifier: string; whenToUse: string; systemPrompt: string }, Provider.DefaultModelError>
+> }
+> export class Service extends Context.Service<Service, Interface>()("@opencode/Agent") {}
+> ```
+> 调用方从 `await Agent.defaultAgent()` 改为 `yield* Agent.use.defaultAgent()`。
+
+> **[v1.18.20 校准 #5]**：v1.2 的 `defaultAgent()` 是 `async function`（内部 `await Config.get()`）。v1.18 改为 `Effect.Effect<string>`，配置通过 `yield* config.get()` 注入。
+
 ## 4.1 Agent.Info 类型定义
 
 OpenCode 使用 Zod schema 定义 Agent 的完整配置结构：
