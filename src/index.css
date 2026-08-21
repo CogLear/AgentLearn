@@ -457,11 +457,17 @@
   }
 }
 
-/* 主题切换遮罩：挡住 Mermaid / shiki async re-render 期间的不一致 */
+/* 主题切换遮罩：挡住 Mermaid / shiki async re-render 期间的不一致
+   注意：body::after 已经被前面通用规则设了 width:600px / height:600px /
+   border-radius:50% / filter:blur(80px) — 必须显式覆盖，不然只是个模糊圆盘 */
 body.theme-switching::after {
   content: '';
   position: fixed;
   inset: 0;
+  width: 100vw;
+  height: 100vh;
+  border-radius: 0;
+  filter: none;
   z-index: 9999;
   background: var(--bg);
   pointer-events: none;
