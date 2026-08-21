@@ -1,5 +1,16 @@
 # 第 13 章　Sandbox 抽象层
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 核心真源: `backend/packages/harness/deerflow/sandbox/{sandbox,sandbox_provider,middleware,exceptions,tools}.py` + `community/aio_sandbox/`
+>
+> 1. **真源路径与文档路径差异** —— 文档中提的 `backend/src/sandbox/` 与 `backend/src/sandbox/local/` **真源实际是** `backend/packages/harness/deerflow/sandbox/` 与 `sandbox/local/`(monorepo 风格)。
+> 2. **抽象层** —— `sandbox/sandbox.py` + `sandbox_provider.py`: `Sandbox` 抽象基类 + `SandboxProvider` 工厂;具体实现有 `local/` + `community/aio_sandbox/(aio_sandbox, backend, local_backend, remote_backend, sandbox_info)`。
+> 3. **中间件挂载** —— `sandbox/middleware.py`:Sandbox 中间件负责把虚拟路径(`/mnt/user-data/...`)映射到本地 / 容器 / 远程沙箱的真实路径。
+> 4. **5 个标准化工具** —— `sandbox/tools.py` 把 sandbox 操作封装成 LangChain tool(读文件 / 写文件 / 执行命令 / 列出目录 / 上传文件)。
+> 5. **配置** —— `config/sandbox_config.py` 独立于 memory_config / model_config。
+
+Agent 能力的天花板取决于它能操作多大的世界。DeerFlow 给每个 Agent 配备了一台"虚拟计算机"——拥有完整的文件系统、Bash 执行环境和五种标准化工具。本章将剖析这套 Sandbox 抽象层的设计：从虚拟路径映射到工具接口，从抽象基类到三种具体实现。
+
 Agent 能力的天花板取决于它能操作多大的世界。DeerFlow 给每个 Agent 配备了一台"虚拟计算机"——拥有完整的文件系统、Bash 执行环境和五种标准化工具。本章将剖析这套 Sandbox 抽象层的设计：从虚拟路径映射到工具接口，从抽象基类到三种具体实现。
 
 ## 13.1 /mnt/user-data：虚拟文件系统的起点

@@ -1,5 +1,16 @@
 # 第 23 章　部署与生产化
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 核心真源: 根 `docker/docker-compose-dev.yaml` + `docker/docker-compose.yaml` + `docker/nginx/` + `docker/provisioner/`
+>
+> 1. **真源 compose 列出 5 个服务** —— `docker-compose-dev.yaml` L9-15: `nginx`(端口 2026) / `frontend`(Next.js, 端口 3000) / `gateway`(FastAPI, 端口 8001) / `langgraph`(LangGraph server, 端口 2024) / `provisioner`(沙箱 K8s 生命周期,可选 profile)。
+> 2. **Nginx 反代** —— `docker/nginx/` 下配置把所有外部请求(端口 2026)代理到 frontend / gateway / langgraph。
+> 3. **Provisioner(可选)** —— `docker/provisioner/` 下是 K8s API 集成(在 host K8s 集群里为每个 sandbox 创建 Pod + Service),Backend 通过 `host.docker.internal:{NodePort}` 直连 sandbox。
+> 4. **入口** —— `http://localhost:2026`,Nginx 把 `/api/gateway/*` 转发到 gateway,`/api/langgraph/*` 转发到 langgraph。
+> 5. **可观测性** —— `tracing_config.py` 集成 LangSmith / OpenTelemetry,生产环境 trace 写入 LangSmith。
+
+从开发环境到生产部署，DeerFlow 提供了完整的 Docker Compose 编排方案、Nginx 反向代理配置和可观测性集成。本章覆盖部署的各个环节，帮助你将 DeerFlow 安全、稳定地运行在生产环境中。
+
 从开发环境到生产部署，DeerFlow 提供了完整的 Docker Compose 编排方案、Nginx 反向代理配置和可观测性集成。本章覆盖部署的各个环节，帮助你将 DeerFlow 安全、稳定地运行在生产环境中。
 
 ## 23.1 Docker Compose 完整部署

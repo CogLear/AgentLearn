@@ -1,5 +1,15 @@
 # 第 4 章　LangGraph 引擎：图驱动的 Agent 编排
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 核心真源: `backend/packages/harness/deerflow/agents/lead_agent/agent.py` + `agents/thread_state.py` + `agents/checkpointer/`
+>
+> 1. **create_agent 包装 LangGraph** —— `lead_agent/agent.py` L3 / L262: `from langchain.agents import create_agent`,`def make_lead_agent(config: RunnableConfig)` 是 LangGraph `create_agent` 的工厂。`create_agent` 内部把"模型 + 工具 + 中间件"编排成 StateGraph。
+> 2. **ThreadState 是 LangGraph 状态根** —— `agents/thread_state.py`: 基于 `langchain.agents.AgentState` + TypedDict + Annotated 字段;包含 `SandboxState`(sandbox_id) / `ThreadDataState`(workspace_path / uploads_path / outputs_path) / `ViewedImageData` / `merge_artifacts` / `merge_viewed_images` 等 reducer。
+> 3. **Checkpointer 持久化** —— `agents/checkpointer/{provider,async_provider}.py` 实现 LangGraph checkpointer 抽象,把 ThreadState 落到 `CheckpointerConfig`(存储后端如 Postgres / SQLite)。
+> 4. **依赖图入口** —— `lead_agent/agent.py` L8-23: 11 个中间件显式 import,清晰可读。
+
+DeerFlow 的 Agent 系统并非手写的 while 循环，而是构建在 LangGraph 之上。LangGraph 将 Agent 的推理-行动循环抽象为一张有向图，每个节点是一个计算单元，边定义了控制流。本章解析 DeerFlow 如何利用 LangGraph 的图抽象、状态管理和持久化机制来驱动整个 Agent 系统。
+
 DeerFlow 的 Agent 系统并非手写的 while 循环，而是构建在 LangGraph 之上。LangGraph 将 Agent 的推理-行动循环抽象为一张有向图，每个节点是一个计算单元，边定义了控制流。本章解析 DeerFlow 如何利用 LangGraph 的图抽象、状态管理和持久化机制来驱动整个 Agent 系统。
 
 ## 4.1 LangGraph 是什么

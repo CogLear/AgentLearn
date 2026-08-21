@@ -1,5 +1,16 @@
 # 第 9 章　SubagentExecutor：执行引擎
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 核心真源: `backend/packages/harness/deerflow/subagents/{executor,registry,config}.py`
+>
+> 1. **真源路径** —— 文档中说的 `backend/src/subagents/executor.py` **真源实际是** `backend/packages/harness/deerflow/subagents/executor.py`。
+> 2. **三件套** —— `executor.py`(执行引擎)+ `registry.py`(注册表)+ `config.py`(类型定义),`builtins/` 目录含内置 subagent 实现。
+> 3. **状态机** —— `SubagentStatus` 枚举: `PENDING` / `RUNNING` / `COMPLETED` / `FAILED` / `CANCELLED`,每个状态有 `enter()` / `exit()` 钩子。
+> 4. **并发模型** —— `asyncio` + `Semaphore` 控制 `max_concurrent_subagents` 默认 3(`subagent_limit_middleware.py` 也参与控制)。
+> 5. **超时控制** —— 每个 subagent 任务有 `timeout_seconds` 配置;超时触发 `CancelledError` 路径。
+
+上一章从架构层面介绍了 Sub-Agent 的整体设计。本章将深入 `SubagentExecutor` 的实现细节，剖析它如何通过双线程池架构、状态机管理和超时控制来可靠地执行子任务。
+
 上一章从架构层面介绍了 Sub-Agent 的整体设计。本章将深入 `SubagentExecutor` 的实现细节，剖析它如何通过双线程池架构、状态机管理和超时控制来可靠地执行子任务。
 
 所有核心代码都集中在 `backend/src/subagents/executor.py` 这一个文件中，代码量不到 500 行，但麻雀虽小五脏俱全。

@@ -1,5 +1,15 @@
 # 第 8 章　Sub-Agent 架构总览
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 核心真源: `backend/packages/harness/deerflow/subagents/{__init__,config,executor,registry,builtins/}.py` + `config/subagents_config.py`
+>
+> 1. **subagent 模块布局** —— 真源 `subagents/` 下:`__init__.py` / `config.py`(subagent 类型定义)/ `executor.py`(执行器)/ `registry.py`(注册表)/ `builtins/`(内置 subagent)。
+> 2. **配置加载** —— `config/subagents_config.py` 独立于 agents_config,有自己的 load 逻辑。
+> 3. **中间件保护** —— `agents/middlewares/subagent_limit_middleware.py` 实现"并发 subagent 数量上限"(默认 `max_concurrent_subagents=3`,见 `lead_agent/agent.py` L274)。
+> 4. **`task` 工具** —— 由 `executor.py` 导出,把 subagent 当成 LangChain tool 暴露给 Lead Agent 调用。
+
+当一个 AI Agent 面对的任务足够复杂时，单线程逐步执行的效率就会成为瓶颈。DeerFlow 的 Sub-Agent 系统正是为此而设计：Lead Agent 扮演"指挥官"角色，将复杂任务拆解为多个独立子任务，交由专门的 Sub-Agent 并行执行，最后综合结果交付给用户。
+
 当一个 AI Agent 面对的任务足够复杂时，单线程逐步执行的效率就会成为瓶颈。DeerFlow 的 Sub-Agent 系统正是为此而设计：Lead Agent 扮演"指挥官"角色，将复杂任务拆解为多个独立子任务，交由专门的 Sub-Agent 并行执行，最后综合结果交付给用户。
 
 本章将从整体架构出发，完整梳理 Sub-Agent 的设计理念、API 接口、类型体系以及与 Lead Agent 之间的协作关系。

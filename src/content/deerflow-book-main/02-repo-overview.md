@@ -1,5 +1,17 @@
 # 第 2 章　仓库全景与技术栈
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 核心真源: `backend/` 树结构
+>
+> 1. **实际目录布局(实测)** —— `backend/` 下三个一级目录:
+>    - `app/` —— FastAPI 网关 + 多通道:`app/gateway/app.py` + `app/gateway/routers/{agents,artifacts,channels,mcp,memory,models,skills,suggestions,uploads}.py` + `app/channels/{base,feishu,manager,message_bus,service,slack,telegram,store}.py`
+>    - `packages/harness/deerflow/` —— Harness 核心(agents / community / config / tools / models)
+>    - `tests/` + `docs/`(项目自带设计文档)
+> 2. **langgraph.json** —— `backend/langgraph.json` 声明 LangGraph 部署描述;`pyproject.toml` 锁定 Python ≥ 3.12。
+> 3. **skills/ 公开 skills** —— 仓库根 `skills/` 下 21 个公开技能(每子目录有 SKILL.md),与 `packages/harness/deerflow/community/` 下的工具配套。
+
+## 2.1　目录结构
+
 ## 2.1　目录结构
 
 拿到 DeerFlow 的源码，第一件事是看目录结构。整个仓库的布局清晰、职责分明：

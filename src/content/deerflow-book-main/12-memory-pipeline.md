@@ -1,5 +1,16 @@
 # 第 12 章　记忆更新流水线
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 核心真源: `backend/packages/harness/deerflow/agents/middlewares/memory_middleware.py` + `agents/memory/{queue,updater,prompt}.py`
+>
+> 1. **`MemoryMiddleware.after_agent`** —— 监听 `after_agent` 钩子,每轮 Agent 执行完后触发记忆更新。
+> 2. **`MemoryUpdateQueue` 防抖** —— `memory/queue.py`: 把"待更新记忆"任务入队,带去重 + 防抖,避免短时间多次触发。
+> 3. **`MemoryUpdater` 异步落盘** —— `memory/updater.py` L267+: `class MemoryUpdater` 负责 LLM 抽取事实 → 置信度过滤(0.7 阈值)→ `_strip_upload_mentions_from_memory` → `save_memory_to_file` 原子写入。
+> 4. **Prompt 模板** —— `memory/prompt.py`: 给 LLM 的"事实抽取提示词",强调结构化输出(user / history / facts)。
+> 5. **不阻塞 Agent** —— 整条流水线在后台 asyncio 任务中跑,Agent 不等待记忆更新完成。
+
+上一章我们剖析了记忆的数据结构和配置体系。但一个关键问题尚未回答：对话结束后，记忆究竟是如何被更新的？答案是一条精心设计的异步流水线——从 `MemoryMiddleware` 捕获对话、到 `MemoryUpdateQueue` 防抖去重、再到 `MemoryUpdater` 调用 LLM 抽取并原子写入。本章将沿着这条流水线逐步展开。
+
 上一章我们剖析了记忆的数据结构和配置体系。但一个关键问题尚未回答：对话结束后，记忆究竟是如何被更新的？答案是一条精心设计的异步流水线——从 `MemoryMiddleware` 捕获对话、到 `MemoryUpdateQueue` 防抖去重、再到 `MemoryUpdater` 调用 LLM 抽取并原子写入。本章将沿着这条流水线逐步展开。
 
 ## 12.1 MemoryMiddleware：对话的捕获者

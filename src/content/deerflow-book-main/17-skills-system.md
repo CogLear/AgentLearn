@@ -1,5 +1,20 @@
 # 第 17 章　Skills 系统：能力的核心扩展单元
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 核心真源: `backend/packages/harness/deerflow/skills/{__init__,loader,parser,types,validation}.py` + 根目录 `skills/public/`(21 个公开 skill)
+>
+> 1. **Skills 加载器** —— 真源 `skills/loader.py` + `parser.py` + `validation.py` 实现 SKILL.md 的解析(YAML frontmatter + Markdown 正文);`types.py` 定义 `Skill` 类型。
+> 2. **21 个公开 skill(实测)** —— 根目录 `skills/public/` 下:
+>    - `bootstrap` / `find-skills` / `skill-creator`(系统)
+>    - `chart-visualization` / `data-analysis` / `deep-research` / `paper-research` / `podcast-generation` / `ppt-generation` / `report-to-ppt`(研究/内容)
+>    - `claude-to-deerflow` / `multi-language`(迁移)
+>    - `company-research` / `consulting-analysis` / `github-deep-research` / `web-design-guidelines`(行业)
+>    - `frontend-design` / `image-generation` / `surprise-me` / `vercel-deploy-claimable` / `video-generation`(创作/部署)
+> 3. **配置** —— `config/skills_config.py` 决定哪些 skill 启用 + 路径;`lead_agent/agent.py` 通过 `apply_prompt_template` 注入 skill 提示词。
+> 4. **bootstrap 流程** —— `skills/public/bootstrap/SKILL.md` 是冷启动 skill(系统提示词触发器)。
+
+在前面的章节中，我们了解了 DeerFlow 的整体架构和 Agent 调度机制。但一个关键问题始终存在：Agent 的能力从哪里来？答案就是 **Skills 系统**——DeerFlow 最核心的可扩展能力单元。
+
 在前面的章节中，我们了解了 DeerFlow 的整体架构和 Agent 调度机制。但一个关键问题始终存在：Agent 的能力从哪里来？答案就是 **Skills 系统**——DeerFlow 最核心的可扩展能力单元。
 
 ## 17.1 Skill 是什么

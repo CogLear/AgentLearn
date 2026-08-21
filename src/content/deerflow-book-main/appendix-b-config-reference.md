@@ -1,5 +1,21 @@
 # 附录 B　配置字段速查表
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 配置真源: `backend/packages/harness/deerflow/config/` 15 个 Pydantic BaseModel,均通过 `get_xxx_config()` 访问。
+>
+> 配置模块清单(实测):
+> - `app_config.py` —— 顶层 `AppConfig.from_file()`,字段 `models` / `agents` / `memory` / `subagents` / `skills` / `sandbox` / `summarization` / `title` / `tracing` / `checkpointer` / `extensions` / `tool_search` / `tool`
+> - `model_config.py` —— `ModelConfig`(name / display_name / provider / model_name / supports_thinking / supports_vision / max_input_tokens / max_output_tokens)
+> - `agents_config.py` —— `AgentConfig` + `load_agent_config(name)`
+> - `memory_config.py` —— `MemoryConfig` + `FactConfig`
+> - `subagents_config.py` —— `SubagentConfig` + 内置 subagent 注册
+> - `sandbox_config.py` —— `SandboxConfig`(provider: local / aio_sandbox)
+> - `skills_config.py` —— `SkillsConfig`(paths / enabled list)
+> - `checkpointer_config.py` —— `CheckpointerConfig`(provider: postgres / sqlite / memory)
+> - `tracing_config.py` —— `TracingConfig`(langsmith / otel)
+
+本附录列出 DeerFlow `config.yaml` 中所有可用配置字段及其类型、默认值与说明。
+
 本附录列出 DeerFlow `config.yaml` 中所有可用配置字段及其类型、默认值与说明。
 
 ## B.1 models（模型列表）

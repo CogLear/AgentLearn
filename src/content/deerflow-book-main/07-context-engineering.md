@@ -1,5 +1,16 @@
 # 第 7 章　Context Engineering：上下文工程
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 核心真源: `backend/packages/harness/deerflow/agents/middlewares/{view_image,thread_data,deferred_tool_filter,dangling_tool_call,uploads}.py` + `agents/lead_agent/prompt.py`
+>
+> 1. **`view_image` 中间件** —— `view_image_middleware.py`:在 ThreadState 里维护 `ViewedImageData` 字典(base64 + mime_type),避免重复把大图片塞进消息历史。
+> 2. **`thread_data` 中间件** —— `thread_data_middleware.py`:在 ThreadState 里维护 `ThreadDataState`(workspace_path / uploads_path / outputs_path),把"线程级路径"作为可被工具读取的状态。
+> 3. **`deferred_tool_filter` 中间件** —— `deferred_tool_filter_middleware.py`:延迟工具过滤(在模型调用前过滤掉不该出现的工具)。
+> 4. **`dangling_tool_call` 中间件** —— `dangling_tool_call_middleware.py`:修复悬空工具调用(模型发了 tool_call 但没收到对应结果的情况)。
+> 5. **`uploads` 中间件** —— `uploads_middleware.py`:把用户上传的文件注入到消息上下文(作为 system 或 user message 的附件)。
+
+Agent 系统面临的最大工程挑战不是模型能力，而是上下文窗口管理。一个执行复杂任务的 Agent 可能经历数十轮工具调用，每轮都会向消息历史中追加内容。当上下文接近模型的 token 上限时，系统必须做出取舍——保留什么、丢弃什么、如何在压缩后不丢失关键信息。DeerFlow 通过多层中间件协作，构建了一套完整的上下文工程方案。
+
 Agent 系统面临的最大工程挑战不是模型能力，而是上下文窗口管理。一个执行复杂任务的 Agent 可能经历数十轮工具调用，每轮都会向消息历史中追加内容。当上下文接近模型的 token 上限时，系统必须做出取舍——保留什么、丢弃什么、如何在压缩后不丢失关键信息。DeerFlow 通过多层中间件协作，构建了一套完整的上下文工程方案。
 
 ## 7.1 上下文的本质：内存与磁盘

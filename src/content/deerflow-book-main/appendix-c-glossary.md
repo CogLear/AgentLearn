@@ -1,5 +1,25 @@
 # 附录 C　术语表
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 关键术语 → 真源位置速查:
+> - `AgentState` → `langchain.agents.AgentState`,扩展在 `agents/thread_state.py`
+> - `create_agent` → `langchain.agents.create_agent`,DeerFlow 在 `agents/lead_agent/agent.py:make_lead_agent` 中调用
+> - `Channel` → `app/channels/base.py`
+> - `MessageBus` → `app/channels/message_bus.py`
+> - `MakeLeadAgent` → `agents/lead_agent/agent.py`
+> - `McpServerConfig` → `mcp/client.py`
+> - `MemoryUpdater` → `agents/memory/updater.py`
+> - `MemoryUpdateQueue` → `agents/memory/queue.py`
+> - `Middleware` → `agents/middlewares/*.py`(12 个)
+> - `Sandbox` → `sandbox/sandbox.py`
+> - `SandboxProvider` → `sandbox/sandbox_provider.py`
+> - `Subagent` → `subagents/{executor,registry}.py`
+> - `Skill` → `skills/{types,parser}.py`
+> - `ThreadState` → `agents/thread_state.py`
+> - `ToolSearchConfig` → `config/tool_search_config.py`(v2.0 新增)
+
+本术语表收录 DeerFlow 项目中的核心概念与技术术语，按英文字母顺序排列。
+
 本术语表收录 DeerFlow 项目中的核心概念与技术术语，按英文字母顺序排列。
 
 | 术语 | 说明 |

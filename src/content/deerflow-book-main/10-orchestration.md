@@ -1,5 +1,15 @@
 # 第 10 章　并发调度与 Orchestration 策略
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 核心真源: `backend/packages/harness/deerflow/agents/middlewares/subagent_limit_middleware.py` + `agents/lead_agent/agent.py` + `agents/lead_agent/prompt.py`
+>
+> 1. **`SubagentLimitMiddleware` 是硬性约束** —— 在 `before_agent` / `wrap_model_call` 阶段拦截超过 `max_concurrent_subagents` 的 task 调用,直接返回错误。
+> 2. **`max_concurrent_subagents=3` 默认** —— `lead_agent/agent.py` L274: `max_concurrent_subagents = cfg.get("max_concurrent_subagents", 3)`。
+> 3. **Prompt 软引导** —— `lead_agent/prompt.py` 中 "Orchestration" 段告诉 LLM 如何拆解任务、如何并行 / 串行调用 subagent。
+> 4. **真正的硬执行** —— 即便 middleware 通过,`subagents/executor.py` 的 `asyncio.Semaphore` 仍会兜底限流。
+
+前两章分别介绍了 Sub-Agent 的架构设计和执行引擎。本章将聚焦于一个核心问题：Lead Agent 如何正确地将复杂任务分解为多个子任务，并在并发限制下高效执行？
+
 前两章分别介绍了 Sub-Agent 的架构设计和执行引擎。本章将聚焦于一个核心问题：Lead Agent 如何正确地将复杂任务分解为多个子任务，并在并发限制下高效执行？
 
 答案藏在两个地方：`SubagentLimitMiddleware` 提供硬性约束，System Prompt 中的 Orchestration 提示词提供软性引导。两者协同工作，构成了 DeerFlow 的并发调度体系。

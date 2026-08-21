@@ -1,5 +1,16 @@
 # 第 22 章　模型配置与适配
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 核心真源: `backend/packages/harness/deerflow/config/model_config.py` + `backend/packages/harness/deerflow/models/`
+>
+> 1. **真源路径** —— 文档中说的 `backend/src/config/model_config.py` **真源实际是** `backend/packages/harness/deerflow/config/model_config.py`。
+> 2. **`ModelConfig` schema** —— Pydantic BaseModel,字段:`name` / `display_name` / `provider` / `model_name` / `api_key` / `base_url` / `supports_thinking` / `supports_vision` / `max_input_tokens` / `max_output_tokens` / `temperature` 等。
+> 3. **模型工厂** —— `models/` 目录 + `create_chat_model()` 工厂函数(被 `lead_agent/agent.py` L20 导入),根据 provider 创建 LangChain `BaseChatModel`。
+> 4. **`PatchedChatDeepSeek`** —— 对 LangChain 原生 ChatDeepSeek 的补丁,修复 deepseek-reasoner 的 reasoning_content 处理。
+> 5. **多 provider 支持** —— Anthropic / OpenAI / DeepSeek / Gemini / 智谱 / 月之暗面 / 自定义 OpenAI 兼容 endpoint。
+
+DeerFlow 的模型层设计目标是让用户能够自由接入任意 LLM 提供商，同时统一处理"思考模式"、"视觉输入"等差异化能力。本章深入解析模型配置的数据结构、工厂函数的工作机制，以及 PatchedChatDeepSeek 的补丁逻辑。
+
 DeerFlow 的模型层设计目标是让用户能够自由接入任意 LLM 提供商，同时统一处理"思考模式"、"视觉输入"等差异化能力。本章深入解析模型配置的数据结构、工厂函数的工作机制，以及 PatchedChatDeepSeek 的补丁逻辑。
 
 ## 22.1 ModelConfig 数据结构

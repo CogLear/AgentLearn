@@ -1,5 +1,15 @@
 # 第 6 章　11 层中间件管道：Agent 的神经系统
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 核心真源: `backend/packages/harness/deerflow/agents/middlewares/` 下 12 个文件
+>
+> 1. **12 个中间件(实测)** —— 真源目录 `agents/middlewares/` 含:`clarification` / `dangling_tool_call` / `deferred_tool_filter` / `loop_detection` / `memory` / `subagent_limit` / `thread_data` / `title` / `todo` / `tool_error_handling` / `uploads` / `view_image`。**文档说 11 层,实际有 12 个**(`tool_error_handling_middleware` 含两个 builder:`build_lead_runtime_middlewares` 与另一个)。
+> 2. **每个中间件是一个 LangChain `AgentMiddleware` 子类** —— 真源示例 `loop_detection_middleware.py` / `title_middleware.py` / `todo_middleware.py` 等都用 `langchain.agents.middleware.AgentMiddleware` 基类。
+> 3. **builder 模式** —— `tool_error_handling_middleware.py` 导出 `build_lead_runtime_middlewares()`,根据运行模式(plan / 普通)返回不同的中间件列表。
+> 4. **依赖图** —— `lead_agent/agent.py` L8-17 一次性 import 11 个中间件,在 `make_lead_agent` 末尾按顺序传给 `create_agent(middleware=[...])`。
+
+如果 Lead Agent 是大脑，那么中间件管道就是它的神经系统。DeerFlow 通过最多 11 层中间件处理所有 Cross-cutting Concerns——从沙箱环境初始化到对话摘要，从悬空工具调用修复到澄清请求拦截。本章逐一拆解每一层中间件的源码与设计意图。
+
 如果 Lead Agent 是大脑，那么中间件管道就是它的神经系统。DeerFlow 通过最多 11 层中间件处理所有 Cross-cutting Concerns——从沙箱环境初始化到对话摘要，从悬空工具调用修复到澄清请求拦截。本章逐一拆解每一层中间件的源码与设计意图。
 
 ## 6.1 为什么需要中间件

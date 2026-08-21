@@ -1,5 +1,16 @@
 # 第 21 章　配置体系全解
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 核心真源: `backend/packages/harness/deerflow/config/{app_config,agents_config,memory_config,model_config,paths,checkpointer_config,extensions_config,tool_config,subagents_config,skills_config,sandbox_config,summarization_config,title_config,tracing_config,tool_search_config}.py`
+>
+> 1. **15 个 config 模块(实测)** —— 真源 `deerflow/config/` 15 个文件,按主题分:`app_config`(主) + 各子模块独立 Config,每个都有 `get_xxx_config()` 全局访问器。
+> 2. **配置加载** —— `app_config.py` 的 `from_file()` 加载 `config.yaml`;`get_app_config()` 缓存单例。
+> 3. **优先级** —— 真源按 CLI 参数 → 环境变量 → 项目 `config.yaml` → 全局 `~/.config/deerflow/config.yaml`。
+> 4. **schema 验证** —— 用 Pydantic(BaseModel) 描述每个 config schema,启动时校验。
+> 5. **凭据分离** —— `.env`(API key / OAuth)与 `config.yaml`(应用设置)分离。
+
+DeerFlow 的配置体系由三层文件组成：`config.yaml` 负责核心应用设置，`extensions_config.json` 管理 MCP 服务器与技能状态，`.env` 文件提供敏感凭据。三者职责分明、互相配合，共同构成了一套灵活而安全的配置架构。
+
 DeerFlow 的配置体系由三层文件组成：`config.yaml` 负责核心应用设置，`extensions_config.json` 管理 MCP 服务器与技能状态，`.env` 文件提供敏感凭据。三者职责分明、互相配合，共同构成了一套灵活而安全的配置架构。
 
 ## 21.1 配置加载流程

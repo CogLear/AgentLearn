@@ -1,5 +1,16 @@
 # 第 11 章　长期记忆架构
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 核心真源: `backend/packages/harness/deerflow/agents/memory/{updater,prompt,queue}.py` + `config/memory_config.py`
+>
+> 1. **三层结构在 `_create_empty_memory()` 真源里** —— `agents/memory/updater.py` L43-60: `user`(`workContext` / `personalContext` / `topOfMind`)+ `history`(`recentMonths` / `earlierContext` / `longTermBackground`)+ `facts: []`。`version: "1.0"`,时间戳 ISO8601 + Z。
+> 2. **文件落地** —— `_get_memory_file_path(agent_name)`(L22)+ `get_paths().memory_file`,每个 agent 独立 memory.json。
+> 3. **MemoryUpdater 类** —— `updater.py` L267+: 负责事实抽取、置信度判断(0.7 阈值,文档中提到)、`save_memory_to_file`。
+> 4. **prompt 模板** —— `agents/memory/prompt.py` + `memory_middleware.py` 配合,在每轮对话后异步更新记忆。
+> 5. **队列** —— `agents/memory/queue.py` 把"待更新记忆"入队,异步处理。
+
+绝大多数 Agent 框架的会话在结束后即刻失忆——下一次对话从零开始，用户不得不反复自我介绍、重复偏好设定。DeerFlow 的做法截然不同：它在后台维护一套持久化的记忆系统，使 Agent 能够跨会话地"认识"用户、积累上下文、追踪目标。
+
 绝大多数 Agent 框架的会话在结束后即刻失忆——下一次对话从零开始，用户不得不反复自我介绍、重复偏好设定。DeerFlow 的做法截然不同：它在后台维护一套持久化的记忆系统，使 Agent 能够跨会话地"认识"用户、积累上下文、追踪目标。
 
 本章将深入剖析这套记忆架构的数据模型、配置体系和缓存策略。

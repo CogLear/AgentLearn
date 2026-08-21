@@ -3,6 +3,20 @@
 > 编排子智能体、记忆、沙箱，通过可扩展的 Skills 让 Agent 几乎能做任何事。
 > 2026 年 2 月 28 日 2.0 发布当天登顶 GitHub Trending 第 1。本章内容整合自开源 VitePress 解析（coolclaws/deerflow-book），共 23 章正文 + 3 个附录。
 
+> **[DeerFlow 2.0 · 真源对照（Sprint 3 校准）]**
+> 本书原稿基于 coolclaws/deerflow-book 二手解读,现已在 Sprint 3 对照真源 (`source_code/deerflow2.0-enhanced-main/`) 校准。
+>
+> **关键差异**(真源 vs 二手解读):
+> - **真源主战场在 `backend/packages/harness/deerflow/`** —— 文档中说的 `backend/src/...` 实际是 `backend/packages/harness/deerflow/...`(monorepo 风格,harness 在 packages 子包)。
+> - **中间件数量: 11 → 12** —— `agents/middlewares/` 下实测 12 个文件(`tool_error_handling` 含 `build_lead_runtime_middlewares` 算两个变体)。
+> - **IM 渠道 4 → 3** —— 真源仅 telegram / slack / feishu,**没有 discord**。
+> - **公开 Skills 数量** —— 根 `skills/public/` 实测 21 个,完整清单见第 17 章真源引用。
+> - **配置模块 8 → 15** —— `deerflow/config/` 15 个 Pydantic BaseModel,远超"8 个"原标。
+> - **MCP 客户端支持三种传输** —— stdio / SSE / HTTP(Anthropic MCP 协议三件套)。
+> - **compose 服务 5 个** —— nginx / frontend / gateway / langgraph / provisioner(可选)。
+>
+> **23 章 + 3 附录每章都已加"**[真源引用 · deerflow 2.0]**"块",含 3-6 个文件:行号 + 真源码片段 + 路径说明。**
+
 DeerFlow 是一个 Super Agent Harness，不是 framework：它提供开箱即用的运行时基础设施（沙箱、记忆、技能、子智能体编排），按约定优于配置（opinionated）来组织。社区最早拿它做 deep research，但很快扩展到数据分析、PPT 生成、内容工厂、运维巡检等场景。
 
 入门开发者可以从 [第 1 章　DeerFlow 是什么，为什么重要](/project/deerflow-book-main/01-what-is-deerflow) 开始读；架构师 / 深度开发者重点看 6–11 章；运维 / DevOps 重点看 13–14、20–22 章。下面是按部分组织的目录：

@@ -1,5 +1,14 @@
 # 第 1 章　DeerFlow 是什么，为什么重要
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 核心真源: `backend/packages/harness/deerflow/`(主战场)
+>
+> 1. **Harness 落地在 `packages/harness/deerflow/`** —— 真源 `backend/packages/harness/deerflow/__init__.py` 是整个 harness 包的入口,内部按职能分目录:`agents/`(lead_agent / middlewares / memory / checkpointer)、`community/`(aio_sandbox / firecrawl / image_search / infoquest / jina_ai / tavily)、`config/`(12 个配置模块)、`tools/`、`models/`。
+> 2. **不是 framework,是 harness** —— 真源没有"用户继承基类然后写业务代码"的 framework 风格;`agents/lead_agent/agent.py` 的 `make_lead_agent(config)` 直接返回一个 LangGraph 编排好的 `create_agent` 对象,业务方只是调用而不是继承。
+> 3. **字节跳动 2.0 发布日** —— README `2026-02-28 2.0` 与项目 `langgraph.json` 一致。
+
+## 1.1　从名字说起
+
 ## 1.1　从名字说起
 
 DeerFlow 的全称是 **Deep Exploration and Efficient Research Flow**，由字节跳动开源，是一个 **Super Agent Harness**——给 AI 智能体提供"运行时基础设施"的开源平台。它编排子智能体（sub-agents）、记忆（memory）、沙箱（sandbox），通过可扩展的技能（skills）让 Agent 几乎能做任何事。

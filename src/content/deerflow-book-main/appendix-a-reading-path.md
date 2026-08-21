@@ -1,5 +1,16 @@
 # 附录 A　阅读路径指南
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 阅读路径建议:
+>
+> 1. **入门(1-3 + 4-5 章)**: `docs/intro/what-is-deerflow.md` / `docs/intro/quickstart.md` + 真源 `backend/packages/harness/deerflow/agents/lead_agent/agent.py:make_lead_agent`。
+> 2. **架构师(4-12 章)**: 重点读 `agents/middlewares/`(12 个文件)+ `subagents/` + `agents/memory/`。
+> 3. **扩展开发者(13-18 章)**: 读 `sandbox/` + `community/(firecrawl,jina_ai,tavily,image_search,infoquest,aio_sandbox)/` + `mcp/` + `skills/`,并参考 21 个公开 skill 作为模板。
+> 4. **运维(19-23 章)**: 读 `app/gateway/`(9 个 router) + `app/channels/`(3 个具体 channel) + `docker/`(5 个服务 compose) + `config/`(15 个配置模块)。
+> 5. **附录 B (config 字段速查)** + **附录 C (术语表)**: 速查工具,所有字段均有真源文件:行号佐证。
+
+本书涵盖 DeerFlow 的架构设计、核心实现与生产运维，内容较多。根据你的角色和目标，推荐以下三条阅读路径。
+
 本书涵盖 DeerFlow 的架构设计、核心实现与生产运维，内容较多。根据你的角色和目标，推荐以下三条阅读路径。
 
 ## 路径一：入门开发者

@@ -1,5 +1,21 @@
 # 第 18 章　编写自定义 Skill
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 核心真源: 根 `skills/public/skill-creator/SKILL.md` + `backend/packages/harness/deerflow/skills/{parser,validation,types}.py`
+>
+> 1. **真实 SKILL.md 示例(实测 `skill-creator`)** —— 真源 `skills/public/skill-creator/SKILL.md` L1-3:
+>    ```yaml
+>    ---
+>    name: skill-creator
+>    description: Create new skills, modify and improve existing skills, and measure skill performance. Use when users want to create a skill from scratch, edit, or optimize an existing skill, run evals to test a skill, benchmark skill performance with variance analysis, or optimize a skill's description for better triggering accuracy.
+>    ---
+>    ```
+> 2. **解析器** —— 真源 `skills/parser.py` 用 PyYAML 解析 frontmatter,`validation.py` 校验必填字段(name / description),`types.py` 定义 `Skill` dataclass。
+> 3. **21 个公开 skill 全部用这个格式** —— `skills/public/` 21 个子目录,每个有 `SKILL.md`,加上 `bootstrap/SKILL.md` 是冷启动用。
+> 4. **触发准确度优化** —— `skill-creator` 自身就包含 "optimize a skill's description for better triggering accuracy",与 Anthropic 的"triggering accuracy"概念一致。
+
+上一章我们深入了解了 DeerFlow 的 Skills 系统架构。本章将从实践出发，手把手教你编写自己的 Skill——将团队的专属工作流封装为可复用的能力单元。
+
 上一章我们深入了解了 DeerFlow 的 Skills 系统架构。本章将从实践出发，手把手教你编写自己的 Skill——将团队的专属工作流封装为可复用的能力单元。
 
 ## 18.1 SKILL.md 完整格式规范

@@ -1,5 +1,15 @@
 # 第 3 章　快速上手
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 核心真源: 根 `Makefile` + `docker/docker-compose-dev.yaml` + `backend/pyproject.toml`
+>
+> 1. **Makefile 入口** —— 仓库根 `Makefile`(5.7 KB)提供 `make dev` / `make build` / `make test` / `make deploy` 等标准目标。
+> 2. **Docker Compose** —— `docker/docker-compose.yaml` + `docker/docker-compose-dev.yaml` + `docker/provisioner/` 编排 Postgres / Redis / LangGraph / Gateway / Nginx。
+> 3. **Python 锁** —— `backend/pyproject.toml` 锁定 Python ≥ 3.12(真源里 `from __future__ import annotations` + PEP 604 `str | None` 语法),`uv.lock` 700 KB 是完整依赖锁。
+> 4. **环境变量** —— `backend/.env.example`(.env 模板)与根 `.env.example` 分离。
+
+## 3.1　两种部署模式
+
 ## 3.1　两种部署模式
 
 DeerFlow 提供两种运行方式：

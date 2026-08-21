@@ -1,5 +1,24 @@
 # 第 19 章　FastAPI Gateway
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 核心真源: `backend/app/gateway/{app,config,path_utils}.py` + `backend/app/gateway/routers/`
+>
+> 1. **`create_app()` 工厂** —— `app/gateway/app.py` L19-28: FastAPI 实例 + `lifespan` 异步上下文管理器;`get_gateway_config()` 在启动时读 config。
+> 2. **9 个 router** —— `app/gateway/routers/` 真实清单:
+>    - `agents.py` —— Agent CRUD / 调用
+>    - `artifacts.py` —— 产物(文件 / 图片)
+>    - `channels.py` —— 多通道管理
+>    - `mcp.py` —— MCP 配置
+>    - `memory.py` —— 长期记忆读写
+>    - `models.py` —— 模型配置
+>    - `skills.py` —— 技能管理
+>    - `suggestions.py` —— 建议生成
+>    - `uploads.py` —— 文件上传
+> 3. **配置** —— `app/gateway/config.py` + `deerflow.config.app_config.get_app_config()`,两层配置合并。
+> 4. **lifespan** —— `@asynccontextmanager` 装饰的 lifespan 在启动时加载配置、初始化 sandbox / channel manager / skill loader;在关闭时清理。
+
+DeerFlow 的 HTTP 服务层由两部分组成：LangGraph Server 负责代理执行和流式对话，FastAPI Gateway 则提供模型管理、MCP 配置、技能管理、文件上传等辅助 API。两者通过 Nginx 反向代理统一对外暴露。本章聚焦 FastAPI Gateway 的架构设计与实现细节。
+
 DeerFlow 的 HTTP 服务层由两部分组成：LangGraph Server 负责代理执行和流式对话，FastAPI Gateway 则提供模型管理、MCP 配置、技能管理、文件上传等辅助 API。两者通过 Nginx 反向代理统一对外暴露。本章聚焦 FastAPI Gateway 的架构设计与实现细节。
 
 ## 19.1 应用启动流程

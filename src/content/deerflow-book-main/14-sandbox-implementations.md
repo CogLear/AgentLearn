@@ -1,5 +1,15 @@
 # 第 14 章　Local Sandbox 与 aio-sandbox 深度解析
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 核心真源: `backend/packages/harness/deerflow/sandbox/local/` + `community/aio_sandbox/`
+>
+> 1. **`LocalSandbox`** —— `sandbox/local/` 目录下文件,直接用 Python `subprocess` + 本地文件系统执行命令。**零容器依赖**,适合开发环境。
+> 2. **`aio_sandbox`** —— `community/aio_sandbox/` 下 5 个文件:`aio_sandbox.py`(高层 API) / `backend.py` / `local_backend.py` / `remote_backend.py` / `sandbox_info.py` + `aio_sandbox_provider.py`(provider 工厂)。容器化方案,字节跳动开源。
+> 3. **两种 backend** —— `local_backend`(本地 Docker 容器)+ `remote_backend`(远程 HTTP API 调用远端沙箱服务)。
+> 4. **路径映射** —— 通过 `sandbox/middleware.py` 把 `/mnt/user-data/...` 映射到 sandbox 内的真实路径。
+
+上一章讲述了 Sandbox 的抽象设计，本章将钻入两种最常用的具体实现：适合本地开发的 `LocalSandbox`，以及字节跳动开源的容器化方案 `aio-sandbox`。我们将对比它们的路径映射策略、命令执行方式和生命周期管理，帮助读者根据场景做出正确的技术选型。
+
 上一章讲述了 Sandbox 的抽象设计，本章将钻入两种最常用的具体实现：适合本地开发的 `LocalSandbox`，以及字节跳动开源的容器化方案 `aio-sandbox`。我们将对比它们的路径映射策略、命令执行方式和生命周期管理，帮助读者根据场景做出正确的技术选型。
 
 ## 14.1 LocalSandbox：简单直接的本地执行

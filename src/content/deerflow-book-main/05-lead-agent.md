@@ -1,5 +1,25 @@
 # 第 5 章　Lead Agent：大脑的核心循环
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 核心真源: `backend/packages/harness/deerflow/agents/lead_agent/{agent.py,prompt.py}`
+>
+> 1. **`make_lead_agent(config)`** —— `agent.py` L262-292: 从 `RunnableConfig` 的 `configurable` 字典读 `thinking_enabled` / `reasoning_effort` / `model_name` / `is_plan_mode` / `subagent_enabled` / `max_concurrent_subagents` / `is_bootstrap` / `agent_name`;`_resolve_model_name()` 做"请求 → agent 配置 → 全局默认"三级回退。
+> 2. **11 个中间件在 agent.py 一次性 import** —— `agent.py` L8-17:
+>    ```python
+>    from deerflow.agents.middlewares.clarification_middleware import ClarificationMiddleware
+>    from deerflow.agents.middlewares.loop_detection_middleware import LoopDetectionMiddleware
+>    from deerflow.agents.middlewares.memory_middleware import MemoryMiddleware
+>    from deerflow.agents.middlewares.subagent_limit_middleware import SubagentLimitMiddleware
+>    from deerflow.agents.middlewares.title_middleware import TitleMiddleware
+>    from deerflow.agents.middlewares.todo_middleware import TodoMiddleware
+>    from deerflow.agents.middlewares.tool_error_handling_middleware import build_lead_runtime_middlewares
+>    from deerflow.agents.middlewares.view_image_middleware import ViewImageMiddleware
+>    ```
+> 3. **Prompt 模板** —— `prompt.py` 中 `apply_prompt_template(...)` 渲染系统提示词(基于 `ThreadState` 与 `agent_config`)。
+> 4. **文档中说的路径** —— 文中说 `backend/src/agents/lead_agent/agent.py`,**真源实际是** `backend/packages/harness/deerflow/agents/lead_agent/agent.py`(monorepo 风格,harness 在 packages 子包)。
+
+在 DeerFlow 的架构中，Lead Agent 是整个系统的"大脑"。它接收用户消息、选择合适的模型、组装工具集、挂载中间件管道，最终通过 `create_agent()` 创建一个完整的可执行 Agent。本章深入剖析这一核心创建过程。
+
 在 DeerFlow 的架构中，Lead Agent 是整个系统的"大脑"。它接收用户消息、选择合适的模型、组装工具集、挂载中间件管道，最终通过 `create_agent()` 创建一个完整的可执行 Agent。本章深入剖析这一核心创建过程。
 
 ## 5.1 `make_lead_agent`：一切从这里开始

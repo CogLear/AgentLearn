@@ -1,5 +1,16 @@
 # 第 20 章　IM 渠道系统
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 核心真源: `backend/app/channels/{base,manager,message_bus,service,store}.py` + `backend/app/channels/{telegram,slack,feishu}.py`
+>
+> 1. **`Channel` 抽象基类** —— `channels/base.py` L1-21: `class Channel(ABC)`,提供两个职责:接收消息→包成 `InboundMessage` 发到 bus;订阅 `OutboundMessage`→发回平台。
+> 2. **3 个具体渠道** —— 真源:`telegram.py` / `slack.py` / `feishu.py`(飞书),**没有"discord"**(文档中提到 discord,但真源无 discord 实现)。
+> 3. **`MessageBus`** —— `channels/message_bus.py`: 进程内消息总线,解耦 inbound / outbound,类型 `InboundMessage` / `OutboundMessage` / `ResolvedAttachment`。
+> 4. **ChannelManager** —— `channels/manager.py` 协调多个 channel 实例的生命周期(启动 / 停止 / 重连)。
+> 5. **持久化** —— `channels/store.py` 把 channel 配置与会话状态存到 SQLite/JSON,`service.py` 提供上层服务封装。
+
+DeerFlow 不仅是一个 Web 应用，还可以作为 IM 机器人嵌入到 Telegram、Slack 和飞书中。本章将深入分析 IM 渠道系统的架构设计，从抽象基类到消息总线，再到三个具体渠道的实现。
+
 DeerFlow 不仅是一个 Web 应用，还可以作为 IM 机器人嵌入到 Telegram、Slack 和飞书中。本章将深入分析 IM 渠道系统的架构设计，从抽象基类到消息总线，再到三个具体渠道的实现。
 
 ## 20.1 Channel 抽象基类

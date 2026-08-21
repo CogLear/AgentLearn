@@ -1,5 +1,21 @@
 # 第 15 章　内置工具与社区工具
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 核心真源: `backend/packages/harness/deerflow/tools/{__init__,tools,builtins/}.py` + `community/{aio_sandbox,firecrawl,image_search,infoquest,jina_ai,tavily}/`
+>
+> 1. **三层结构实测** —— 真源:`tools/builtins/`(内置工具)+ `community/(aio_sandbox, firecrawl, image_search, infoquest, jina_ai, tavily)/`(6 个社区工具集)+ MCP 扩展。
+> 2. **入口函数** —— `tools/tools.py` 的 `get_available_tools()` 把三层工具合并为统一列表(文档说的位置正确)。
+> 3. **6 个社区工具集** —— 每个目录有 `__init__.py` + `tools.py`:
+>    - `firecrawl` —— 网页抓取
+>    - `image_search` —— 图像搜索
+>    - `infoquest` —— 信息检索
+>    - `jina_ai` —— Jina 读网页
+>    - `tavily` —— Tavily 搜索 API
+>    - `aio_sandbox` —— 沙箱工具(与第 13-14 章共享)
+> 4. **配置驱动** —— `config/extensions_config.py` + `config/tool_config.py` 决定加载哪些社区工具。
+
+DeerFlow 的工具体系分为三层：**内置工具**（builtins）、**社区工具**（community）和 **MCP 扩展工具**。前两层由框架自身管理，本章将逐一拆解它们的实现细节与使用场景。
+
 DeerFlow 的工具体系分为三层：**内置工具**（builtins）、**社区工具**（community）和 **MCP 扩展工具**。前两层由框架自身管理，本章将逐一拆解它们的实现细节与使用场景。
 
 ## 15.1 工具加载入口

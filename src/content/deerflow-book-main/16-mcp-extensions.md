@@ -1,5 +1,16 @@
 # 第 16 章　MCP 扩展：无限工具
 
+> **[真源引用 · deerflow 2.0（Sprint 3 校准）]**
+> 核心真源: `backend/packages/harness/deerflow/mcp/{__init__,cache,client,oauth,tools}.py`
+>
+> 1. **MCP 模块布局** —— 真源 `mcp/` 下 5 个文件:`__init__.py` / `cache.py`(工具列表缓存) / `client.py`(MCP 客户端,含 `build_server_params`)/ `oauth.py`(OAuth 认证) / `tools.py`(把 MCP 工具转成 LangChain tool)。
+> 2. **三种传输** —— `client.py` 的 `build_server_params` 解析配置,支持 stdio / SSE / HTTP(Anthropic MCP 协议三件套)。
+> 3. **配置格式** —— 根目录 `extensions_config.example.json` 定义 MCP servers(`mcpServers` 字段),`config/extensions_config.py` 加载。
+> 4. **缓存** —— `cache.py` 把"已发现的 MCP 工具"缓存到磁盘,避免每次启动都重连所有 server。
+> 5. **OAuth** —— `oauth.py` 处理需要认证的 MCP server(类比 GitHub MCP / Notion MCP)。
+
+Model Context Protocol（MCP）是 Anthropic 提出的开放协议，为 AI 代理提供了统一的工具调用接口。DeerFlow 深度集成了 MCP，使得用户只需编写一份 JSON 配置文件，即可将任意 MCP 服务器的工具注入到代理的工具列表中。本章将从协议传输、配置格式、客户端实现和 OAuth 认证四个维度深入分析。
+
 Model Context Protocol（MCP）是 Anthropic 提出的开放协议，为 AI 代理提供了统一的工具调用接口。DeerFlow 深度集成了 MCP，使得用户只需编写一份 JSON 配置文件，即可将任意 MCP 服务器的工具注入到代理的工具列表中。本章将从协议传输、配置格式、客户端实现和 OAuth 认证四个维度深入分析。
 
 ## 16.1 三种传输方式
