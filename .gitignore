@@ -1,0 +1,23 @@
+# _inbox 由用户手工维护（含反编译源码 285MB / 笔记 61MB / 资料源等）
+# 2026-08-21 决定不入 git：体积过大、原始材料另通过云盘 / 邮件同步
+/_inbox/
+
+node_modules
+dist
+dist-ssr
+.vite
+*.tsbuildinfo
+.DS_Store
+*.log
+.env
+.env.local
+.env.*.local
+
+# 编辑器
+.idea
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# 系统
+Thumbs.db

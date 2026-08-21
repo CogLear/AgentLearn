@@ -1,0 +1,269 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --line: #e9e3d6;
+    --line-soft: #f0eadb;
+    --ink: #14171e;
+    --ink-2: #3a4256;
+    --muted: #7c7a72;
+    --primary: #2f6f5e;
+    --primary-soft: rgba(47, 111, 94, 0.08);
+    --accent: #c97b3f;
+    --accent-soft: rgba(201, 123, 63, 0.10);
+    --code-bg: #fbf9f3;
+    --blur-primary: rgba(47, 111, 94, 0.05);
+    --blur-accent: rgba(201, 123, 63, 0.05);
+    --shadow-1: rgba(20, 23, 30, 0.04);
+    --shadow-2: rgba(20, 23, 30, 0.08);
+    --shadow-3: rgba(20, 23, 30, 0.06);
+    --topbar-bg: rgba(247, 245, 240, 0.8);
+    --topbar-border: rgba(233, 227, 214, 0.7);
+  }
+
+  [data-theme='dark'] {
+    --bg: #15171a;
+    --surface: #1d1f22;
+    --line: #2a2d31;
+    --line-soft: #1f2226;
+    --ink: #ece8df;
+    --ink-2: #b4b0a7;
+    --muted: #7c7670;
+    --primary: #6ab098;
+    --primary-soft: rgba(106, 176, 152, 0.15);
+    --accent: #e0a06b;
+    --accent-soft: rgba(224, 160, 107, 0.15);
+    --code-bg: #16191c;
+    --blur-primary: rgba(106, 176, 152, 0.04);
+    --blur-accent: rgba(224, 160, 107, 0.04);
+    --shadow-1: rgba(0, 0, 0, 0.3);
+    --shadow-2: rgba(0, 0, 0, 0.5);
+    --shadow-3: rgba(255, 255, 255, 0.06);
+    --topbar-bg: rgba(21, 23, 26, 0.85);
+    --topbar-border: rgba(42, 45, 49, 0.7);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+  }
+
+  body {
+    font-family: 'Outfit', 'PingFang SC', 'Microsoft YaHei', system-ui,
+      -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  /* 装饰光晕：复制 pi-intro.html 的双团低饱和模糊圆 */
+  body::before,
+  body::after {
+    content: '';
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+    transition: background-color 0.2s ease;
+  }
+  body::before {
+    top: -200px;
+    right: -200px;
+    background: var(--blur-primary);
+  }
+  body::after {
+    bottom: -220px;
+    left: -200px;
+    background: var(--blur-accent);
+  }
+
+  #root {
+    position: relative;
+    z-index: 1;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'DM Serif Display', 'Source Han Serif SC', 'Songti SC', serif;
+    font-weight: 400;
+    color: var(--ink);
+    letter-spacing: -0.005em;
+  }
+
+  a {
+    color: inherit;
+  }
+}
+
+@layer components {
+  .container-content {
+    @apply w-full px-6 md:px-10 lg:px-14;
+  }
+  .container-prose {
+    @apply mx-auto w-full max-w-prose px-6;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-[12px] font-medium tracking-[0.08em] uppercase text-primary bg-primarySoft px-3.5 py-1.5 rounded-full;
+  }
+  .eyebrow .dot {
+    @apply w-1.5 h-1.5 rounded-full bg-primary;
+  }
+
+  .card {
+    @apply bg-surface border border-line rounded-2xl shadow-soft;
+  }
+
+  /* Markdown 渲染样式（手动接管，不引入 @tailwindcss/typography） */
+  .prose-doc {
+    color: var(--ink-2);
+    font-size: 16px;
+    line-height: 1.78;
+  }
+  .prose-doc > * + * {
+    margin-top: 1.1em;
+  }
+  .prose-doc h1 {
+    font-size: 36px;
+    line-height: 1.15;
+    margin-top: 0;
+    margin-bottom: 0.5em;
+    color: var(--ink);
+  }
+  .prose-doc h1 .accent {
+    color: var(--primary);
+    font-style: italic;
+  }
+  .prose-doc h2 {
+    font-size: 26px;
+    line-height: 1.25;
+    margin-top: 2.2em;
+    margin-bottom: 0.6em;
+    color: var(--ink);
+    padding-top: 0.4em;
+    border-top: 1px solid var(--line-soft);
+  }
+  .prose-doc h2:first-of-type {
+    border-top: none;
+    padding-top: 0;
+  }
+  .prose-doc h3 {
+    font-size: 19px;
+    line-height: 1.35;
+    margin-top: 1.8em;
+    margin-bottom: 0.4em;
+    color: var(--ink);
+  }
+  .prose-doc p {
+    margin: 0;
+  }
+  .prose-doc a:not(.no-style) {
+    color: var(--primary);
+    text-decoration: underline;
+    text-decoration-color: var(--primary-soft);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.2s;
+  }
+  .prose-doc a:not(.no-style):hover {
+    text-decoration-color: var(--primary);
+  }
+  .prose-doc strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .prose-doc ul,
+  .prose-doc ol {
+    padding-left: 1.5em;
+  }
+  .prose-doc ul {
+    list-style: disc;
+  }
+  .prose-doc ol {
+    list-style: decimal;
+  }
+  .prose-doc li + li {
+    margin-top: 0.4em;
+  }
+  .prose-doc li::marker {
+    color: var(--muted);
+  }
+  .prose-doc blockquote {
+    border-left: 3px solid var(--primary);
+    background: var(--primary-soft);
+    padding: 0.9em 1.1em;
+    border-radius: 0 8px 8px 0;
+    color: var(--ink-2);
+    font-style: italic;
+  }
+  .prose-doc code:not(pre code) {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.88em;
+    background: var(--line-soft);
+    color: var(--ink);
+    padding: 0.12em 0.4em;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+  }
+  .prose-doc pre {
+    background: var(--code-bg) !important;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+  .prose-doc pre code {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    background: transparent !important;
+    border: none;
+    padding: 0;
+    color: var(--ink);
+  }
+  .prose-doc table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14.5px;
+  }
+  .prose-doc th,
+  .prose-doc td {
+    border-bottom: 1px solid var(--line);
+    padding: 10px 12px;
+    text-align: left;
+  }
+  .prose-doc th {
+    color: var(--ink);
+    font-weight: 600;
+    background: var(--line-soft);
+  }
+  .prose-doc hr {
+    border: none;
+    border-top: 1px solid var(--line);
+    margin: 2.5em 0;
+  }
+}
