@@ -2,7 +2,7 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
+  useLayoutEffect,
   useState,
   type ReactNode,
 } from 'react'
@@ -34,7 +34,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   // 初始值从内联 FOUC script 写入的 data-theme 读，避免再闪一次
   const [theme, setThemeState] = useState<Theme>(readInitialTheme)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme
     try {
       localStorage.setItem(STORAGE_KEY, theme)
