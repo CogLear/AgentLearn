@@ -36,7 +36,7 @@ export interface ProjectMeta {
 export const projects: ProjectMeta[] = [
   {
     slug: 'opencode-book-main',
-    name: 'OpenCode 源码解析',
+    name: 'OpenCode',
     summary:
       '22 章 + 3 附录的完整中文源码解析（v1.2.27）。Bun 运行时 + SolidJS TUI + Hono HTTP，100% 开源（MIT），Provider 无关的 Claude Code 替代品，4 大支柱：Agent / Session / 工具生态 / ACP 协议。',
     tags: [
@@ -104,7 +104,7 @@ export const projects: ProjectMeta[] = [
   },
   {
     slug: 'openclaw-analysis-main',
-    name: 'OpenClaw 源码分析',
+    name: 'OpenClaw',
     summary:
       '36 份 OpenClaw 完整源码分析（基于 2,664 个 TS 文件 / 52 个核心模块 / 35 插件 / 52 AI 技能）。多通道 AI Agent 平台，覆盖 40+ 通信渠道、Agent / Channels / Plugins / Gateway 全栈。',
     tags: [
