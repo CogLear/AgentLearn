@@ -303,7 +303,7 @@
   }
   /* 右上角小提示：点击放大 */
   .mermaid-diagram::after {
-    content: '点击放大';
+    content: '点击放大 · 滚轮缩放';
     position: absolute;
     top: 0.5rem;
     right: 0.75rem;

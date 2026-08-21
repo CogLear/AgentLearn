@@ -27,6 +27,17 @@ export function MermaidBlock({ code }: MermaidBlockProps) {
   const [pan, setPan] = useState({ x: 0, y: 0 })
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null)
   const stageRef = useRef<HTMLDivElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+  const overlayRef = useRef<HTMLDivElement>(null)
+  // 同步给 wheel handler（避免 stale closure）
+  const scaleRef = useRef(1)
+  const panRef = useRef({ x: 0, y: 0 })
+  useEffect(() => {
+    scaleRef.current = scale
+  }, [scale])
+  useEffect(() => {
+    panRef.current = pan
+  }, [pan])
 
   useEffect(() => {
     let cancelled = false
@@ -67,6 +78,37 @@ export function MermaidBlock({ code }: MermaidBlockProps) {
       setScale(1)
       setPan({ x: 0, y: 0 })
     }
+  }, [zoom])
+
+  // 滚轮缩放：以光标位置为中心，preventDefault 阻止页面滚动
+  useEffect(() => {
+    if (!zoom) return
+    const el = overlayRef.current
+    if (!el) return
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault()
+      // 用指数函数做平滑缩放，跟 deltaY 实际值挂钩
+      // deltaY=-100 (wheel up) → factor≈1.13, deltaY=100 (wheel down) → factor≈0.89
+      // 触控板 deltaY=±4 → factor≈1.005（连发累积也可控）
+      const factor = Math.exp(-e.deltaY * 0.0012)
+      const cur = scaleRef.current
+      const next = Math.max(MIN_SCALE, Math.min(MAX_SCALE, cur * factor))
+      if (next === cur) return
+      const content = contentRef.current
+      if (!content) {
+        setScale(next)
+        return
+      }
+      const rect = content.getBoundingClientRect()
+      const cx = e.clientX - rect.left - rect.width / 2
+      const cy = e.clientY - rect.top - rect.height / 2
+      const ratio = next / cur
+      const p = panRef.current
+      setPan({ x: cx - (cx - p.x) * ratio, y: cy - (cy - p.y) * ratio })
+      setScale(next)
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
   }, [zoom])
 
   const zoomIn = () => setScale((s) => Math.min(MAX_SCALE, s * 1.25))
@@ -126,6 +168,7 @@ export function MermaidBlock({ code }: MermaidBlockProps) {
       />
       {zoom && (
         <div
+          ref={overlayRef}
           className="mermaid-zoom-overlay"
           role="dialog"
           aria-modal="true"
@@ -144,6 +187,7 @@ export function MermaidBlock({ code }: MermaidBlockProps) {
             ×
           </button>
           <div
+            ref={contentRef}
             className="mermaid-zoom-content"
             onClick={(e) => e.stopPropagation()}
             onMouseDown={onMouseDown}
