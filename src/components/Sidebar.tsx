@@ -71,7 +71,7 @@ export function Sidebar({ parts, slug, source }: SidebarProps) {
                   <div className="text-[12.5px] font-semibold tracking-wide text-ink mb-1.5 leading-snug">
                     {part.name}
                   </div>
-                  <ul className="space-y-0">
+                  <ul className="space-y-2">
                     {part.chapters.map((c) => {
                       const isActive = c.id === urlChapterId
                       return (
@@ -79,7 +79,7 @@ export function Sidebar({ parts, slug, source }: SidebarProps) {
                           <Link
                             to={`/project/${slug}/${c.id}`}
                             className={[
-                              'block text-[13.5px] leading-snug py-1.5 pl-2 -ml-2 rounded-md transition-colors no-underline',
+                              'block text-[13.5px] leading-snug py-2.5 pl-3 -ml-3 rounded-md transition-colors no-underline',
                               isActive
                                 ? 'text-primary font-medium bg-primarySoft'
                                 : 'text-ink2 hover:text-primary hover:bg-primarySoft/40',

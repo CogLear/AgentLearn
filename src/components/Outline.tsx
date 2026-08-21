@@ -95,7 +95,7 @@ export function Outline({ source }: OutlineProps) {
         本页目录
       </div>
       <div className="border-l border-line pl-4 max-h-[calc(100vh-6rem)] overflow-y-auto pr-2">
-        <ul className="space-y-3">
+        <ul className="space-y-4">
           {groups.map((g) => (
             <li key={g.h2.id}>
               <a
@@ -110,13 +110,13 @@ export function Outline({ source }: OutlineProps) {
                 {g.h2.text}
               </a>
               {g.h3.length > 0 && (
-                <ul className="mt-1 space-y-0 pl-3 border-l border-lineSoft ml-2">
+                <ul className="mt-2 space-y-1.5 pl-3 border-l border-lineSoft ml-2">
                   {g.h3.map((h) => (
                     <li key={h.id}>
                       <a
                         href={`#${h.id}`}
                         className={[
-                          'block text-[12.5px] leading-snug py-0.5 pl-2 -ml-px rounded transition-colors',
+                          'block text-[12.5px] leading-snug py-1 pl-2 -ml-px rounded transition-colors',
                           active === h.id
                             ? 'text-primary font-medium'
                             : 'text-ink2 hover:text-primary',

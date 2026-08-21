@@ -33,13 +33,13 @@ export function Topbar() {
 
   return (
     <header
-      className="sticky top-0 z-20 backdrop-blur-md border-b transition-colors"
+      className="sticky top-0 z-20 backdrop-blur-md border-b-2 border-line transition-colors"
       style={{
         background: 'var(--topbar-bg)',
         borderColor: 'var(--topbar-border)',
       }}
     >
-      <div className="container-content flex items-center justify-between gap-4 h-14">
+      <div className="container-content flex items-center justify-between gap-4 h-16">
         <Link
           to={firstHref}
           className="flex items-center gap-2 no-underline flex-shrink-0"
@@ -56,7 +56,7 @@ export function Topbar() {
         {/* 桌面端横向 agent 切换器 */}
         <nav
           aria-label="agent 切换"
-          className="hidden md:flex items-center gap-1 min-w-0 overflow-x-auto"
+          className="hidden md:flex items-center gap-2 min-w-0 overflow-x-auto"
         >
           {chapters.map((c) => {
             const isActive = c.slug === slug
@@ -65,7 +65,7 @@ export function Topbar() {
                 key={c.slug}
                 to={`/project/${c.slug}`}
                 className={[
-                  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[13.5px] no-underline whitespace-nowrap transition-colors',
+                  'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-[13.5px] no-underline whitespace-nowrap transition-colors',
                   isActive
                     ? 'bg-primary text-white'
                     : 'text-ink2 hover:bg-primarySoft hover:text-primary',
