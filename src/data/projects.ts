@@ -53,7 +53,7 @@ export const projects: ProjectMeta[] = [
     ],
     sourcePath: 'E:\\learning\\AgentLearn\\_inbox\\opencode-book-main',
     readMinutes: 180,
-    order: 5,
+    order: 4,
     parts: [
       { name: '第一部分：宏观认知', chapters: [
         { id: '01-overview' },
@@ -120,7 +120,7 @@ export const projects: ProjectMeta[] = [
     ],
     sourcePath: 'E:\\learning\\AgentLearn\\_inbox\\openclaw-analysis-main',
     readMinutes: 180,
-    order: 4,
+    order: 3,
     parts: [
       { name: '第一部分：架构总览', chapters: [
         { id: '01-OpenClaw 整体架构' },
@@ -229,7 +229,7 @@ export const projects: ProjectMeta[] = [
     tags: ['harness', 'langgraph', 'python', 'skills', 'subagent', 'sandbox'],
     sourcePath: 'E:\\learning\\deerflow-book-main',
     readMinutes: 60,
-    order: 3,
+    order: 5,
     parts: [
       { name: '第一部分：宏观认知', chapters: [
         { id: '01-what-is-deerflow' },
