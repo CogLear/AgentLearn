@@ -336,22 +336,34 @@
     animation: mermaid-zoom-fade 0.16s ease-out;
   }
   .mermaid-zoom-content {
+    position: relative;
     background: var(--surface);
     border-radius: 12px;
     border: 1px solid var(--line);
-    padding: 1.75rem 2rem;
+    width: 90vw;
     max-width: 95vw;
+    height: 80vh;
     max-height: 90vh;
-    overflow: auto;
+    overflow: hidden;
     cursor: default;
     box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.5);
+    user-select: none;
   }
-  .mermaid-zoom-content svg {
-    width: 100%;
-    height: auto;
-    min-width: min(80vw, 1000px);
-    max-width: 1400px;
+  .mermaid-zoom-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center center;
+    will-change: transform;
+  }
+  .mermaid-zoom-stage svg {
     display: block;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
   }
   .mermaid-zoom-close {
     position: absolute;
@@ -371,11 +383,73 @@
     justify-content: center;
     transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     font-family: 'Outfit', system-ui, sans-serif;
+    z-index: 2;
   }
   .mermaid-zoom-close:hover {
     background: var(--primary-soft);
     color: var(--primary);
     border-color: var(--primary);
+  }
+  .mermaid-zoom-toolbar {
+    position: absolute;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0.35rem 0.5rem;
+    box-shadow: 0 6px 20px -6px rgba(0, 0, 0, 0.25);
+    z-index: 2;
+    font-family: 'Outfit', system-ui, sans-serif;
+  }
+  .mermaid-zoom-toolbar button {
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    border: 0;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.12s ease, color 0.12s ease;
+    font-family: inherit;
+  }
+  .mermaid-zoom-toolbar button:hover:not(:disabled) {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .mermaid-zoom-toolbar button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .mermaid-zoom-toolbar .mermaid-zoom-reset {
+    width: auto;
+    padding: 0 0.75rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+  .mermaid-zoom-toolbar .mermaid-zoom-level {
+    min-width: 3.25rem;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .mermaid-zoom-toolbar .mermaid-zoom-sep {
+    width: 1px;
+    height: 1.1rem;
+    background: var(--line);
+    margin: 0 0.15rem;
   }
   @keyframes mermaid-zoom-fade {
     from { opacity: 0; }

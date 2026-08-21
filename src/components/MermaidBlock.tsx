@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import mermaid from 'mermaid'
 import { useTheme } from '@/contexts/ThemeContext'
 import { getMermaidConfig, type MermaidThemeMode } from '@/lib/mermaid-theme'
 
-// 模块级单例：mermaid 只需要 initialize 一次。
 let lastInitMode: MermaidThemeMode | null = null
 
 function ensureMermaidInit(theme: MermaidThemeMode) {
@@ -16,11 +15,18 @@ interface MermaidBlockProps {
   code: string
 }
 
+const MIN_SCALE = 0.2
+const MAX_SCALE = 8
+
 export function MermaidBlock({ code }: MermaidBlockProps) {
   const { theme } = useTheme()
   const [svg, setSvg] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [zoom, setZoom] = useState(false)
+  const [scale, setScale] = useState(1)
+  const [pan, setPan] = useState({ x: 0, y: 0 })
+  const [drag, setDrag] = useState<{ x: number; y: number } | null>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -46,20 +52,40 @@ export function MermaidBlock({ code }: MermaidBlockProps) {
     }
   }, [code, theme])
 
-  // ESC 关闭 + 锁 body 滚动
+  // ESC 关 + 锁滚动 + 关闭时复位
   useEffect(() => {
     if (!zoom) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setZoom(false)
     }
     document.addEventListener('keydown', onKey)
-    const prevOverflow = document.body.style.overflow
+    const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = prevOverflow
+      document.body.style.overflow = prev
+      setScale(1)
+      setPan({ x: 0, y: 0 })
     }
   }, [zoom])
+
+  const zoomIn = () => setScale((s) => Math.min(MAX_SCALE, s * 1.25))
+  const zoomOut = () => setScale((s) => Math.max(MIN_SCALE, s / 1.25))
+  const reset = () => {
+    setScale(1)
+    setPan({ x: 0, y: 0 })
+  }
+
+  // 拖拽平移（只在缩放过的时候有意义）
+  const onMouseDown = (e: React.MouseEvent) => {
+    if ((e.target as HTMLElement).closest('button')) return
+    setDrag({ x: e.clientX - pan.x, y: e.clientY - pan.y })
+  }
+  const onMouseMove = (e: React.MouseEvent) => {
+    if (!drag) return
+    setPan({ x: e.clientX - drag.x, y: e.clientY - drag.y })
+  }
+  const onMouseUp = () => setDrag(null)
 
   if (error) {
     return (
@@ -120,8 +146,58 @@ export function MermaidBlock({ code }: MermaidBlockProps) {
           <div
             className="mermaid-zoom-content"
             onClick={(e) => e.stopPropagation()}
-            dangerouslySetInnerHTML={{ __html: svg }}
-          />
+            onMouseDown={onMouseDown}
+            onMouseMove={onMouseMove}
+            onMouseUp={onMouseUp}
+            onMouseLeave={onMouseUp}
+            onDoubleClick={(e) => {
+              e.stopPropagation()
+              reset()
+            }}
+            style={{ cursor: drag ? 'grabbing' : scale > 1 ? 'grab' : 'default' }}
+          >
+            <div
+              ref={stageRef}
+              className="mermaid-zoom-stage"
+              style={{
+                transform: `translate(${pan.x}px, ${pan.y}px) scale(${scale})`,
+                transition: drag ? 'none' : 'transform 0.18s ease-out',
+              }}
+              dangerouslySetInnerHTML={{ __html: svg }}
+            />
+            <div className="mermaid-zoom-toolbar" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                onClick={zoomOut}
+                disabled={scale <= MIN_SCALE}
+                aria-label="缩小"
+                title="缩小"
+              >
+                −
+              </button>
+              <span className="mermaid-zoom-level" aria-live="polite">
+                {Math.round(scale * 100)}%
+              </span>
+              <button
+                type="button"
+                onClick={zoomIn}
+                disabled={scale >= MAX_SCALE}
+                aria-label="放大"
+                title="放大"
+              >
+                +
+              </button>
+              <span className="mermaid-zoom-sep" aria-hidden="true" />
+              <button
+                type="button"
+                onClick={reset}
+                className="mermaid-zoom-reset"
+                title="复位"
+              >
+                适应
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </>
