@@ -284,7 +284,15 @@
       0 8px 24px -16px var(--shadow-2);
     max-width: 100%;
     cursor: zoom-in;
-    transition: box-shadow 0.18s ease, border-color 0.18s ease;
+    opacity: 1;
+    transition:
+      box-shadow 0.18s ease,
+      border-color 0.18s ease,
+      opacity 0.25s ease-out;
+  }
+  /* 主题切换期间 Mermaid 旧色隐藏，避免异步 re-render 期间背景色不一致 */
+  .mermaid-diagram.is-stale {
+    opacity: 0;
   }
   .mermaid-diagram:hover {
     border-color: var(--primary);

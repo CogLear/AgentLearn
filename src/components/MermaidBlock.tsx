@@ -22,6 +22,8 @@ export function MermaidBlock({ code }: MermaidBlockProps) {
   const { theme } = useTheme()
   const [svg, setSvg] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  /** 主题/code 变更期间为 true，旧 svg 隐藏；新 svg 到位后 false，新图淡入 */
+  const [stale, setStale] = useState(false)
   const [zoom, setZoom] = useState(false)
   const [scale, setScale] = useState(1)
   const [pan, setPan] = useState({ x: 0, y: 0 })
@@ -40,6 +42,7 @@ export function MermaidBlock({ code }: MermaidBlockProps) {
   }, [pan])
 
   useEffect(() => {
+    setStale(true) // 进入"重渲中"：旧 svg 淡出
     let cancelled = false
     async function render() {
       try {
@@ -49,11 +52,13 @@ export function MermaidBlock({ code }: MermaidBlockProps) {
         if (!cancelled) {
           setSvg(result.svg)
           setError(null)
+          setStale(false) // 新 svg 到位：淡入
         }
       } catch (e) {
         if (!cancelled) {
           setError(e instanceof Error ? e.message : String(e))
           setSvg(null)
+          setStale(false)
         }
       }
     }
@@ -153,7 +158,7 @@ export function MermaidBlock({ code }: MermaidBlockProps) {
   return (
     <>
       <div
-        className="mermaid-diagram"
+        className={`mermaid-diagram${stale ? ' is-stale' : ''}`}
         role="button"
         tabIndex={0}
         aria-label="点击放大图表"
