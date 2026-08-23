@@ -193,5 +193,110 @@ Pi Agent 的远程控制有两套设计。第一套 `pi-server` 是已实现的�
 
 ---
 
+## 两套远程架构对比（v0.84.2）
+
+> **本图主图源**：`packages/server/`（pi-server 守护进程）+ `packages/protocol/`（CBR-RPC 协议）+ `packages/client/`（远程客户端）
+
+Pi Agent 有**两套**远程控制架构，看似冗余但有明确分工：**第一套** `pi-server` 监督无头 Agent 子进程（适合本机长时间会话）；**第二套** `pi-protocol` + `pi-client` 走 CBR-RPC over stdio（适合跨机器远程访问）。15.4 节解释了为什么是两套——产品复杂度在不同时间点形成，"先做哪个就用哪个"，最终两套都保留。
+
+```mermaid
+flowchart LR
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    %% ===== 入口（远程客户端）=====
+    subgraph CLIENTS["<b>远程客户端</b>"]
+        direction TB
+        LocalCli[本机 CLI<br/>pi 命令]:::c1
+        WebUI[Web UI<br/>浏览器]:::c1
+        MobileCli[手机 / 平板]:::c1
+    end
+
+    %% ===== 决策：选哪套 =====
+    PickArch{选哪套<br/>远程架构？}:::c3
+
+    %% ===== 第一套：pi-server =====
+    subgraph ARCH1["<b>第一套：pi-server 守护进程（本机）</b>"]
+        direction TB
+        A1_Daemon[<b>pi-server</b><br/>常驻守护进程<br/>Unix socket JSONL]:::c2
+        A1_Supervisor[<b>supervisor</b><br/>监督无头 Agent]:::c2
+        A1_Rpc[headless pi<br/>--mode rpc 子进程]:::c2
+        A1_Daemon --> A1_Supervisor --> A1_Rpc
+    end
+
+    %% ===== 第二套：pi-protocol + pi-client =====
+    subgraph ARCH2["<b>第二套：pi-protocol + pi-client（跨机器）</b>"]
+        direction TB
+        A2_Client[<b>pi-client</b><br/>远程客户端库]:::c2
+        A2_Proto[<b>pi-protocol</b><br/>CBR-RPC over stdio<br/>紧凑二进制 RPC]:::c2
+        A2_Relay[可选中继<br/>如 Radius]:::c2
+        A2_Remote[远程 pi 实例]:::c2
+        A2_Client --> A2_Proto --> A2_Relay --> A2_Remote
+    end
+
+    %% ===== 协议数据 =====
+    subgraph PROTO["<b>协议数据（两套各异）</b>"]
+        direction TB
+        P1[<b>第一套：JSONL</b><br/>Unix socket<br/>纯文本、调试友好]:::c5
+        P2[<b>第二套：CBR</b><br/>Concise Binary Representation<br/>紧凑 + 类型保留]:::c5
+    end
+
+    %% ===== 决策点 =====
+    AuthCheck{认证 / 鉴权？}:::c3
+
+    %% ===== 出口（目标）=====
+    AgentTarget([<b>AgentSession 实例</b><br/>第 9 章中央编排器<br/>两套架构最终都到这里]):::c1
+
+    %% ===== 错误 / 安全 =====
+    AuthErr[认证失败<br/>拒绝连接]:::c4
+    NetErr[网络中断<br/>客户端重连 + 状态恢复]:::c4
+
+    %% 流程
+    CLIENTS --> PickArch
+    PickArch -->|本机长会话| ARCH1
+    PickArch -->|跨机器| ARCH2
+    ARCH1 --> AuthCheck
+    ARCH2 --> AuthCheck
+    AuthCheck -->|过| AgentTarget
+    AuthCheck -->|拒| AuthErr
+    AgentTarget -.网络异常.-> NetErr
+
+    ARCH1 -.协议.-> P1
+    ARCH2 -.协议.-> P2
+```
+
+**色彩分组**：
+
+- 🟣 **紫色 入口/出口**：`远程客户端` sub-graph（3 客户端：`本机 CLI` / `Web UI` / `手机平板`） + `AgentSession 实例` 出口（最终目标）—— 共 4 个紫色节点
+- 🟢 **绿色 两套架构实现**：`pi-server` / `supervisor` / `headless pi`（3 节点，第一套）+ `pi-client` / `pi-protocol` / `中继` / `远程 pi`（4 节点，第二套）—— 共 7 个绿框
+- 🟡 **黄色 决策点**：`选哪套远程架构？` / `认证 / 鉴权？` —— 2 个黄菱形
+- 🟣 **紫色 5 号 协议数据**：`协议数据` sub-graph 2 节点（JSONL / CBR）—— 紫 5 号是"两套架构的协议形态"
+- 🔴 **红色 错误 / 安全**：`认证失败` / `网络中断` —— 2 个红框
+
+**5 个关键观察**：
+
+1. **两套架构在"最终目标"汇合**。注意两条路径 `ARCH1 --> AuthCheck` 和 `ARCH2 --> AuthCheck` 都流到同一个 `AgentTarget`（紫色出口，`AgentSession 实例`）。**这与 9 章"3 模式消费同一条事件流"是同构的**——上游路径可以不同，下游目标必须统一。两套远程架构的"差异全在传输"，到了 AgentSession 层就被吸收了。
+
+2. **紫 5 号 `协议数据` sub-graph 体现两套协议的根本差异**。`JSONL`（第一套）= 纯文本、Unix socket、调试友好；`CBR`（第二套）= 紧凑二进制、跨进程、保留类型。这反映了 15.4 节"为什么是两套"的核心论点：**本机长会话需要可调试（JSONL 容易用 `tail -f` 监控），跨机器需要高效（CBR 比 JSONL 体积小 5-10 倍，跨网络传输更快）**。同一需求"远程控制 Agent"在不同场景下被实现为两套协议。
+
+3. **黄菱形 `选哪套远程架构？` 在 3 个客户端之后**。`LocalCli` / `WebUI` / `MobileCli` 三个紫色入口 → `PickArch` 黄菱形 → 两条路。`LocalCli` 通常选第一套（`pi-server`），`WebUI` / `MobileCli` 通常选第二套（`pi-protocol`）。**这是"用户场景驱动技术选择"的典型例子**——不是"哪个协议更好"，而是"哪个协议匹配用户从哪儿访问"。
+
+4. **红 2 号 `AuthErr 拒` 和 `NetErr 恢复` 是远程的"两面"**。`AuthErr` 是"主动拒绝"（连不上 = 没权限），`NetErr` 是"被动中断"（连上但断 = 网络问题）。前者是"安全边界"，后者是"健壮性"。**注意 `NetErr` 是虚线连到 `AgentTarget`**——表达"网络异常不影响 AgentSession 本身的运行"，只是客户端需要重连。`AgentSession` 不在网络层崩溃，只在应用层等待重新连接。
+
+5. **`A1_Rpc headless pi --mode rpc 子进程` 与第 8 章的"RPC 模式"对应**。注意 `headless pi` 走的正是 8.4 节的 `rpc` 模式——`pi-server` 通过 `supervisor` 启动 `headless pi --mode rpc` 子进程，stdin/stdout 通过 JSONL 与守护进程通信。**这是 8.4 节模式分发的"远程具体化"**——`rpc` 模式本就是为远程设计的，pi-server 只是给它加了个守护包装。
+
+**与 11 章 3 模式消费的对应**：
+
+两套远程架构 + 11 章 3 模式 = **5 种 AgentSession 消费方式**。但底层都汇合到同一个 AgentSession。这意味着写一个 AgentSession 的实现，可以被 5 种方式消费（本地 3 模式 + 远程 2 套）——**这是"接口设计投资回报"的具体体现**。
+
+**与第 1 章"复杂性守恒"的呼应**：
+
+15.4 节"为什么是两套"明确说"两套都是产品复杂度在不同时间点形成，最终都保留"——这是"复杂性守恒"的现实案例。**应该删掉一套吗**？15.4 节的回答是"不应该"——两套各服务于不同场景，删掉任意一套都会让一类用户失去合适的工具。**保留"看似冗余"的两套 = 保留"看似冗余"的两种用户体验**。
+
+---
+
 **上一章**：[第 14 章　扩展系统——扩展最小化核心](14-扩展系统——扩展最小化核心)
 **下一章**：[第 16 章　行为评估——pi-evals](16-行为评估——pi-evals)

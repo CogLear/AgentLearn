@@ -169,5 +169,114 @@
 
 ---
 
+## pi-evals 评估管线 + 并行实验（v0.84.2）
+
+> **本图主图源**：`packages/evals/src/harness.ts` 的 `evalHarness` / `evalHarnessTable` + `judge`（LLM-as-judge）+ `lift` 指标
+
+`pi-evals` 是 Pi Agent 团队的"内部质量门"——不发给用户，但每个改动都要过这关。**单次实验** `evalHarness` 跑一个 prompt 看是否通过断言；**并行实验** `evalHarnessTable` 同时跑 N 个变体（如不同模型 / 不同提示词）对比 `lift` 指标。两个工具 + judge + metrics = 完整评估管线。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    %% ===== 输入 =====
+    Config([<b>eval config</b><br/>prompt + model +<br/>断言 + 环境]):::c1
+
+    %% ===== 单次实验 =====
+    subgraph SINGLE["<b>单次实验：evalHarness</b>"]
+        direction TB
+        Parse[解析 config<br/>拆出模型 / 提示词 / 断言]:::c2
+        Setup[搭隔离环境<br/>临时目录 + sandbox]:::c2
+        Run[跑真实 Agent<br/>prompt + reload]:::c2
+        Assert[断言检查<br/>快照对比]:::c2
+        Clean[清理]:::c2
+        Parse --> Setup --> Run --> Assert --> Clean
+    end
+
+    %% ===== 并行实验 =====
+    subgraph PARALLEL["<b>并行实验：evalHarnessTable</b>"]
+        direction TB
+        Table[解析变体表<br/>N 行（模型 / 提示词 / 工具集）]:::c2
+        Spawn[并行启动 N 个<br/>evalHarness]:::c2
+        Collect[收集所有结果]:::c2
+        Compare[对比变体<br/>score 差值]:::c2
+        Table --> Spawn --> Collect --> Compare
+    end
+
+    %% ===== judge =====
+    Judge[<b>judge</b><br/>LLM-as-judge<br/>给主观输出打分]:::c2
+
+    %% ===== 决策点 =====
+    PassCheck{断言 / score<br/>通过？}:::c3
+    LiftCheck{lift > 阈值？<br/>变体是否改进？}:::c3
+
+    %% ===== 出口 =====
+    Pass([<b>pass / fail</b><br/>PR 合并门]):::c1
+    Report([<b>lift 报告</b><br/>推荐哪个变体上线]):::c1
+
+    %% ===== 数据 =====
+    subgraph DATA["<b>评估数据</b>"]
+        direction TB
+        Snap[快照<br/>期望输出]:::c5
+        Score[score<br/>0-1 数值]:::c5
+        Lift[lift<br/>变体差值<br/>百分比]:::c5
+    end
+
+    %% ===== 错误 =====
+    PassErr[断言失败<br/>显示 diff + 保留日志]:::c4
+    JudgeErr[judge 不稳定<br/>多次取平均]:::c4
+
+    %% 流程
+    Config --> Parse
+    Config --> Table
+    Assert --> PassCheck
+    PassCheck -->|过| Pass
+    PassCheck -->|不过| PassErr
+    Compare --> LiftCheck
+    LiftCheck -->|是| Report
+    LiftCheck -->|否| Report
+
+    Run -.结果.-> Judge
+    Judge --> Score
+    Assert --> Snap
+    Compare --> Lift
+
+    Judge -.异常.-> JudgeErr
+```
+
+**色彩分组**：
+
+- 🟣 **紫色 入口/出口**：`eval config` 入口 + `pass/fail` + `lift 报告` 2 出口 —— 3 个紫色节点形成"输入 → 评估 → 决策"的端到端
+- 🟢 **绿色 评估流程**：单次 5 步（解析 / 搭环境 / 跑 / 断言 / 清理）+ 并行 4 步（解析表 / 启动 N / 收集 / 对比）+ judge —— 10 个绿框覆盖 16.3-16.6 节全部核心实现
+- 🟡 **黄色 决策点**：`断言 / score 通过？` / `lift > 阈值？变体是否改进？` —— 2 个黄菱形是"实验通过与否" + "哪个变体最好"的判断
+- 🟣 **紫色 5 号 评估数据**：快照 / score / lift —— 3 个紫 5 号节点是评估的"数据形态"
+- 🔴 **红色 错误**：`断言失败` + `judge 不稳定` —— 2 个红框
+
+**5 个关键观察**：
+
+1. **单次与并行是 2 个 sub-graph 但不重叠**。`SINGLE` 5 步和 `PARALLEL` 4 步是两条独立链路——`evalHarness` 和 `evalHarnessTable` 各自实现，没有共享步骤（除了 `Run` 内部最终会调用 `evalHarness`）。这种"工具可独立组合"的设计让团队可以："用 `evalHarness` 跑单条 case" 或 "用 `evalHarnessTable` 跑 N 个变体"——按需选。**`Compare` 节点（`对比变体 score 差值`）是 `evalHarnessTable` 独有的能力**——单次实验没有这一步。
+
+2. **2 个黄菱形对应 2 种"通过"语义**。`PassCheck` 问"这次改动没破坏什么"（回归测试），`LiftCheck` 问"哪个变体更好"（改进度量）。**两者目标不同**——`PassCheck` 是布尔门，`LiftCheck` 是数值比较。Pi Agent 团队用这两个门做"研发流程"：先看 `PassCheck`（没破坏），再看 `LiftCheck`（改进了）——两个都过才合并 PR。
+
+3. **绿 9 号 `Judge LLM-as-judge` 是个有争议的设计**。`Run -.结果.-> Judge` 虚线表达"结果是 judge 的输入"，但 `Judge` 本身是个 LLM 评估另一个 LLM。**16.5 节明确指出 judge 不稳定**——所以红 4 号 `JudgeErr 多次取平均` 是对应的容错。LLM-as-judge 在评估主观输出（"这段代码是否优雅"）时是唯一可行方案，但稳定性靠"多次平均"。
+
+4. **紫 5 号 `Snap 期望输出` 是"测试用例"的具体形式**。`Assert --> Snap` 表达断言对比的"标准答案"——可能是字符串匹配、结构化对比、或者"输出文件等于期望文件"。`Score` 是数值（0-1 区间），`Lift` 是差值（百分比）。**3 种数据形态覆盖 3 种评估粒度**：case 级（snap）、单次级（score）、变体级（lift）。
+
+5. **`Run` 虚线连到 `Judge`** 是图中最隐晦但最重要的设计。`Run` 跑真实 Agent 产出结果，**结果是 judge 的输入**——但 judge 在图上**不在** `SINGLE` sub-graph 内。因为 judge 既可以评单次结果，也可以评并行结果（如果在 `PARALLEL` 中复用 `Judge`）——`Judge` 是横跨两个 sub-graph 的横切关注点。**这是"评估器"作为独立组件的具体设计**——和"日志器"或"指标收集器"一样是横切组件。
+
+**与第 9 章 AgentSession 的对应**：
+
+`Run` 节点跑的是真实 Agent——这意味着 `pi-evals` 内部**确实**在跑 `AgentSession`（或 harness）。16.2 节说"评估的脚手架是 harness"——这是关键设计选择：让 evals 复用生产环境的运行入口，**而不是另起炉灶**。这与 9 章"3 模式消费同一条事件流"是同构的——evals 也是一种"模式"（"评分模式"），与 print / rpc / tui 并列。
+
+**与 16.7 节"为什么最小化的 Agent 反而需要评估"的呼应**：
+
+16.7 节说"产品越小、越要评估"——因为产品小意味着核心决策更关键，错一个参数整个系统崩。**`evalHarness` 就是"小产品 + 强评估"的对应物**——没有 7 种权限弹窗（产品小），但每次 PR 都过 `PassCheck`（评估严）。这是"复杂性守恒"的另一种表现：**评估是产品复杂性的转移——把风险从运行时转移到开发时**。
+
+---
+
 **上一章**：[第 15 章　远程控制——守护进程、RPC 与协议](15-远程控制——守护进程、RPC 与协议)
 **下一章**：[第 17 章　结语——最小化赌注](17-结语——最小化赌注)

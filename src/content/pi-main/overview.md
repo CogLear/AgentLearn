@@ -221,3 +221,114 @@ Pi Agent 是一个 monorepo。理解这九个包各自的职责与依赖方向�
 **下一章**：[第 1 章　架构总览——最小化 Agent 的设计哲学](01-架构总览——最小化 Agent 的设计哲学)
 
 > **本平台定位**：本站是 AgentLearn 整合区，把 [pi-agent-from-source](https://github.com/kuwii/pi-agent-from-source) 这本 17 章书原文导入。插图请到原书查看。
+
+---
+
+## Pi Agent 全景地图（v0.84.2）
+
+> **本图主图源**：`package.json` 的 workspaces 字段（9 个包）+ 第 1.4 节 6 个核心抽象 + 第 1.7 节章节地图
+
+Pi Agent 全书可以浓缩为"**3 视角 × 1 哲学**"：3 视角 = **9 个包**（物理结构）+ **6 个抽象**（接口约定）+ **17 章**（论述顺序）；1 哲学 = 复杂性守恒（每个选择都是权衡，不是免费的午餐）。这张图给读者一张"导航图"——任何时候迷失，看一眼就能找到当前位置。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    %% ===== 入口 / 出口 =====
+    Reader([<b>读者</b><br/>17 章浏览]):::c1
+    Book([<b>Pi Agent 源码解析</b><br/>v0.84.2<br/>3 视角 × 1 哲学]):::c1
+
+    %% ===== 9 个包 =====
+    subgraph PACKAGES["<b>9 个 workspace 包（按依赖层级）</b>"]
+        direction TB
+        TUI[tui<br/>差分渲染<br/>第 12 章]:::c2
+        AI[ai<br/>~38 协议<br/>第 2 章]:::c2
+        Agent[agent<br/>核心循环<br/>第 3-5 章]:::c2
+        Backend[session-backends<br/>JSONL / SQLite]:::c2
+        Protocol[protocol<br/>CBR-RPC<br/>第 15 章]:::c2
+        Client[client<br/>远程客户端<br/>第 15 章]:::c2
+        Server[server<br/>守护进程<br/>第 15 章]:::c2
+        Coding[coding-agent<br/>AgentSession<br/>第 8-11 章]:::c2
+        Telemetry[telemetry<br/>v0.84 新增<br/>遥测]:::c2
+    end
+
+    %% ===== 6 个抽象 =====
+    subgraph ABSTRACTIONS["<b>6 个核心抽象（第 1.4 节）</b>"]
+        direction LR
+        A1[<b>StreamFn</b><br/>LLM 边界]:::c3
+        A2[<b>AgentEvent</b><br/>循环输出]:::c3
+        A3[<b>AgentTool</b><br/>自描述工具]:::c3
+        A4[<b>AgentMessage</b><br/>消息联合]:::c3
+        A5[<b>SessionTree</b><br/>会话树]:::c3
+        A6[<b>SessionStorage</b><br/>存储接口]:::c3
+    end
+
+    %% ===== 17 章按 7 部分 =====
+    subgraph CHAPTERS["<b>17 章按 7 个 part 分布</b>"]
+        direction TB
+        P1[<b>Part 1 基础</b><br/>ch01 架构 + ch02 LLM 层<br/>入门]:::c5
+        P2[<b>Part 2 Agent 核心</b><br/>ch03 循环 + ch04 工具 + ch05 状态<br/>理解最小化核心]:::c5
+        P3[<b>Part 3 持久化编排</b><br/>ch06 Harness + ch07 压缩<br/>离开运行时层]:::c5
+        P4[<b>Part 4 编码 Agent 产品</b><br/>ch08 启动 + ch09 Session<br/>ch10 提示词 + ch11 三模式<br/>进入产品层]:::c5
+        P5[<b>Part 5 终端界面</b><br/>ch12 pi-tui + ch13 输入<br/>理解 TUI 体验]:::c5
+        P6[<b>Part 6 扩展与连接</b><br/>ch14 扩展 + ch15 远程<br/>可定制面]:::c5
+        P7[<b>Part 7 质量与结语</b><br/>ch16 evals + ch17 6 押注<br/>回到哲学]:::c5
+    end
+
+    %% ===== 1 哲学 =====
+    Philosophy[<b>1 哲学</b><br/>复杂性守恒<br/>第 17 章 6 个押注]:::c3
+
+    %% ===== 流程 =====
+    Book --> PACKAGES
+    Book --> ABSTRACTIONS
+    Book --> CHAPTERS
+    Book --> Philosophy
+
+    PACKAGES --> Reader
+    ABSTRACTIONS --> Reader
+    CHAPTERS --> Reader
+    Philosophy --> Reader
+```
+
+**色彩分组**：
+
+- 🟣 **紫色 入口/出口**：`Pi Agent 源码解析 v0.84.2` 中央节点（4 个视角的汇合）+ `读者 17 章浏览` 出口 —— 2 个紫色节点形成"全景图 → 读者"的端到端
+- 🟢 **绿色 9 个包**：tui / ai / agent / session-backends / protocol / client / server / coding-agent / telemetry —— 9 个绿框是"物理结构"层
+- 🟡 **黄色 6 个抽象 + 1 哲学**：StreamFn / AgentEvent / AgentTool / AgentMessage / SessionTree / SessionStorage + 复杂性守恒 7 节点 —— 7 个黄框是"接口约定 + 哲学"层
+- 🟣 **紫色 5 号 17 章按 7 part**：Part 1-7 7 个紫 5 号聚合节点 —— 17 章是"论述顺序"层
+- 🔴 **红色 错误**：本图无 —— 全景图是中性导航，不表达"对/错"
+
+**5 个关键观察**：
+
+1. **3 视角是 Pi Agent 的"立体投影"**。`PACKAGES`（物理结构）+ `ABSTRACTIONS`（接口约定）+ `CHAPTERS`（论述顺序）—— 这 3 个 sub-graph 各自独立，但都从 `Book` 节点出发。**任何单一视角都不足以理解 Pi Agent**——只知道包名不知道抽象，会迷失在文件树里；只知道抽象不知道包，会变成"理论派"；只知道章节不知道包和抽象，会变成"故事派"。**完整理解 = 3 视角都看一遍**。
+
+2. **9 个包按"依赖层级"分 4 层**。`tui / ai` 是最底层（被所有上层依赖），`agent` 是核心层（被产品层依赖），`session-backends / protocol / client / server / coding-agent` 是产品层，`telemetry` 是 v0.84 新增的旁支。**注意 `coding-agent` 是最右 / 最下**——因为它依赖前面所有包，是"产品层的具体形态"。`session-backends` / `protocol` / `client` / `server` 4 个独立包是"连接"维度，表达了 Pi Agent 的可插拔设计（存储可换、协议可换、客户端可换、服务器可换）。
+
+3. **6 个核心抽象 = 第 1.4 节直接复用**。StreamFn / AgentEvent / AgentTool / AgentMessage / SessionTree / SessionStorage 6 个黄框逐字引用——这张图把第 1.4 节的接口清单视觉化。**6 抽象是"Pi Agent 的词汇表"**——任何想参与 Pi Agent 的人必须先掌握这 6 个词。后续 17 章每章都在反复使用这些词（流 → 事件 → 工具 → 消息 → 树 → 存储）。
+
+4. **7 个 part 描述了"推荐阅读路径"**。`P1 基础 → P2 核心 → P3 持久化 → P4 产品 → P5 TUI → P6 扩展 → P7 质量` —— 这是从"基础"到"哲学"的递进，每部分 2-4 章。**这是原书作者的"教学顺序"**——读者可以按这个顺序读，也可以按自己兴趣跳读（比如只关心 TUI 可以从 P5 开始）。紫 5 号 7 节点让"地图"更友好——读者随时知道"我现在在哪、还有什么没看"。
+
+5. **`Philosophy 复杂性守恒` 在右下，单条线连到 Reader**。`Book --> Philosophy --> Reader` 这条单线（与 3 个 sub-graph 的 4-5 条并行线形成对比）—— 表达"哲学是 3 视角之后的总结"，不是与 3 视角平行的另一个视角。**这是 Pi Agent 全书的"压轴"**——读者读完 17 章，看完 3 视角的图，最终要回到"复杂性守恒"这个起点。**首尾呼应**：第 1 章提出哲学，17 章用 6 个押注回答。
+
+**与第 17 章 6 押注的对应**：
+
+| 本图节点 | 第 17 章 | 关键点 |
+| -------- | -------- | ------ |
+| `PACKAGES 9 个包` | 押注 1：单层抽象是墙 | 9 包分层就是"单层抽象"的具体落地 |
+| `ABSTRACTIONS 6 抽象` | 押注 2：复杂性推到边界 | 6 抽象把复杂度推到边界，核心只认识接口 |
+| `CHAPTERS 17 章` | 押注 5：扩展是基本单位 | 17 章里 ~5 章讲扩展机制 |
+| `Philosophy 复杂性守恒` | 17.2 节 | 6 押注的哲学根基 |
+
+**与"读法指南"的对应**：
+
+P1 入口 → P2-P3 核心 → P4-P5 产品 → P6 扩展 → P7 质量 → 6 押注——这就是原书作者的"理想读法"。**这张图不能替代章节本身**，但能让读者在"迷失时刻"快速定位："我现在在 Pi Agent 的哪一层？" 然后回到章节。
+
+---
+
+**下一章**：[第 1 章　架构总览——最小化 Agent 的设计哲学](01-架构总览——最小化 Agent 的设计哲学)
+
+> **本平台定位**：本站是 AgentLearn 整合区，把 [pi-agent-from-source](https://github.com/kuwii/pi-agent-from-source) 这本 17 章书原文导入。插图请到原书查看。

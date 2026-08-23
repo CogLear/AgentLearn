@@ -181,5 +181,99 @@ this.terminal.start((data) => this.handleTerminalInput(data), () => this.request
 
 ---
 
+## 差分渲染管线（v0.84.2）
+
+> **本图主图源**：`packages/tui/src/tui.ts`（TuiBase + 帧调度）+ `packages/tui/src/components/container.ts` + `packages/tui/src/renderers/diff-renderer.ts`
+
+`pi-tui` 的核心是**组件树 → `render(width) => string[]` → 差分对比 → 16ms 帧调度**的极简管线。每个组件的契约是"给一个宽度，返回字符串数组"——这与 React/Ink 的"组件返回 VDOM"哲学相反。差分渲染器对比前后两帧字符串数组，只把变化的部分写入终端。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    %% ===== 组件树 =====
+    subgraph TREE["<b>组件树</b>（~45 个组件实例）"]
+        direction TB
+        Root[<b>Root</b><br/>顶层容器]:::c5
+        Header[<b>Header</b><br/>标题栏]:::c5
+        Chat[<b>ChatList</b><br/>消息流]:::c5
+        Editor[<b>Editor</b><br/>输入框 第 13 章]:::c5
+        Status[<b>StatusBar</b><br/>底部状态]:::c5
+        Overlay[<b>Overlay</b><br/>弹窗 焦点模式]:::c5
+        Root --> Header
+        Root --> Chat
+        Root --> Editor
+        Root --> Status
+        Root -.浮于顶层.-> Overlay
+    end
+
+    %% ===== 渲染 =====
+    Render[<b>render width → string 数组</b><br/>每个组件返回等长字符串数组<br/>契约极简]:::c2
+
+    %% ===== 多种渲染器实现 =====
+    DiffRender[<b>DiffRenderer</b><br/>对比前后两帧<br/>只写变化部分]:::c2
+    NormalRender[<b>NormalRenderer</b><br/>每帧全量重写<br/>调试 / 测试用]:::c2
+    InlineRender[<b>InlineRenderer</b><br/>单行模式<br/>给小屏幕 / 嵌入]:::c2
+
+    %% ===== 决策点 =====
+    StrategyCheck{渲染策略}:::c3
+    FrametimeCheck{16ms 节流<br/>是否到下一帧？}:::c3
+
+    %% ===== 输出 =====
+    Terminal([<b>终端 stdout</b><br/>ANSI 转义序列<br/>只写差异]):::c1
+
+    %% ===== 调度器 =====
+    Scheduler[<b>帧调度器</b><br/>requestAnimationFrame 类<br/>16ms = 60fps]:::c2
+
+    %% ===== 错误路径 =====
+    RenderErr[render 抛错<br/>捕获 + 静默重试]:::c4
+
+    %% 流程
+    TREE --> Render
+    Render --> StrategyCheck
+    StrategyCheck -->|差分| DiffRender
+    StrategyCheck -->|全量| NormalRender
+    StrategyCheck -->|单行| InlineRender
+    DiffRender --> FrametimeCheck
+    FrametimeCheck -->|是| Terminal
+    FrametimeCheck -->|否 等待| FrametimeCheck
+    Render -.异常.-> RenderErr
+    Scheduler -.驱动.-> Render
+```
+
+**色彩分组**：
+
+- 🟣 **紫色 入口/出口**：`终端 stdout` 出口（1 个）—— TUI 渲染的最终去向
+- 🟢 **绿色 渲染逻辑**：`render width → string 数组`（契约）+ 3 个渲染器实现（Diff / Normal / Inline）+ `帧调度器` —— 5 个绿框覆盖 12.4-12.6 节的核心实现
+- 🟡 **黄色 决策点**：`渲染策略` 3 选 1 + `16ms 节流` 帧节奏判定 —— 2 个黄菱形把"渲染策略"和"渲染节奏"分开
+- 🟣 **紫色 5 号 组件**：`组件树` sub-graph 6 个组件节点（Root / Header / ChatList / Editor / StatusBar / Overlay）—— 紫 5 号是"渲染对象"
+- 🔴 **红色 错误处理**：`render 抛错` 捕获重试 —— 1 个红框，渲染失败时的回退
+
+**5 个关键观察**：
+
+1. **`render(width) => string[]` 契约的极简是 pi-tui 的核心创新**。`Render` 绿框的 label 写"每个组件返回等长字符串数组"——注意"等长"是关键：所有组件都返回 N 行（每行 1 个字符串），N 由宽度和内容决定。这与 React "组件返回 VDOM" 完全不同——pi-tui 没有 diff 算法依赖树结构，**对比是直接对比 string[]**，**简单到能 16ms 内完成 60fps**。`DiffRender` 不需要理解组件树，只对比字符串数组。
+
+2. **3 个渲染器实现 = 3 个使用场景**。`DiffRenderer` 是默认（生产模式）、`NormalRenderer` 是调试（每帧全量重写便于排查问题）、`InlineRenderer` 是小屏幕（单行输出，给 SSH 会话或嵌入场景）。**同一个 `render()` 输出，三种消费方式**——这与 11 章 3 模式消费同一条事件流是同构的：抽象只关心"输出什么"，具体实现决定"如何呈现"。
+
+3. **紫 5 号 `Overlay 浮于顶层` 用虚线连接**。注意 `Root -.浮于顶层.-> Overlay` 是虚线（`-.->`），与其他实线（`Root --> Header` 等）不同——`Overlay` 不在主组件树里，是"焦点模式"时浮在 Root 之上的另一个根。这是 pi-tui 的"单根多态"——正常状态一个根，弹窗时切到 Overlay 根。**焦点切换 = 根节点替换**，而不是"显示/隐藏"。
+
+4. **黄色 `16ms 节流` 帧节奏是 60fps 的物理约束**。`FrametimeCheck -- 否 等待 --> FrametimeCheck` 这条自环边表示"等下一帧"——调度器以 16ms 为周期触发 render，过快的状态变更会被合并到下一帧。这是为什么 pi-tui 不需要 React 的 `useMemo` / `memo` —— 渲染粒度天然被帧率限制。**16ms = 60Hz = 屏幕刷新率**，是"渲染对用户可见"的最快速度，更快是浪费。
+
+5. **`Render -.异常.-> RenderErr` 唯一红色路径**。注意是**虚线**（`.->`）——表达"render 抛错是异常路径，不走主流程"。错误处理只 1 个：捕获 + 静默重试下一帧。这反映了"渲染失败不影响循环"的哲学——第 9 章 AgentSession 也不在 render 失败时停止，只是 UI 暂时"卡住"或"花屏"，下一帧通常会自愈。**这是与 React 错误边界的对照**——React 有完整的"组件级错误边界"，pi-tui 只有"全帧级重试"。
+
+**与 11 章 3 模式消费的对应**：
+
+`IntRender`（11 章）= `Render` + `StrategyCheck` + `DiffRender`（本章）——InteractiveMode 的 6,100 行里大约 4,000+ 行是"如何把 AgentSessionEvent 路由到 45 个 pi-tui 组件并触发它们重渲染"。**11 章的 82% 代码量都集中在这里**——再次印证"代码量差异全在'如何呈现'"。
+
+**与第 1 章"工具自描述"的呼应**：
+
+12.4 节"渲染器：一个接口，多种实现"与第 4 章"工具自描述"是同构的设计：接口极简，实现可替换。`render(width) => string[]` 是 pi-tui 的"接口"，Diff / Normal / Inline 是 3 个"实现"——任何想加新渲染器的人，只需要实现这个极简契约，不需要改组件树。**这是"开放-封闭原则"在 UI 层的具体体现**。
+
+---
+
 **上一章**：[第 11 章　三种运行模式](11-三种运行模式)
 **下一章**：[第 13 章　输入、键位与编辑器](13-输入、键位与编辑器)
