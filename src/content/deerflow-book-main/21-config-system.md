@@ -208,6 +208,24 @@ checkpointer:
 
 使用 SQLite 或 PostgreSQL 需要额外安装对应依赖包。
 
+## 配置 3 层分离（v2.0）
+
+> 主图源：`21-config-system.md` config.yaml + extensions_config + .env
+
+```mermaid
+flowchart TD
+    C([配置 3 层]):::c1
+    C --> S1[1 config.yaml<br/>应用配置]:::c2
+    C --> S2[2 extensions_config.json<br/>运行时动态]:::c2
+    C --> S3[3 .env<br/>密钥/连接信息]:::c2
+    S1 --> S4[4 $VAR 引用<br/>Pydantic 校验]:::c3
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+```
+
+**3 层配置**：应用 / 扩展 / 密钥。**与 opencode 22 章"7 层优先级"是同构的简化版**——少了远程 .well-known / 企业管理目录。
+
 ## 小结
 
 DeerFlow 的配置体系遵循"约定优于配置"的原则：`config.yaml` 统管应用核心设置，`extensions_config.json` 独立管理扩展生态，环境变量通过 `$VAR` 语法安全注入敏感信息。所有配置均基于 Pydantic 模型进行校验，确保类型安全。`use` 字段的动态加载机制贯穿了模型、工具和沙箱三大子系统，是理解 DeerFlow 可扩展架构的关键。下一章我们将深入模型配置与适配的细节。

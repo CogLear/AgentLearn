@@ -250,4 +250,22 @@ Sub-Agent 的错误处理设计了三层防护网：
 - 三层错误处理确保任何异常都不会导致任务"消失"
 - 终态检查的清理机制防止内存泄漏和竞态条件
 
+## Subagent 执行器 5 机制（v2.0）
+
+> 主图源：`09-subagent-executor.md` 同步/异步桥接 + 错误处理
+
+```mermaid
+flowchart TD
+    E([Subagent 执行器]):::c1
+    E --> S1[1 asyncio.run 桥接<br/>同步线程池 + 异步 Agent]:::c2
+    E --> S2[2 全局字典 + 线程锁<br/>线程安全状态共享]:::c2
+    E --> S3[3 三层错误处理<br/>不丢任务]:::c2
+    E --> S4[4 终态检查<br/>防内存泄漏]:::c2
+    E --> S5[5 双线程池<br/>同步桥接 + 异步执行]:::c2
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**5 机制**：桥接/状态/错误/清理/线程。**S3 三层错误处理是关键——任务不丢**。
+
 下一章将跳出执行引擎的视角，看看 Lead Agent 如何通过 Middleware 和 Prompt 工程来编排多个 Sub-Agent 的并发调度。

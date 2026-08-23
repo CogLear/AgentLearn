@@ -328,6 +328,23 @@ Provider 本身也采用了延迟初始化模式。`get_sandbox_provider()` 函�
 
 围绕这个单例，DeerFlow 还提供了三个辅助函数：`reset_sandbox_provider()` 清除缓存但不做清理，供测试用例在不同 Provider 之间切换；`shutdown_sandbox_provider()` 执行正式清理，调用 Provider 的 `shutdown()` 方法释放所有托管资源；`set_sandbox_provider()` 支持依赖注入，允许测试代码直接替换 Provider 实现而不依赖配置文件解析。
 
+## Sandbox 抽象 3 接口（v2.0）
+
+> 主图源：`13-sandbox-abstraction.md` 单例 + 3 辅助 + 3 实现
+
+```mermaid
+flowchart TD
+    S([Sandbox 抽象]):::c1
+    S --> S1[1 统一接口<br/>`/mnt/user-data`]:::c2
+    S --> S2[2 3 辅助函数<br/>reset/shutdown/set]:::c2
+    S --> S3[3 3 实现<br/>Local/aio/K8s]:::c2
+    S3 --> S4[4 延迟初始化<br/>按需创建]:::c2
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**3 接口 + 3 实现**：单例管理 + 统一路径 + 延迟初始化。**S3 3 实现对应 03 章的 4 沙箱（去掉 K8s Provisioner——它是更上层的概念）**。
+
 ## 小结
 
 DeerFlow 的 Sandbox 抽象层通过虚拟路径 `/mnt/user-data` 统一了不同环境下的文件系统访问，通过 `Sandbox` 抽象基类统一了命令执行和文件操作的接口，通过五个标准化工具统一了 Agent 与计算环境的交互方式。Local、aio-sandbox、K8s 三种实现覆盖了从本地开发到生产部署的全部场景，而上层代码无需做任何适配。延迟初始化和中间件生命周期管理确保了资源的高效利用。下一章我们将深入 LocalSandbox 和 aio-sandbox 的具体实现细节。

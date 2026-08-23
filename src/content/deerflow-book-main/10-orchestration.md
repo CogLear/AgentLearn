@@ -295,6 +295,22 @@ DeerFlow 的并发调度策略体现了对 LLM 特性的深刻理解：
 - System Prompt 通过"分解-委派-综合"三步法和多批次策略引导 LLM 正确编排
 - 多处重复的并发限制提示（thinking / subagent_system / critical_reminders）降低模型违规概率
 - `max_concurrent` 参数在 Prompt 和 Middleware 间保持一致，确保软硬约束对齐
+
+## 编排 3 段防御（v2.0）
+
+> 主图源：`10-orchestration.md` Prompt/Middleware/双层保险
+
+```mermaid
+flowchart TD
+    O([编排防御]):::c1
+    O --> S1[1 Prompt 引导<br/>"分解-委派-综合"3 步法]:::c2
+    O --> S2[2 Middleware 硬限<br/>after_model 阶段]:::c2
+    O --> S3[3 软硬一致<br/>Prompt + Middleware 对齐]:::c2
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**3 段防御**：软引导 → 硬限制 → 对齐。**S3 软硬一致是关键——Prompt 说"最多 4 个"但 Middleware 限制 2 是漏洞**。
 - 实际工作负载通过多批次模式适配并发限制，兼顾吞吐量和系统稳定性
 
 至此，我们已经完整理解了 DeerFlow 从任务分解到并行执行再到结果综合的全流程。这套"Prompt 引导 + Middleware 兜底 + 线程池执行"的三层架构，在工程实践中展现了很好的可靠性和扩展性。

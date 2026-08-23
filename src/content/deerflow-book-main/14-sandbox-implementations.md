@@ -262,6 +262,25 @@ Provider 会自动选择 `RemoteSandboxBackend`，通过 HTTP API 与 Provisione
 
 这种分层设计确保了资源的高效利用：不需要 Sandbox 的 Agent 调用零开销，需要的则按需创建、跨轮次复用、空闲自动回收。
 
+## 3 种 Sandbox 实现对比（v2.0）
+
+> 主图源：`14-sandbox-implementations.md` Local / aio / K8s
+
+```mermaid
+flowchart LR
+    Local[Local<br/>双路径映射<br/>开发]:::c2
+    Aio[aio-sandbox<br/>容器隔离<br/>预装]:::c2
+    K8s[K8s<br/>Provisioner<br/>生产]:::c2
+    Iface([统一接口]):::c1
+    Local --> Iface
+    Aio --> Iface
+    K8s --> Iface
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**3 实现 1 接口**：开发用 Local / 单机用 aio / 生产用 K8s。**统一接口让 Agent 代码不知道自己在哪个沙箱**——这是"环境可替换"的物理基础。
+
 ## 小结
 
 LocalSandbox 通过双向路径映射在宿主机上模拟了容器环境，适合开发调试。aio-sandbox 作为字节跳动开源的容器化方案，提供了真正的进程隔离，其热池机制和确定性 ID 生成实现了高效的容器复用和跨进程一致性。K8s 远程模式则通过 Provisioner 将沙箱管理委托给 Kubernetes，适合生产环境的多租户场景。三种实现共享同一套抽象接口和工具函数，切换部署模式只需要修改一行配置——这正是良好抽象的价值所在。

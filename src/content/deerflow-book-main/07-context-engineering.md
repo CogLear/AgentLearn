@@ -291,4 +291,22 @@ summarization:
 4. **容错优先**：`DanglingToolCallMiddleware` 不试图恢复中断的操作，而是插入一条错误消息让模型知道发生了什么，由模型决定下一步。
 5. **隔离即压缩**：Sub-agent 的独立上下文天然实现了信息压缩，一个复杂的子任务只以结果形式出现在主上下文中。
 
+## 上下文工程 5 策略（v2.0）
+
+> 主图源：`07-context-engineering.md` 分层/摘要/容错/隔离
+
+```mermaid
+flowchart TD
+    C([上下文工程]):::c1
+    C --> S1[1 分层存储<br/>内存 + 磁盘]:::c2
+    C --> S2[2 自动摘要<br/>3 触发方式]:::c2
+    C --> S3[3 状态/上下文分离<br/>持久 vs 易失]:::c2
+    C --> S4[4 容错优先<br/>DanglingToolCall]:::c2
+    C --> S5[5 隔离即压缩<br/>Sub-agent 独立]:::c2
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**5 策略**：分层/摘要/分离/容错/隔离。**与 pi-main 7 章"可逆压缩"是同构的——DeerFlow 的"隔离即压缩"用 Sub-agent 边界实现"信息压缩"**。
+
 在实际部署中，上下文工程的配置需要根据模型的上下文窗口大小、典型任务复杂度和成本预算来调优。没有万能的配置，但理解每一层机制的原理，就能为特定场景找到最佳平衡点。

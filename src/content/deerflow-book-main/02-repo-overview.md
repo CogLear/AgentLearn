@@ -198,3 +198,20 @@ Gateway API 负责配置管理、文件上传、技能管理等"管控面"操作
 - **配置三层分离**：`config.yaml`（核心配置）+ `extensions_config.json`（运行时开关）+ `.env`（密钥）。
 - **模型无关**：通过 LangChain 适配层支持 Claude / GPT / Gemini / DeepSeek / 豆包 / Kimi 等，任何 OpenAI 兼容 API 均可接入。
 - **四服务架构**：nginx + Frontend + Gateway + LangGraph Server，通过 SSE 实现实时流式交互。
+
+## 4 服务架构（v2.0）
+
+> 主图源：`02-repo-overview.md` nginx + Frontend + Gateway + LangGraph
+
+```mermaid
+flowchart LR
+    U([用户]):::c1 --> N[nginx<br/>反向代理]:::c2
+    N --> F[Frontend<br/>Next.js]:::c2
+    N --> G[Gateway API<br/>管控面]:::c2
+    G --> L[LangGraph Server<br/>Agent 执行]:::c2
+    L -.SSE 流式.-> F
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**4 服务**：nginx → Frontend/Gateway → LangGraph。**SSE 是关键虚线连接——Agent 流式输出经 LangGraph 推到 Frontend**。

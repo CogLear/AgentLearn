@@ -215,6 +215,23 @@ class PatchedChatDeepSeek(ChatDeepSeek):
 
 可以同时配置多个模型，`models` 列表中的第一个模型作为默认模型。前端会展示所有配置的模型供用户切换。
 
+## 模型配置 4 特性（v2.0）
+
+> 主图源：`22-model-config.md` use 字段 + extra=allow
+
+```mermaid
+flowchart TD
+    M([模型配置]):::c1
+    M --> S1[1 use 字段<br/>动态加载]:::c2
+    M --> S2[2 extra=allow<br/>透传各厂商参数]:::c2
+    M --> S3[3 thinking 模式<br/>统一开关]:::c2
+    M --> S4[4 多模型配置<br/>第一个为默认]:::c2
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**4 特性**：use / extra / thinking / 多模型。**S1 `use` 字段是关键——`package.module:ClassName` 反射加载，无需改源码**。
+
 ## 小结
 
 DeerFlow 的模型配置通过 `use` 字段实现了"配置即代码"的理念——无需修改源码，仅通过 YAML 就能接入任意 LangChain 兼容的模型提供商。`ModelConfig` 的 `extra="allow"` 设计让不同提供商的参数可以自由透传，`when_thinking_enabled` 和 `thinking` 的合并机制统一处理了 OpenAI 兼容和 Anthropic 两种思考模式 API 的差异，而 `PatchedChatDeepSeek` 则修补了多轮推理对话中的协议兼容问题。这套设计在保持灵活性的同时，将模型适配的复杂度封装在了工厂函数内部。

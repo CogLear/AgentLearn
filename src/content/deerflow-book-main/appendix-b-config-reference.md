@@ -170,3 +170,21 @@
 | `DEER_FLOW_ROOT` | Docker 部署时的项目根目录绝对路径 |
 | `DEER_FLOW_HOST_BASE_DIR` | 宿主机工作目录 |
 | `DEER_FLOW_SANDBOX_HOST` | 沙箱主机地址 |
+
+## 配置速查 5 大类（v2.0）
+
+> 主图源：`附录 B-配置参考` 环境变量分类
+
+```mermaid
+flowchart TD
+    C([配置速查]):::c1
+    C --> S1[1 模型<br/>API keys]:::c2
+    C --> S2[2 搜索<br/>Tavily/Jina]:::c2
+    C --> S3[3 沙箱<br/>K8s/Local]:::c2
+    C --> S4[4 追踪<br/>LangSmith]:::c2
+    C --> S5[5 部署<br/>HOST/PORT]:::c2
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**5 大类配置**：模型 / 搜索 / 沙箱 / 追踪 / 部署。**与 22 章模型配置 + 23 章部署配置对应——附录 B 是"速查表"**。

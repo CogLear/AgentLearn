@@ -316,4 +316,21 @@ competitor-analysis/
 
 4. **Skill 是行为模式，MCP 是工具连接器**：Skill 定义"怎么做"，MCP 提供"能用什么"。两者配合使用才能发挥最大威力。
 
+## 自定义 Skill 4 模式（v2.0）
+
+> 主图源：`18-custom-skills.md` 4 类 Skill 模板
+
+```mermaid
+flowchart TD
+    U([用户自定义 Skill]):::c1
+    U --> S1[1 评审模式<br/>代码/方案审查]:::c2
+    U --> S2[2 写作模式<br/>指令/文档]:::c2
+    U --> S3[3 重构模式<br/>代码优化]:::c2
+    U --> S4[4 集成模式<br/>工具调用]:::c2
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**4 类 Skill 模式**：评审 / 写作 / 重构 / 集成。**S4 集成 = 复用 MCP——Skill 是"工作流模板"，MCP 是"工具原子"**。
+
 5. **从团队工作流出发**：最好的自定义 Skill 来源于日常重复性工作的提炼和封装。观察模式、提炼步骤、编写指令、迭代优化，这是一个持续改进的过程。

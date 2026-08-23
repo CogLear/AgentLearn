@@ -287,6 +287,26 @@ DeerFlow 会：
 ## 小结
 
 - **两条路径**：Docker 一键部署（`make docker-init && make docker-start`）或本地开发（`make install && make dev`），统一访问 http://localhost:2026。
+
+## 快速启动 2 路径 + 4 沙箱（v2.0）
+
+> 主图源：`03-quick-start.md` Docker / Local + 4 沙箱
+
+```mermaid
+flowchart TD
+    S([启动方式]):::c1
+    S --> P1[1 Docker AIO<br/>一键部署]:::c2
+    S --> P2[2 Local<br/>make dev]:::c2
+    P1 --> SB1[Local Sandbox<br/>本地]:::c5
+    P1 --> SB2[Docker Sandbox<br/>隔离]:::c5
+    P1 --> SB3[AIO Sandbox<br/>推荐]:::c5
+    P1 --> SB4[K8s Provisioner<br/>生产]:::c5
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+```
+
+**2 启动路径 + 4 沙箱类型**。**紫 5 沙箱 4 选项是 DeerFlow 的"执行环境"——从开发到生产全覆盖**。
 - **配置三步走**：`make config` 生成文件 → 编辑 `config.yaml` 配置模型 → 在 `.env` 中设置 API 密钥。
 - **沙箱选择**：Local（开发调试）→ Docker/AIO Sandbox（推荐）→ K8s Provisioner（生产）。
 - **嵌入式客户端** `DeerFlowClient` 可以在 Python 脚本中直接调用 Agent，无需启动 HTTP 服务，API 与 Gateway 完全对齐。

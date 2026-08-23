@@ -266,6 +266,27 @@ Gateway 在 DeerFlow 整体架构中的位置如下：
 
 Gateway 和 LangGraph Server 运行在独立进程中，通过共享配置文件（`extensions_config.json`）和磁盘存储（线程数据目录）间接通信。这种分离确保了管理 API 的变更不会影响代理执行的稳定性。
 
+## FastAPI Gateway 9 Router（v2.0）
+
+> 主图源：`19-fastapi-gateway.md` 9 模块化路由
+
+```mermaid
+flowchart LR
+    G([FastAPI Gateway]):::c1 --> R1[1 配置]:::c5
+    G --> R2[2 工具管理]:::c5
+    G --> R3[3 文件管理]:::c5
+    G --> R4[4 技能管理]:::c5
+    G --> R5[5 沙箱]:::c5
+    G --> R6[6 记忆]:::c5
+    G --> R7[7 模型]:::c5
+    G --> R8[8 维护]:::c5
+    G --> R9[9 诊断]:::c5
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+```
+
+**9 模块化 Router**：配置/工具/文件/技能/沙箱/记忆/模型/维护/诊断。**与 LangGraph Server 是"双进程分工"——Gateway 管管控，Server 管执行**。
+
 ## 小结
 
 FastAPI Gateway 是 DeerFlow 的管理中枢，承担着模型配置、工具管理、文件处理和渠道运维等辅助职责。9 个 Router 模块按功能解耦，每个模块自包含路由、请求/响应模型和业务逻辑。Gateway 与 LangGraph Server 的进程隔离设计是一个值得学习的架构模式——管理面和数据面分离，既保证了管理操作的灵活性，又避免了对代理执行链路的干扰。

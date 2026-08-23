@@ -284,6 +284,22 @@ curl -X PUT http://localhost:8001/api/mcp/servers \
 
 由于缓存模块会检测配置文件的修改时间，LangGraph Server 进程会自动感知配置变更并重新加载工具。
 
+## MCP 集成 3 特性（v2.0）
+
+> 主图源：`16-mcp-extensions.md` 协议兼容 / 自动重连 / 安全认证
+
+```mermaid
+flowchart TD
+    M([MCP 集成]):::c1
+    M --> S1[1 协议兼容<br/>stdio/SSE/HTTP]:::c2
+    M --> S2[2 自动重连<br/>配置变更感知]:::c2
+    M --> S3[3 安全认证<br/>OAuth 2 模式]:::c2
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**3 特性**：协议兼容 / 自动重连 / OAuth。**与 opencode 17 章"MCP 3 层错误"是同构的——都强调"协议兼容"和"安全"**。
+
 ## 小结
 
 DeerFlow 的 MCP 集成具有三个突出特点：**协议兼容**（支持 stdio/SSE/HTTP 三种传输，与 Claude Desktop 配置格式兼容）、**自动缓存**（基于文件修改时间的智能缓存失效机制，避免重复初始化开销）、**安全认证**（内置 OAuth token 管理，支持 client_credentials 和 refresh_token 两种授权模式）。通过一个 JSON 配置文件，开发者可以将社区中数百个 MCP 服务器的工具无缝集成到 DeerFlow 代理中，真正实现了"无限工具"的愿景。

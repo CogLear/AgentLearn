@@ -322,6 +322,25 @@ History:
 
 值得注意的是，Sub-Agent 的流水线中不包含 `MemoryMiddleware`，因此它们不会接收记忆注入。这是有意为之——Sub-Agent 执行的是具体的工具调用任务（搜索、代码执行等），它们需要的上下文由 Lead Agent 在任务分发时显式传递，而非从长期记忆中隐式获取。这种分离避免了记忆信息在多层 Agent 间重复注入导致的 token 浪费。
 
+## 长期记忆 3 层架构（v2.0）
+
+> 主图源：`11-memory-architecture.md` 用户画像/实验/磁盘
+
+```mermaid
+flowchart TD
+    M([长期记忆]):::c1
+    M --> S1[1 用户画像<br/>name / facts / style]:::c5
+    M --> S2[2 实验记忆<br/>跨会话成果]:::c5
+    M --> S3[3 磁盘存储<br/>memory.json]:::c5
+    M --> S4[4 mtime 增量更新<br/>避免不必要 I/O]:::c2
+    M --> S5[5 max_injection_tokens<br/>防上下文爆炸]:::c2
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**3 层记忆**：用户画像/实验/磁盘。**S4 mtime 增量 + S5 max_injection_tokens 是"成本护栏"——避免每次都全量加载**。
+
 ## 小结
 
 DeerFlow 的长期记忆架构通过三层数据模型（用户画像、时间线、事实库）完整地刻画了用户的身份、历史和碎片化知识。五种 fact 类别覆盖了从偏好到目标的全部维度，0.7 的置信度阈值在信息保留与噪声过滤之间取得了平衡。mtime 缓存避免了不必要的磁盘 I/O，`max_injection_tokens` 防止记忆注入占用过多上下文窗口。全局记忆与 per-agent 记忆的双轨设计，则在信息共享与领域隔离之间找到了恰当的折中。下一章我们将深入记忆更新的流水线——从对话结束到 `memory.json` 发生变化，中间究竟经历了哪些步骤。

@@ -263,4 +263,22 @@ DeerFlow 的 Sub-Agent 架构遵循"简洁而不简单"的设计哲学：
 - 沙箱共享、上下文隔离的设计兼顾了协作与独立
 - trace_id 贯穿整条链路，为可观测性提供了基础
 
+## Subagent 5 特性（v2.0）
+
+> 主图源：`08-subagent-overview.md` 2 类型 / 3 并行 / 15 分钟
+
+```mermaid
+flowchart TD
+    S([Subagent]):::c1
+    S --> S1[1 两种内置类型<br/>通用 + 命令]:::c2
+    S --> S2[2 3 并行 + 15 分钟超时]:::c2
+    S --> S3[3 仅 2 中间件<br/>+ lazy_init 复用]:::c2
+    S --> S4[4 沙箱共享<br/>上下文隔离]:::c2
+    S --> S5[5 trace_id 贯穿<br/>可观测性]:::c2
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**5 特性**：2 类型 / 3 并行 / 2 中间件 / 沙箱共享 / trace_id。**S2 双重保护（并行+超时）是"防失控"的具体实现——与 opencode 16 章"Worktree 5 阶段"是同构的"并行任务治理"**。
+
 下一章我们将深入 `SubagentExecutor`，看看 Sub-Agent 的执行引擎是如何实现双线程池调度、状态管理和超时处理的。

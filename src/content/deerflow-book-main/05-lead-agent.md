@@ -215,4 +215,21 @@ Lead Agent 的创建过程体现了 DeerFlow 的核心设计理念：
 3. **类型安全的状态管理**：`ThreadState` 通过 TypedDict + Annotated reducer 实现可预测的状态合并。
 4. **模板化提示词**：系统提示词根据运行时参数动态生成，避免不必要的上下文膨胀。
 
+## Lead Agent 4 特性（v2.0）
+
+> 主图源：`05-lead-agent.md` 单一 Lead Agent 设计
+
+```mermaid
+flowchart TD
+    L([Lead Agent]):::c1
+    L --> S1[1 三层模型解析<br/>请求/配置/默认]:::c2
+    L --> S2[2 动态工具组装<br/>配置+MCP+内置+条件]:::c2
+    L --> S3[3 类型安全状态<br/>TypedDict + Reducer]:::c2
+    L --> S4[4 模板化提示词<br/>运行时生成]:::c2
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**4 特性**：解析 / 工具组装 / 状态 / 提示词。**单一 Lead Agent 的 4 特性让它"足够灵活"——能在运行时动态决定工具组合**。
+
 `make_lead_agent` 不是一个简单的构造函数，而是一个策略编排器——它根据运行时配置决定 Agent 的能力边界。

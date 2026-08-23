@@ -380,6 +380,23 @@ INFO - ChannelService started with channels: ['telegram']
 
 **第四步**：在 Telegram 中向机器人发送消息，即可开始对话。支持的命令包括 `/start`、`/new`、`/status`、`/models`、`/memory`、`/help`。
 
+## IM Channel 3 抽象（v2.0）
+
+> 主图源：`20-im-channels.md` Channel / MessageBus / ChannelService
+
+```mermaid
+flowchart TD
+    I([IM Channel 3 抽象]):::c1
+    I --> S1[1 Channel<br/>统一接口]:::c2
+    I --> S2[2 MessageBus<br/>异步 Queue]:::c2
+    I --> S3[3 ChannelService<br/>连接管理]:::c2
+    S2 --> S4[4 多实现<br/>Telegram/Slack/飞书]:::c2
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**3 抽象 + 多实现**：Channel 接口统一所有 IM。**与 openclaw 04 章"渠道 4 段架构"是同构的——都是"统一接口 + 多实现"模式**。
+
 ## 小结
 
 DeerFlow 的 IM 渠道系统展现了优秀的架构设计：`Channel` 抽象基类定义了统一接口，`MessageBus` 通过异步 Queue 和回调列表实现了入站/出站消息的解耦，`ChannelService` 负责生命周期管理和延迟导入。三个渠道实现（Telegram、Slack、飞书）都采用了无需公网 IP 的连接方式（长轮询、Socket Mode、WebSocket），并各自处理了平台特有的消息格式、表情反应和文件上传逻辑。整个系统的扩展非常简单——只需继承 `Channel`、实现三个抽象方法、在 `_CHANNEL_REGISTRY` 中注册，即可接入新的 IM 平台。

@@ -259,6 +259,22 @@ def image_search_tool(
 
 这些模块通过在 `config.yaml` 中声明 `use: src.community.xxx.tools:xxx_tool` 即可按需启用，无需修改框架代码。
 
+## 内置工具 3 层架构（v2.0）
+
+> 主图源：`15-builtin-tools.md` 沙箱交互 / 集成 / 编排
+
+```mermaid
+flowchart TD
+    T([内置工具 3 层]):::c1
+    T --> S1[1 沙箱交互<br/>task/ask_clarification/<br/>view_image/setup_agent]:::c2
+    T --> S2[2 集成工具<br/>Tavily/Jina/图片搜索]:::c2
+    T --> S3[3 编排工具<br/>get_available_tools]:::c2
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**3 层工具**：沙箱交互 / 集成 / 编排。**S3 `get_available_tools` 是"工具的元工具"——Agent 可以发现自己有什么能力**。
+
 ## 小结
 
 DeerFlow 的工具体系设计体现了清晰的层次感：内置工具（task、ask_clarification、present_files、view_image、setup_agent）构成了代理交互的基础能力；社区工具（Tavily、Jina、图片搜索等）提供了联网搜索、内容抓取等实用功能；而 `get_available_tools` 函数作为统一入口，根据模型能力、运行模式和配置文件动态组装工具列表。这种"配置驱动+反射加载"的架构让工具的增删改变得极为简单——只需在 `config.yaml` 中增减一行声明，无需触碰核心代码。

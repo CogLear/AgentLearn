@@ -119,3 +119,20 @@ DeerFlow 的核心差异在于：它是**开源的**、**可自托管的**、**�
 - **v1 到 v2 是一次从头重写**：社区的多样化用例证明 Deep Research 只是第一个 Skill，DeerFlow 的本质是通用 Agent 平台。
 - **开源 + 可自托管** 是 DeerFlow 区别于 Operator/Manus 等封闭产品的核心优势。
 - **系统提示词的设计** 体现了 DeerFlow 的核心理念：先澄清、再规划、按需加载技能、自主拆解任务。
+
+## DeerFlow 4 维定位（v2.0）
+
+> 主图源：`01-what-is-deerflow.md` Super Agent Harness 定位
+
+```mermaid
+flowchart TD
+    D([DeerFlow]):::c1
+    D --> S1[1 Super Agent Harness<br/>不是框架，是运行时]:::c2
+    D --> S2[2 Long-horizon<br/>分钟到小时级任务]:::c2
+    D --> S3[3 自主决策<br/>不预设流程]:::c2
+    D --> S4[4 初稿交付<br/>产出可编辑产物]:::c2
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**4 维定位**：Harness / Long-horizon / 自主 / 初稿。**与 pi-main/opencode/openclaw 的"框架"定位不同——DeerFlow 是"运行时+沙箱+记忆+技能"完整栈**。

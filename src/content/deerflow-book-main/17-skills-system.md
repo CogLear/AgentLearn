@@ -327,4 +327,21 @@ Skill 目录中除了必须的 `SKILL.md`，还可以包含多种辅助资源：
 
 4. **description 即触发器**：Skill 的 `description` 字段是 Agent 决定是否加载该 Skill 的唯一依据，精心编写的描述直接影响触发准确率。
 
+## Skill 系统 4 特性（v2.0）
+
+> 主图源：`17-skills-system.md` 渐进式加载 + description 触发
+
+```mermaid
+flowchart TD
+    S([Skill 系统]):::c1
+    S --> S1[1 SKILL.md 渐进式<br/>scripts/references/assets]:::c2
+    S --> S2[2 public + custom 双目录<br/>内置 + 用户]:::c2
+    S --> S3[3 运行时可控<br/>extensions_config]:::c2
+    S --> S4[4 description 即触发器<br/>Agent 自决]:::c2
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**4 特性**：渐进式 / 双目录 / 运行时可控 / description 触发。**S4 description 是"触发契约"——Agent 只看 description 决定是否加载**。
+
 5. **双目录体系**：`public/`（内置）和 `custom/`（用户自定义）分离，内置 Skill 随版本更新，自定义 Skill 独立维护，互不干扰。

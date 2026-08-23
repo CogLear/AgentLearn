@@ -581,4 +581,22 @@ DeerFlow 的 11 层中间件管道是其架构中最精巧的部分之一：
 4. **多种钩子点**：`before/after_agent`、`before/after_model`、`wrap_model_call`、`wrap_tool_call` 覆盖了 Agent 生命周期的每个阶段。
 5. **ClarificationMiddleware 必须殿后**：它可能直接中断执行流，因此必须是最后一层。
 
+## 中间件 4+7 层（v2.0）
+
+> 主图源：`06-middleware-pipeline.md` 4 固定层 + 7 动态层
+
+```mermaid
+flowchart TD
+    M([11 层中间件]):::c1
+    M --> S1[1 固定 4 层<br/>ThreadData/Uploads<br/>Sandbox/Dangling]:::c2
+    M --> S2[2 动态 7 层<br/>运行时配置启用]:::c2
+    S1 --> S3[3 钩子点<br/>before/after_agent<br/>before/after_model]:::c3
+    S1 --> S4[4 Clarification<br/>必须殿后]:::c3
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+```
+
+**4 固定 + 7 动态 = 11 层中间件**。**S4 黄色 Clarification 殿后是关键规则——它可能中断执行流，必须是最后一层**。
+
 理解中间件管道，就理解了 DeerFlow 如何在不污染核心逻辑的前提下，优雅地处理环境初始化、上下文管理、资源回收等系统级任务。

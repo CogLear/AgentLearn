@@ -249,3 +249,20 @@ DeerFlow 2.0 做了一次大胆的架构简化：**将 5 个节点压缩为 1 �
 - **ThreadState** 在 AgentState 基础上扩展了 7 个业务字段，通过 `Annotated` + Reducer 模式实现安全的状态合并，`merge_artifacts` 去重保序，`merge_viewed_images` 支持清空语义。
 - **Checkpointer** 提供异步和同步两种 Provider，支持 memory/sqlite/postgres 三种后端，覆盖从开发到生产的全部场景。
 - **从 5 节点图到单一 Lead Agent** 的架构演进，体现了 DeerFlow 2.0 的核心设计哲学：能力从图结构迁移到工具集和中间件，让图保持简单，让 LLM 在运行时决定如何编排。
+
+## LangGraph 引擎 4 要素（v2.0）
+
+> 主图源：`04-langgraph-engine.md` 图/State/Checkpoint/演进
+
+```mermaid
+flowchart TD
+    L([LangGraph 引擎]):::c1
+    L --> S1[1 图结构<br/>循环 + 条件路由]:::c2
+    L --> S2[2 ThreadState<br/>TypedDict + Reducer]:::c2
+    L --> S3[3 Checkpointer<br/>memory/sqlite/postgres]:::c2
+    L --> S4[4 Lead Agent<br/>5 节点图 → 单一]:::c2
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**4 要素**：图结构 + State + Checkpoint + Lead Agent。**Lead Agent 是"从 5 节点图收敛"的体现——把编排逻辑让给 LLM 在运行时决定**。

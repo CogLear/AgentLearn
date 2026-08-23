@@ -265,6 +265,24 @@ networks:
 
 **IM 渠道监控**：Slack、飞书、Telegram 等渠道可通过 `channels` 配置接入，所有渠道使用出站连接（WebSocket 或轮询），无需公网 IP。
 
+## 部署 4 组件（v2.0）
+
+> 主图源：`23-deployment.md` Docker Compose + Nginx + 双进程
+
+```mermaid
+flowchart TD
+    D([部署架构]):::c1
+    D --> S1[1 Docker Compose<br/>统一编排]:::c2
+    D --> S2[2 Nginx<br/>反向代理]:::c2
+    D --> S3[3 Gateway<br/>管控 API]:::c2
+    D --> S4[4 LangGraph Server<br/>Agent 执行]:::c2
+    S3 -.共享配置.-> S4
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**4 组件**：Compose / Nginx / Gateway / Server。**S3 和 S4 共享配置是双进程解耦的关键**——管理 API 变更不影响执行。
+
 ## 小结
 
 DeerFlow 的部署架构以 Docker Compose 为核心，通过 Nginx 反向代理统一入口，Gateway 和 LangGraph 双服务分工明确。生产化需要关注四个层面：环境变量安全管理（`.env` + `$VAR` 语法）、反向代理的 SSE 流式传输配置、LangSmith 追踪的可观测性，以及沙箱并发与对话摘要的性能调优。可选的 Provisioner 服务进一步支持了 Kubernetes 上的沙箱编排，为大规模部署提供了扩展路径。

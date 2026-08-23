@@ -276,6 +276,23 @@ def get_memory_queue() -> MemoryUpdateQueue:
 
 下次对话开始时，Agent 的系统提示词中会注入这些记忆，使其能够直接以"你好，上次你提到计划迁移 CI/CD 到 GitHub Actions，进展如何？"这样的方式开场。
 
+## 记忆更新 4 段异步（v2.0）
+
+> 主图源：`12-memory-pipeline.md` 收集/去重/批/LLM
+
+```mermaid
+flowchart TD
+    M([记忆更新]):::c1
+    M --> S1[1 收集<br/>MemoryUpdateQueue 30s]:::c2
+    M --> S2[2 去重<br/>同 thread 不重传]:::c2
+    M --> S3[3 LLM 批处理<br/>MemoryUpdater]:::c2
+    M --> S4[4 原子写入<br/>memory.json]:::c2
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**4 段异步流水线**：30s 批 + 去重 + LLM 处理 + 原子写。**S2 30s 批窗口是"成本优化"——避免每次对话都触发 LLM**。
+
 ## 小结
 
 DeerFlow 的记忆更新流水线体现了工程上的严谨。`MemoryMiddleware` 在 Agent 执行后自动捕获对话，同时过滤掉工具调用和临时上传信息。`MemoryUpdateQueue` 通过 30 秒防抖和同 thread 去重，将频繁的对话批量处理，避免了不必要的 LLM 调用。`MemoryUpdater` 将当前记忆与新对话一起交给 LLM，由模型决定哪些 summary 需要更新、哪些 facts 需要新增或删除。最后，原子写入保证了数据一致性。整条流水线完全异步，不会阻塞用户的交互体验。

@@ -63,3 +63,20 @@
 | **Tool** | 工具，Agent 可调用的外部能力单元，如 Web 搜索、文件读写、Bash 命令执行等。 |
 | **ToolConfig** | 工具配置类，定义工具名称、分组和变量路径。 |
 | **use 字段** | DeerFlow 配置中的动态加载标记，格式为 `package.module:ClassName`，通过反射在运行时导入。 |
+
+## 术语 4 大类（v2.0）
+
+> 主图源：`附录 C-术语表` 核心概念分组
+
+```mermaid
+flowchart TD
+    T([术语 4 大类]):::c1
+    T --> S1[1 状态/线程<br/>ThreadState/Plan]:::c2
+    T --> S2[2 能力<br/>Tool/Skill/MCP]:::c2
+    T --> S3[3 运行时<br/>Sandbox/Memory/Middleware]:::c2
+    T --> S4[4 协议<br/>ACP/Provider]:::c2
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**4 大类术语**：状态 / 能力 / 运行时 / 协议。**与 opencode 附录 C"4 类核心术语"是同构的——任何 Agent 项目都按"状态/能力/运行时/协议"四分**。

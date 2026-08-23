@@ -74,3 +74,24 @@ DeerFlow 是一个 Super Agent Harness，不是 framework：它提供开箱即�
 - 项目主页：<https://github.com/bytedance/deerflow>
 - 本书原文仓库：<https://github.com/coolclaws/deerflow-book>
 - 本地：`E:\learning\AgentLearn\_inbox\deerflow-book-main`
+
+## DeerFlow 全景地图（v2.0）
+
+> 主图源：`overview.md` 4 部分 / 23 章 / 3 附录
+
+```mermaid
+flowchart TD
+    R([读者]):::c1
+    R --> P1[1 宏观认知<br/>ch01-03]:::c2
+    R --> P2[2 核心引擎<br/>ch04-07]:::c2
+    R --> P3[3 Sub-Agent<br/>ch08-10]:::c2
+    R --> P4[4 记忆/沙箱<br/>ch11-14]:::c2
+    R --> P5[5 工具/技能<br/>ch15-18]:::c2
+    R --> P6[6 部署/IM<br/>ch19-23]:::c2
+    R --> A[附录 A/B/C<br/>路径/速查/术语]:::c5
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+```
+
+**6 部分 + 3 附录 = 9 段**。**与 pi-main / opencode / openclaw 同样的"按部分组织"模式**——这是 AgentLearn 平台的标准结构。
