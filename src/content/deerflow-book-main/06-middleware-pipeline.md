@@ -600,3 +600,26 @@ flowchart TD
 **4 固定 + 7 动态 = 11 层中间件**。**S4 黄色 Clarification 殿后是关键规则——它可能中断执行流，必须是最后一层**。
 
 理解中间件管道，就理解了 DeerFlow 如何在不污染核心逻辑的前提下，优雅地处理环境初始化、上下文管理、资源回收等系统级任务。
+
+### 06 实践应用
+
+DeerFlow 的中间件管道为"如何给 Agent 加横切关注点"提供了三条可迁移的模式。
+
+**4 固定 + 7 动态 = 11 层。** 固定 4 层（ThreadData / Uploads / Sandbox / DanglingToolCall）是骨架——所有 Agent 都必须有；动态 7 层根据运行时配置启用（TodoMiddleware / MemoryMiddleware / ClarificationMiddleware 等）。**固定层写死顺序，动态层可插拔**。它解决的问题是：要么全固定（不够灵活），要么全动态（顺序容易错乱）。**两层结构 = 骨架稳定 + 功能可扩展**。
+
+**顺序即契约。** 中间件的排列顺序编码了它们之间的依赖关系——ThreadData 必须在 Sandbox 之前（Sandbox 需要 thread 信息），TodoMiddleware 必须在 MemoryMiddleware 之前（todo 持久化要先于 memory 持久化）。**源码注释里详细写明"为什么这个顺序"**——这是给未来维护者的"契约文档"。它解决的问题是：要么靠运行时检测（慢、有 bug），要么靠文档（容易过期）。**把顺序编码在代码本身** = 代码即文档。
+
+**Clarification 殿后。** ClarificationMiddleware 必须放在最后——它可能直接中断执行流（让模型停下来问用户问题）。**如果 Clarification 放在中间，它会"中断"后续中间件的执行**，导致状态不一致。**殿后 = 让所有前置中间件都跑完，再决定是否中断**。它解决的问题是：把"可能中断"的中间件放在中间会让"中断后状态"难以推理。**殿后 = 简化推理**。
+
+### 06 总结
+
+DeerFlow 的中间件管道是"**包洋葱**"模式：4 固定层（骨架）+ 7 动态层（功能）= 11 层洋葱皮，每层只做一件事，顺序编码契约，Clarification 殿后。整套设计把"系统级横切关注点"（记忆、文件、沙箱、清理、确认）从核心 Lead Agent 中剥离，让 Lead Agent 只关心"调度 LLM 和工具"。
+
+11 层中间件 + 4 钩子点（`before/after_agent` × `before/after_model` × `wrap_model_call` × `wrap_tool_call`） = 完整 Agent 行为管理。**对比 opencode 的 hook 派（22 种 hook + last-wins）和 pi-main 的 callback 派（6 个核心回调 + 7 契约），DeerFlow 是"中间件洋葱"派**——3 个项目代表 3 种不同的扩展风格。下一章我们看中间件管道之外的"上下文工程"——DeerFlow 如何让长期记忆按需注入而不污染主上下文。
+
+### 06 与其他章对应
+
+- [opencode 第 6 章　Context 压缩与 Token 管理](/project/opencode-book-main/06-compaction) — opencode 的 2 阶段压缩（prune + summarize）与 DeerFlow 的 MemoryMiddleware 是同构
+- [opencode 第 9 章　工具注册机制与权限模型](/project/opencode-book-main/09-tool-registry) — opencode 的 22 种 hook 事件 vs DeerFlow 4 钩子点 × 11 中间件是"事件驱动 vs 中间件洋葱"两种风格
+- [pi-main 第 6 章　AgentHarness——可持久化编排器](/project/pi-main/06-AgentHarness——可持久化编排器) — pi-main 的 22 种 hook 与 DeerFlow 11 层中间件都解决"扩展点位置"问题
+- [agent-system-patterns 第 3 章　工具系统](/project/agent-system-patterns-main/03-tools) — 5 项目钩子系统横比

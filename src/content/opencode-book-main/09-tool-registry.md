@@ -491,6 +491,34 @@ flowchart TD
 2. **三级权限 = 默认 → Agent → 用户**。`L1 默认 ask → L2 Agent 规则 → L3 用户覆盖`——`L3` 在最上但 `findLast` 决定胜负。这是 pi-main 4 章"工具自描述"在 OpenCode 中的具象：权限规则和工具定义一起自描述。
 3. **`Allow` 紫 1 / `Deny` 红 4 / `Ask` 黄 3 三色对应三种结果**。**红 4 (Deny) 唯一标红**——表达"拒绝"是危险路径吗？更准确说，**红 4 在 OpenCode 中表示"用户的明确禁止"**，是 5 种颜色里**有态度**的一种。
 
+### 9 实践应用
+
+OpenCode 的 ToolRegistry 为"如何设计可扩展的工具/插件机制"提供了四条可迁移的模式。
+
+**4 来源解耦。** 内置 / 自定义 / Plugin / MCP 各自独立注册——内置工具代码内置在 `tool/` 目录，自定义工具由用户写在 `.opencode/tools/*.ts`，Plugin 工具由 `plugin.json` 声明，MCP 工具由 `convertMcpTool` 动态转换。ToolRegistry 只做"合并 + 过滤 + 注册"，不关心工具从哪里来。它解决的问题是：每加一个工具来源都要改中央代码。当 4 来源各自独立，**新增第 5 个来源（比如远程 gRPC）对现有代码的改动是零**。
+
+**`findLast` 最后胜出。** 权限规则用 JavaScript 数组的 `findLast` 实现"声明顺序 = 优先级"——用户在 `config.json` 里写的规则，后写的覆盖先写的，**不需要单独的"优先级字段"**。它解决的问题是：要么用数字优先级（要排序、要解释），要么用命名冲突（要 namespace）。**`findLast` 把"优先级"编码成"声明顺序"，配置即代码**。
+
+**模型驱动工具集。** 黄菱形 `Filter` 让"模型决定用什么工具集"——GPT-5 自动切换到 `apply_patch`（patch 格式编辑），其他模型用 `edit` / `write`。**这个分支不写在用户配置里，写在 OpenCode 内部**——它对用户透明，但实际生效。它解决的问题是：要么为每个模型定制工具集（要写很多份 prompt），要么用一个通用工具（GPT-5 性能不佳）。**让模型驱动工具选择 = 让 LLM 决定什么工具适合它自己**。
+
+**拒绝是数据不是异常。** `Allow` / `Deny` / `Ask` 三种结果都编码进结果对象，**不抛异常**。循环收到 `Deny` 就像收到 `isError: true` 的工具结果一样处理——重新决策（让模型自己改 prompt 重试）。它解决的问题是：异常处理路径会让循环中断（必须有 try/catch），结果对象处理路径让循环统一（只需要 if 判断）。**5 色图中红 4 的 Deny 节点就是这种"数据化拒绝"的视觉表达**。
+
+### 9 总结
+
+OpenCode 的工具系统是"**注册中心**"模式：4 个来源各自贡献，ToolRegistry 合并，Filter 按模型过滤，三级权限用 `findLast` 排序，三种结果（`Allow` / `Deny` / `Ask`）编码进结果对象而非抛异常。整套设计把"工具的多源 + 权限的多层 + 模型的多样"三个复杂度隔离到 3 个独立阶段，每阶段只做一件事。
+
+13 个内置工具 + 自定义 + Plugin + MCP = 4 来源。所有来源在 `ToolRegistry` 之前是各自独立的"小生态"，合并后才进入统一的"大生态"。这种"小-大-小"嵌套是 OpenCode 处理扩展性的核心模式。下一章我们看 4 来源之一的"Skill"——它是 OpenCode 对"渐进式加载"的具体实现。
+
+### 9 与其他章对应
+
+- [pi-main 第 4 章　工具系统——从定义到执行](/project/pi-main/04-工具系统——从定义到执行) — pi-main 的"工具自描述"是 ToolRegistry 的设计哲学源头
+- [pi-main 第 9 章　AgentSession——中央编排器](/project/pi-main/09-AgentSession——中央编排器) — 8 个公开方法（含 `setActiveTools`）写 ActiveToolsChangeEntry，类似 OpenCode 的 Filter
+- [openclaw 第 8 章　插件开发系统](/project/openclaw-analysis-main/08-插件开发系统) — 4 注册面 `tool/command/event/flag` 与 OpenCode 的"内置+自定义+Plugin+MCP"是同构
+- [openclaw 第 9 章　API 与 Web 模块](/project/openclaw-analysis-main/09-API 与 Web 模块) — `use: pkg.mod:Class` 反射 vs OpenCode 的 `Tool.define()` 工厂是两种工具声明风格
+- [agent-system-patterns 第 3 章　工具系统](/project/agent-system-patterns-main/03-tools) — 5 项目的工具抽象横比
+
+---
+
 ---
 
 **上一节**：[第 08 章　执行与集成工具：Bash / Task / LSP](08-exec-tools.md)
