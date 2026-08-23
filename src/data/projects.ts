@@ -75,6 +75,7 @@ export const projects: ProjectMeta[] = [
       { name: '第四部分：综合分析', chapters: [
         { id: '14-convergence' },
         { id: '15-practice' },
+        { id: '16-isomorphism-deep' },
       ]},
     ],
   },
