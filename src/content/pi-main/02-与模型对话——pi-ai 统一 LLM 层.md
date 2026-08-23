@@ -252,5 +252,65 @@ id, name, api, provider, baseUrl, reasoning, thinkingLevelMap?, input: ("text"|"
 
 ---
 
+## Api 与 Provider 的映射（v0.84.2：10 种协议 + 46 个 Provider）
+
+**协议（Api）是少的，端点（Provider）是多的**——约 10 个协议适配器统一了 46 个厂商。
+
+```mermaid
+flowchart LR
+    classDef apiStyle fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef providerStyle fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef bindStyle fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef grayStyle fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    subgraph APIs["<b>10 种 Api 协议（v0.84）</b>"]
+        direction TB
+        A1[AnthropicMessages<br/>原生协议]:::apiStyle
+        A2[OpenAICompletions]:::apiStyle
+        A3[OpenAIResponses<br/>新协议]:::apiStyle
+        A4[BedrockConverse<br/>AWS 专用]:::apiStyle
+        A5[GoogleGenerativeAI]:::apiStyle
+        A6[其他 5 种<br/>Azure·Codex·Vertex·Mistral·pi-messages]:::grayStyle
+    end
+
+    subgraph Providers["<b>46 个 Provider（v0.84.2，比 v0.83.0 +8）</b>"]
+        direction TB
+        P1[Anthropic]:::providerStyle
+        P2[OpenAI / Azure]:::providerStyle
+        P3[OpenRouter / Groq / Together]:::providerStyle
+        P4[Bedrock<br/>AWS 多模型]:::providerStyle
+        P5[Google Vertex]:::providerStyle
+        P6[DeepSeek / Kimi / Qwen / GLM]:::providerStyle
+        P7[其他 32 个<br/>含 v0.84 新增 minimax / opencode-go]:::grayStyle
+    end
+
+    P1 --> A1
+    P2 --> A2
+    P3 --> A2
+    P4 --> A4
+    P5 --> A5
+    P6 --> A2
+    P2 --> A3
+    P7 -.兼容.-> A2
+    P7 -.-> A3
+    P7 -.-> A4
+    P7 -.-> A5
+```
+
+**色彩分组**：
+
+- 🔵 **蓝色 10 种 Api**——线缆协议层
+- 🟢 **绿色 46 个 Provider**——端点层
+- 🟡 **黄色 绑定线**——Provider → Api 关系
+- 🟣 **紫色"其他 5 / 32"**——次要 / 兼容协议 / 长尾 Provider
+
+**3 个关键观察**：
+
+1. **Api 是"协议"维度**——`AnthropicMessages` / `OpenAICompletions` 等，定义"怎么和一族服务器对话"
+2. **Provider 是"端点"维度**——`Anthropic` / `OpenAI` / `OpenRouter` 等，具体连到哪个服务
+3. **N+M 复用**——10 个 Api 适配器 + 46 个 Provider 工厂函数，**新增 Provider 通常只写一个工厂 + 一个模型目录**
+
+**为什么 v0.84 比 v0.83 多 8 个**：`minimax` / `minimax-cn` / `opencode-go` / `kimi-coding` 等 v0.84 新增（详见 Sprint 2 校准）。
+
 **上一章**：[第 01 章　架构总览——最小化 Agent 的设计哲学](01-架构总览——最小化 Agent 的设计哲学)
 **下一章**：[第 03 章　Agent 循环——两层嵌套的状态机](03-Agent 循环——两层嵌套的状态机)

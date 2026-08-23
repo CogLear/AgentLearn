@@ -219,5 +219,59 @@ Pi Agent 的架构是一个关于"克制"的论证。它把系统拆成九个单
 
 ---
 
+## 9 个 workspace 依赖关系图（v0.84.2）
+
+按构建顺序 `tui → telemetry → ai → agent → session-backends → protocol → client → server → coding-agent` 整理：
+
+```mermaid
+flowchart TB
+    classDef coreStyle fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef uiStyle fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef infraStyle fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef productStyle fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef remoteStyle fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef evalStyle fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef storageStyle fill:#dce4f5,stroke:#3860a8,color:#1f335e
+
+    ai["ai<br/>pi-ai<br/>最底层 LLM 抽象"]:::coreStyle
+    agent["agent<br/>pi-agent-core<br/>两层循环 + 6 抽象"]:::coreStyle
+    tui["tui<br/>自研差分渲染<br/>(与 LLM 无关)"]:::uiStyle
+    telemetry["telemetry<br/>v0.84 新增"]:::infraStyle
+    protocol["protocol<br/>RPC 协议定义"]:::infraStyle
+    coding-agent["coding-agent<br/>产品层 CLI 入口"]:::productStyle
+    client["client<br/>远程会话客户端"]:::remoteStyle
+    server["server<br/>守护进程<br/>(可选)"]:::remoteStyle
+    evals["evals<br/>pi-evals 行为评估"]:::evalStyle
+    session["session-backends<br/>SQLite / JSONL<br/>(可插拔)"]:::storageStyle
+
+    agent --> ai
+    protocol --> ai
+    coding-agent --> agent
+    coding-agent --> ai
+    coding-agent --> tui
+    coding-agent --> telemetry
+    client --> protocol
+    server --> client
+    evals --> coding-agent
+    evals --> agent
+    session --> agent
+```
+
+**色彩分组**：
+
+- 🟡 **黄色 ai / agent / evals** —— 核心 / 评估
+- 🟢 **绿色 tui** —— UI 层（与 LLM 无关）
+- 🔵 **蓝色 protocol / session** —— 协议 / 存储
+- 🔴 **红色 coding-agent** —— 产品层（依赖最多）
+- 🟣 **紫色 client / server** —— 远程（旁支）
+- 🔵 **蓝色 telemetry** —— 监控
+
+**4 个关键观察**：
+
+1. **依赖严格单向**——`ai` 不依赖任何兄弟包，`agent` 只依赖 `ai`，没有任何循环依赖
+2. **`tui` 与 LLM 完全无关**——终端 UI 库独立于 Agent 逻辑
+3. **远程能力是旁支**——`protocol → client → server` 独立分支
+4. **存储可插拔**——`session-backends` 实现 core 定义的接口，但不强制依赖
+
 **上一章**：[序言](overview)
 **下一章**：[第 02 章　与模型对话——pi-ai 统一 LLM 层](02-与模型对话——pi-ai 统一 LLM 层)

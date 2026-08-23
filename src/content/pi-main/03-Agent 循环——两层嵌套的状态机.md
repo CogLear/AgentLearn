@@ -216,5 +216,119 @@ Pi Agent 的核心循环是一个两层嵌套的 `while`：内层处理工具调
 
 ---
 
+## 原始插图
+
+本章原书插图请访问下方原书查看：
+
+> 📊 [查看原书第 03 章全部插图](https://kuwii.xyz/pi-agent-from-source/ch03-agent-loop.html)
+
+---
+
+## 两层嵌套循环（v0.84.2）
+
+> **本图主图源**：`packages/agent/src/agent-loop.ts` 的 `runAgentLoop` 主函数 + `packages/agent/src/types.ts` 的 `AgentLoopConfig` 接口
+
+整个循环被压成一个 5 段流：**入口 → 内层 while → 外层 while → 出口**，外加底部 7 个"永不抛出"的契约槽位。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    %% ===== 入口 / 出口 =====
+    Entry([runAgentLoop 入口]):::c1
+    AStart[agent_start]:::c1
+    AEnd([agent_end]):::c1
+
+    %% ===== 内层循环节点 =====
+    ICheck{hasMoreToolCalls<br/>或 pending 非空？}:::c3
+    TS[turn_start]:::c2
+    SInject[注入 steering]:::c2
+    Stream[streamAssistantResponse]:::c2
+    ECheck{stopReason 为<br/>error / aborted？}:::c4
+    EOut([直接 agent_end]):::c4
+    Exec[executeToolCalls]:::c2
+    TE[turn_end]:::c2
+    PNT[prepareNextTurn]:::c3
+    SC{shouldStopAfterTurn？}:::c3
+    SOut([graceful agent_end]):::c1
+    Poll[轮询 getSteeringMessages]:::c2
+
+    %% ===== 外层循环节点 =====
+    FCheck{getFollowUpMessages<br/>非空？}:::c3
+    FInj[注入 follow-up 到 pending]:::c2
+    Break([break]):::c1
+
+    %% ===== 主流程 =====
+    Entry --> AStart --> ICheck
+    ICheck -- 是 --> TS --> SInject --> Stream --> ECheck
+    ECheck -- 是 --> EOut
+    ECheck -- 否 --> Exec --> TE --> PNT --> SC
+    SC -- 是 --> SOut
+    SC -- 否 --> Poll --> ICheck
+    ICheck -- 否（内层退出）--> FCheck
+    FCheck -- 有 --> FInj --> ICheck
+    FCheck -- 无 --> Break
+
+    EOut --> AEnd
+    SOut --> AEnd
+    Break --> AEnd
+
+    %% ===== 外推契约槽位 =====
+    subgraph SLOTS["<b>外推契约槽位（永不抛出，失败是返回值）</b>"]
+        direction LR
+        S1[transformContext<br/>裁剪旧消息]:::c5
+        S2[convertToLlm<br/>AgentMessage → Provider]:::c5
+        S3[getApiKey<br/>每次重新解析]:::c5
+        S4[shouldStopAfterTurn<br/>停止决策]:::c5
+        S5[prepareNextTurn<br/>轮间变身]:::c5
+        S6[getSteeringMessages<br/>steering 队列]:::c5
+        S7[getFollowUpMessages<br/>follow-up 队列]:::c5
+    end
+
+    Exec -.前.-> S1
+    Exec -.前.-> S2
+    Stream -.前.-> S3
+    SC -.-> S4
+    PNT -.-> S5
+    Poll -.-> S6
+    FCheck -.-> S7
+```
+
+**色彩分组**：
+
+- 🟣 **紫色 入口/出口**：`runAgentLoop` 入口、`agent_start`、所有 `agent_end` 出口点（含 graceful 与 break）—— 循环的"骨架"
+- 🟢 **绿色 正常流转**：`turn_start`、注入 steering、流式响应、`executeToolCalls`、`turn_end`、轮询 steering —— 没有任何判断的"直线动作"
+- 🟡 **黄色 决策点**：`hasMoreToolCalls` 条件、`shouldStopAfterTurn`、`prepareNextTurn`、`getFollowUpMessages` —— 循环的唯一"岔路口"
+- 🔴 **红色 错误路径**：`stopReason: error / aborted` 终止 —— 唯一一条红色边，连"直接 agent_end"
+- 🟣 **紫色 契约槽位**（下方 SLOTS 框）：7 个"永不抛出"回调 —— 循环不直接调用它们，而是按需通过虚线查表
+
+**4 个关键观察**：
+
+1. **只有 5 个绿色节点，复杂度都在边界**。整个循环体的"直线动作"只有 `turn_start → steering → stream → execute → turn_end` 这 5 步。所有复杂度——压缩、停止、续接、换模型——都被压到了虚线连接的 7 个契约槽位里。这与第 1 章"复杂性守恒"的口号一致：核心之所以小，是因为它把复杂性有意识地推到了边界。
+
+2. **黄/红节点是循环的全部"岔路"**。4 个黄色决策 + 1 个红色错误 = 5 个判定点决定整个循环的形状。注意这与 Claude Code 1,730 行的循环形成对照：Pi 用 5 个判定点 + 7 个回调实现"让上游决定一切"。
+
+3. **内层 while 与外层 while 的边界** 是 `ICheck -- 否（内层退出）--> FCheck` 这条边。内层只看"工作期"（工具 + steering），外层只看"续接期"（follow-up），两个时机语义清晰分开——对应第 9 章 `AgentSession` 的两个独立队列。
+
+4. **虚线（`-.->`）是契约边界**。循环主流程是实线，调用契约槽位是虚线——一眼能看出"哪些步骤是循环自决、哪些是查表"。`Stream -.前.-> S3` 这条虚线最关键：`getApiKey` 每次调用都重新解析，注释里特别强调这与"短期 OAuth token 过期"问题有关。
+
+**与 3.4 决策表的对应**：
+
+| 本图节点 | 决策表行 | 结果 |
+| -------- | -------- | ---- |
+| `ECheck -- 是 --> EOut` | 模型失败 | 发 `agent_end` 返回 |
+| `SC -- 是 --> SOut` | 优雅停止 | 发 `agent_end` 返回 |
+| `ICheck -- 否` | 无工具 / 工具全 terminate | 内层结束 |
+| `FCheck -- 有 --> FInj --> ICheck` | follow-up 到达 | 外层继续 |
+| `FCheck -- 无 --> Break` | 自然完成 | break 发 `agent_end` |
+
+`prepareNextTurn` 在原决策表里是"轮间变身"，本图把它画在 `turn_end → shouldStopAfterTurn` 之间——它在每轮 `turn_end` 后被调用，可以返回新的 `context`/`model`/`thinkingLevel`，下一轮就用新值。第 9 章会看到 `AgentSession` 用这个钩子在轮间重新从会话树构建上下文。
+
+---
+
 **上一章**：[第 02 章　与模型对话——pi-ai 统一 LLM 层](02-与模型对话——pi-ai 统一 LLM 层)
 **下一章**：[第 04 章　工具系统——从定义到执行](04-工具系统——从定义到执行)
