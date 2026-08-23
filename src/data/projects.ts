@@ -35,6 +35,16 @@ export interface ProjectMeta {
 
 export const projects: ProjectMeta[] = [
   {
+    slug: 'platform',
+    name: '平台总览',
+    summary:
+      'AgentLearn 平台级总览。1 章说明 5 个 Agent 项目的对比学习区如何组织、3 条学习路径（应用 / 理解 / 研究）、~200 张 5 色 mermaid 图速查索引、4 个 sprint 节奏。从 0 速览这个平台。',
+    tags: ['meta', 'platform', 'index', 'overview'],
+    sourcePath: 'D:\\Desktop\\学习开发\\AgentLearn\\src\\content\\platform',
+    readMinutes: 5,
+    order: 0,
+  },
+  {
     slug: 'agent-system-patterns-main',
     name: 'Agent 系统模式',
     summary:
