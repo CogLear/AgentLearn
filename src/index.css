@@ -249,17 +249,34 @@
     width: 100%;
     border-collapse: collapse;
     font-size: 14.5px;
+    table-layout: fixed;
   }
   .prose-doc th,
   .prose-doc td {
     border-bottom: 1px solid var(--line);
     padding: 10px 12px;
     text-align: left;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .prose-doc td code,
+  .prose-doc th code {
+    word-break: break-all;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
   .prose-doc th {
     color: var(--ink);
     font-weight: 600;
     background: var(--line-soft);
+  }
+  /* 窄屏（< 768px）让表格横向滚动，避免列被压扁 */
+  @media (max-width: 767px) {
+    .prose-doc table {
+      display: block;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
   }
   .prose-doc hr {
     border: none;

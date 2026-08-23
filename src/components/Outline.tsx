@@ -74,14 +74,22 @@ export function Outline({ source }: OutlineProps) {
   if (headings.length === 0) return null
 
   // 把 H3 挂到所属的最后一个 H2 之下，做成嵌套结构
+  // 如果文章里只有 H3 没有 H2（agent-system-patterns-main 这种平铺式写法），
+  // 就把每个 H3 自己当成一级项显示，而不是整体丢弃。
   const groups: { h2: Heading; h3: Heading[] }[] = []
   let current: { h2: Heading; h3: Heading[] } | null = null
   for (const h of headings) {
     if (h.level === 2) {
       current = { h2: h, h3: [] }
       groups.push(current)
-    } else if (current) {
-      current.h3.push(h)
+    } else {
+      if (!current) {
+        // 没有 H2 父节点：把 H3 自己升格成一级项
+        current = { h2: { ...h, level: 2 }, h3: [] }
+        groups.push(current)
+      } else {
+        current.h3.push(h)
+      }
     }
   }
 
