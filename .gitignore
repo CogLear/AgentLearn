@@ -29,3 +29,10 @@ Thumbs.db
 # 一次性截图（puppeteer 验证用，不入库）
 # 2026-08-23：sprint 4 / sprint 5 验证 mermaid 渲染时产生；脚本可重新生成
 /scripts/screenshot-*.png
+
+# 回收站（清理脚本临时存放，Windows 安全策略禁止 CLI 永久删除）
+# 2026-08-23：sprint 6 完成后清理 debug 脚本 + .backup + 验证 PNG
+.trash/
+
+# Phase 1 重画前快照（已 commit 修复版，无须保留）
+.backup/
