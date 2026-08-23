@@ -25,3 +25,7 @@ dist-ssr
 
 # 系统
 Thumbs.db
+
+# 一次性截图（puppeteer 验证用，不入库）
+# 2026-08-23：sprint 4 / sprint 5 验证 mermaid 渲染时产生；脚本可重新生成
+/scripts/screenshot-*.png
