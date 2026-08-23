@@ -142,5 +142,43 @@
 
 ---
 
+## 3 条推荐阅读路径（v1.18.20）
+
+> **本图主图源**：附录 A 常见问题 + 第 2 章"核心技术选型"
+
+OpenCode 22 章不是顺序读的——按读者角色有 3 条路径：架构师看选型决策、贡献者看核心实现、产品用户看使用场景。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    Reader([<b>读者</b>]):::c1
+
+    P1[<b>路径 1 架构师</b><br/>ch2 选型 + ch7-8 Tool/权限<br/>+ ch13-15 Agent/Session/Compaction<br/>+ ch9 Provider]:::c2
+    P2[<b>路径 2 贡献者</b><br/>ch1 概览 + ch2 仓库<br/>+ ch4 Agent + ch5 Session<br/>+ ch15 Bus + ch18 Provider]:::c2
+    P3[<b>路径 3 产品用户</b><br/>ch1 概览 + ch3 上手<br/>+ ch9 Tool/权限<br/>+ ch19 TUI + ch20 Desktop]:::c2
+
+    Core[<b>核心 4 章</b><br/>1 / 2 / 13-15 / 22]:::c3
+
+    Reader --> P1
+    Reader --> P2
+    Reader --> P3
+    P1 -.交集.-> Core
+    P2 -.交集.-> Core
+    P3 -.交集.-> Core
+```
+
+**3 个关键观察**：
+
+1. **3 条路径共享"核心 4 章"**。`Core` 黄菱形节点（ch1/2/13-15/22）是 3 条路径的交集——任何角色必读。**这是 pi-main 9 章"AgentSession 中央编排器"的全书级体现**。
+2. **路径 1 重权限 / 路径 2 重实现 / 路径 3 重使用**。P1 看 ch7-8 Tool/权限（架构决策），P2 看 ch4 Agent + ch15 Bus（实现细节），P3 看 ch19-20 TUI/Desktop（使用方式）。**3 路径分工清晰，零重叠**。
+3. **紫 1 `Reader` 是开放入口**。任何角色从 `Reader` 节点出发，选一条路径即可。**没有"必须先读哪一章"的规定**——附录 A 给出的 3 路径是推荐而非强制。
+
+---
+
 **上一节**：[第 22 章　配置体系与生产部署](22-config-deploy.md)
 **下一节**：[附录 B　工具速查表](appendix-b-tool-reference.md)

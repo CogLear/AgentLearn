@@ -327,5 +327,48 @@ ErrorBoundary 组件在主题上下文不可用时根据检测到的 mode 选择
 
 ---
 
+## 键盘事件 5 段链路（v1.18.20）
+
+> **本图主图源**：`packages/opencode/src/tui/` + 19.4 节键盘事件链路
+
+OpenCode TUI 用 OpenTUI + SolidJS（不是 Ink + React）。键盘事件全链路类型安全：**终端原始字节 → Kitty 协议解析 → `ParsedKey` → `Keybind.fromParsedKey()` → Provider 分发**。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    Term([<b>终端原始字节</b><br/>stdin]):::c1
+
+    S1[<b>1 Kitty 协议解析</b><br/>支持 kitty / iTerm / xterm]:::c2
+    S2[<b>2 ParsedKey</b><br/>结构化键对象<br/>ctrl/alt/meta/leader/name]:::c2
+    S3[<b>3 Keybind.fromParsedKey</b><br/>→ 命名快捷键]:::c2
+    S4[<b>4 Keybind.match</b><br/>深度比较<br/>触发最匹配的处理函数]:::c3
+    S5[<b>5 Provider 分发</b><br/>具体处理函数]:::c2
+
+    Special{<b>Leader Key 触发？</b><br/>Ctrl+X blur + 2s 等待}:::c3
+    LeaderWait[<b>2 秒窗口</b><br/>setImmediate 恢复焦点]:::c5
+
+    Render([<b>SolidJS 重渲染</b><br/>60fps / 信号订阅<br/>细粒度更新]):::c1
+
+    Term --> S1 --> S2 --> S3 --> S4 --> S5
+    S5 --> Special
+    Special -->|是| LeaderWait
+    Special -->|否| Render
+    LeaderWait --> S1
+    S5 --> Render
+```
+
+**3 个关键观察**：
+
+1. **5 段链路是"由字节到处理函数"的全类型安全链**。紫 5 号 `S2 ParsedKey` 是关键类型——把原始字节变成结构化对象，**让下游每一段都能类型检查**。
+2. **黄菱形 `Special {Leader Key?}` 是 Vim 风格的"二级触发"**。`Ctrl+X` 触发后 blur 当前组件，进入 2 秒等待窗口——等待后续按键。
+3. **紫 1 `Render` SolidJS 用信号订阅细粒度更新**。60fps 帧率，**SSE delta 模式下每 token 增量只更新一个文本节点**——不触发整树 diff。
+
+---
+
 **上一节**：[第 18 章　Provider 抽象与多模型支持](18-provider.md)
 **下一节**：[第 20 章　Desktop 与 Web 客户端](20-desktop-web.md)

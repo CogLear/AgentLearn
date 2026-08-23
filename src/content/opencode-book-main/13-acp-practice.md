@@ -417,5 +417,50 @@ Desktop                        ACP Agent                      OpenCode Engine
 
 ---
 
+## ACP Agent 三步会话建立（v1.18.20）
+
+> **本图主图源**：`packages/opencode/src/acp/agent.ts` 的 `ACP.Agent`
+
+ACP 客户端建立会话走 3 步协商：`initialize()` 能力协商 → `newSession()` 创建状态 → `loadSessionMode()` 返回可用模型/模式/命令。`ACPSessionManager` 是纯内存状态容器，不持久化——ACP 层无状态可恢复。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    Client([<b>Desktop 客户端</b><br/>ACP 客户端]):::c1
+    Server([<b>OpenCode 引擎</b><br/>后端 Session]):::c1
+
+    S1[<b>1 initialize</b><br/>能力协商<br/>声明支持 auth 方式]:::c2
+    S2[<b>2 newSession</b><br/>创建状态<br/>sessionId 返回]:::c2
+    S3[<b>3 loadSessionMode</b><br/>返回可用：<br/>• availableModels<br/>• Agent 模式列表<br/>• slash commands<br/>• MCP servers]:::c2
+
+    Check{<b>加载历史？</b>}:::c3
+    LoadHist[<b>loadSession</b><br/>processMessage 回放<br/>支持 4 种 part：<br/>text/tool/file/reasoning]:::c2
+
+    EventLoop[<b>事件订阅循环</b><br/>AbortController 管理<br/>3 类事件：<br/>text 增量 / 工具状态 / 权限请求]:::c2
+
+    PromiseChain[<b>权限 Promise 链</b><br/>每会话队列化<br/>失败 reject 避免阻塞]:::c3
+
+    Done([<b>会话建立完成</b><br/>UI 重建 + usage 恢复]):::c1
+
+    Client --> S1 --> S2 --> S3 --> Check
+    Check -->|是| LoadHist --> EventLoop
+    Check -->|否| EventLoop
+    EventLoop -.-> PromiseChain
+    PromiseChain -.-> Done
+```
+
+**3 个关键观察**：
+
+1. **3 步协商是"由能力到状态到清单"的递进**。`S1` 问"你支持什么"→ `S2` 创建具体会话 → `S3` 列出可用资源——客户端在 `S3` 后才能完整构造 UI（看到模型下拉、Agent 切换、命令面板）。
+2. **黄菱形 `Check {加载历史？}` 决定走"全新"还是"恢复"**。`LoadHist` 走 `processMessage` 回放 4 种 part 类型——`loadSession` 让用户"重新打开"应用时看到与关闭前完全一致的界面。**注意历史数据来自后端持久化（Session），不是 ACP 层**——`ACPSessionManager` 是纯内存，不持久化。
+3. **紫 5 号 `PromiseChain` 是"权限流的事件化"**。每会话用 Promise 链队列化权限请求，失败自动 reject。**这与 pi-main 6.7 节 "session_before_compact" hook 异步机制是同构的**——权限不能阻塞主循环。
+
+---
+
 **上一节**：[第 12 章　ACP 协议设计与类型体系](12-acp-design.md)
 **下一节**：[第 14 章　HTTP Server 与 API 设计](14-server.md)

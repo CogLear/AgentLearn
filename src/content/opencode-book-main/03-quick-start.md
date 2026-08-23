@@ -426,5 +426,42 @@ Agent 会执行项目的测试命令并报告结果。
 
 ---
 
+## 6 级配置合并策略（v1.18.20）
+
+> **本图主图源**：`packages/opencode/src/config/config.ts` 的 `Config.merge()` 函数
+
+OpenCode 的配置有 6 级合并：远程 → 全局 → 自定义 → 项目 → .opencode 目录 → 内联。后级覆盖前级，**数组字段**（如 `plugin`）使用**拼接**而非覆盖。这种"瀑布 + 数组拼接"是 OpenCode 配置系统的核心。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    Env([<b>OPENCODE_CONFIG_CONTENT</b><br/>环境变量无文件配置]):::c1
+
+    L1[<b>第 1 级 远程</b><br/>远程服务器 / OpenAPI]:::c2
+    L2[<b>第 2 级 全局</b><br/>~/.config/opencode/config.json]:::c2
+    L3[<b>第 3 级 自定义</b><br/>--config 指定的路径]:::c2
+    L4[<b>第 4 级 项目</b><br/>项目根 config.json]:::c2
+    L5[<b>第 5 级 .opencode/</b><br/>项目配置目录]:::c2
+    L6[<b>第 6 级 内联</b><br/>运行时 API 注入]:::c2
+
+    Final([<b>最终 Config</b><br/>数组拼接 + 后级覆盖]):::c1
+
+    Env --> L6
+    L1 --> L2 --> L3 --> L4 --> L5 --> L6 --> Final
+```
+
+**3 个关键观察**：
+
+1. **6 级是"瀑布覆盖"**。`L1 → L2 → L3 → L4 → L5 → L6` 每一级可覆盖前一级。这与 1.1 节"3 种安装方式"对应——配置也可来自多种来源（远程 / 全局 / 项目）。
+2. **数组字段是"拼接"而非"覆盖"**。`plugin` / `tool` 等数组字段是**累积**的（`[...prev, ...next]`），不是**替换**的——这样多个 `.opencode/plugin/` 目录下的插件能合并成一个工具集。这是 OpenCode 扩展性的物理基础。
+3. **`Env` 环境变量是"无文件配置"入口**。`OPENCODE_CONFIG_CONTENT` 直接放 JSON 字符串——这在 CI / Docker 场景下避免写配置文件，是 6 级体系的最快注入路径。
+
+---
+
 **上一节**：[第 02 章　仓库结构与模块依赖](02-repo-structure.md)
 **下一节**：[第 04 章　Agent 架构与内置角色](04-agent.md)

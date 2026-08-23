@@ -228,5 +228,61 @@ Hono 作为 HTTP 框架的选择也很巧妙——它足够轻量（核心不到
 
 ---
 
+## 4 大支柱架构（v1.18.20）
+
+> **本图主图源**：`packages/opencode/src/agent/` + `packages/opencode/src/session/` + `packages/opencode/src/tool/` + `packages/acp/`
+
+OpenCode 架构围绕 4 大支柱：Agent 系统 / Session 持久化 / 工具生态 / ACP 协议。3 种前端（TUI / 桌面 / Web）通过 ACP 与同一个 Agent 后端通信——后端是统一的，前端是可替换的。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    %% 入口
+    Frontends([<b>3 种前端</b><br/>TUI / 桌面 / Web / CLI]):::c1
+    LLM([<b>20+ LLM Providers</b><br/>Vercel AI SDK]):::c1
+
+    %% 4 大支柱
+    Acp[<b>ACP 协议</b><br/>@agentclientprotocol/sdk<br/>标准化智能体通信]:::c2
+    Hono[<b>Hono HTTP Server</b><br/>~14KB 轻量<br/>提供 REST + SSE]:::c2
+
+    Agent[<b>Agent 系统</b><br/>build / plan / general / explore<br/>+ 3 隐藏：compaction/title/summary]:::c2
+    Session[<b>Session 持久化</b><br/>4 级 JSON 目录<br/>project → session → message → part]:::c2
+    Tools[<b>工具生态</b><br/>内置 13 + 自定义 + MCP + 插件<br/>ToolRegistry 统一注册]:::c2
+
+    %% 决策
+    Check{前端类型？}:::c3
+
+    %% 流程
+    Frontends --> Check
+    Check -->|TUI/桌面/Web| Acp
+    Check -->|CLI| Hono
+    Acp --> Agent
+    Hono --> Agent
+    Agent --> Session
+    Agent --> Tools
+    Agent --> LLM
+```
+
+**色彩分组**：
+
+- 🟣 **紫色 入口/出口**：`3 种前端`（外部用户界面）+ `20+ LLM Providers`（外部模型）—— 2 个紫框
+- 🟢 **绿色 4 大支柱 + 入口服务**：`ACP 协议` / `Hono HTTP` / `Agent 系统` / `Session 持久化` / `工具生态` —— 5 个绿框
+- 🟡 **黄色 决策点**：`前端类型？` 1 个黄菱形
+- 🟣 **紫色 5 号**：本图无（按设计缺席）
+- 🔴 **红色**：本图无（按设计缺席）
+
+**3 个关键观察**：
+
+1. **`Acp` 与 `Hono` 是"两条平行的入口路径"**。`Check -- TUI/桌面/Web --> Acp` 和 `Check -- CLI --> Hono`——两种前端各走各的入口，但都汇合到 `Agent`。这反映了 OpenCode "客户端/服务端分离"的设计——`Acp` 是 IDE 风格的标准化通信，`Hono` 是 REST 风格的 HTTP 通信，两种语义都被统一在 `Agent` 层之下。
+2. **4 绿框是从用户动作到模型的完整管线**。`Frontends → Acp/Hono → Agent → (Session, Tools, LLM)`——4 个绿框覆盖了"前端怎么连、后端怎么跑、数据怎么存、工具怎么调、模型怎么问"的全部关键面。
+3. **`Session` 和 `Tools` 是 `Agent` 的两条平行依赖**。注意 `Agent --> Session` 和 `Agent --> Tools` 两条平行边——`Session` 持久化对话历史，`Tools` 提供执行能力，两者都是 `Agent` 工作所必需但不互相依赖。
+
+---
+
 **上一节**：[项目概览](overview.md)
 **下一节**：[第 02 章　仓库结构与模块依赖](02-repo-structure.md)

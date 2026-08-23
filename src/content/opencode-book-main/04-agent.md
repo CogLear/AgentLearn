@@ -372,5 +372,59 @@ for (const name in result) {
 
 ---
 
+## 7 个内置 Agent 分 3 层（v1.18.20）
+
+> **本图主图源**：`packages/opencode/src/agent/agent.ts` 的 `Agent.list()` 输出
+
+OpenCode 内置 7 个 Agent，按可见性分 3 层：**用户可见**（build / plan）、**子 Agent**（general / explore）、**隐藏基础设施**（compaction / title / summary）。每个 Agent 有独立 `Permission Ruleset`（Zod 严格定义）和可选 `tools`。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    User([<b>用户</b><br/>Tab 切换]):::c1
+
+    subgraph USER_LEVEL["<b>用户可见（mode: primary）</b>"]
+        direction TB
+        Build[<b>build</b><br/>默认 / 全功能<br/>权限：* allow]:::c2
+        Plan[<b>plan</b><br/>只读 / 分析<br/>权限：edit 拒绝<br/>仅写 .opencode/plans/]:::c2
+    end
+
+    subgraph SUB_LEVEL["<b>子 Agent（mode: subagent）</b>"]
+        direction TB
+        General[<b>general</b><br/>通用 / 并行任务]:::c5
+        Explore[<b>explore</b><br/>快速代码探索 / 只读<br/>先拒绝再白名单]:::c5
+    end
+
+    subgraph HIDDEN_LEVEL["<b>隐藏基础设施（hidden: true）</b>"]
+        direction TB
+        Compaction[<b>compaction</b><br/>上下文压缩]:::c5
+        Title[<b>title</b><br/>会话标题生成]:::c5
+        Summary[<b>summary</b><br/>变更摘要]:::c5
+    end
+
+    User --> Build
+    User --> Plan
+    Build -->|@general 委派| General
+    Build -->|@explore 委派| Explore
+    Plan -->|@explore 委派| Explore
+
+    Build -.系统自动.-> Compaction
+    Build -.系统自动.-> Title
+    Build -.系统自动.-> Summary
+```
+
+**3 个关键观察**：
+
+1. **3 层 = 2 种可见性 + 1 种隐藏**。`USER_LEVEL`（mode: primary 可见） + `SUB_LEVEL`（mode: subagent 只能被委派） + `HIDDEN_LEVEL`（mode: primary 但 hidden: true）—— `hidden` 是"负空间"设计，让基础设施 Agent 既能用 `primary` 语义又不污染 UI。
+2. **`plan` 权限用 `edit * deny` + 白名单例外**。`plan` Agent 把所有 `edit` 工具都设成 `deny`，但允许写 `.opencode/plans/` 目录——这是"先拒绝再白名单"模式。与 `build` 的"先允许再黑名单"形成对照。`explore` 也用"先拒绝再白名单"。
+3. **`Build -.系统自动.-> Compaction/Title/Summary` 用虚线**。3 个隐藏 Agent **用户不能直接调用**——它们是"系统"（OpenCode 内部）在需要时自动实例化的。这是隐藏 Agent 的"不暴露接口"设计。
+
+---
+
 **上一节**：[第 03 章　快速上手与开发环境](03-quick-start.md)
 **下一节**：[第 05 章　Session 生命周期](05-session.md)

@@ -370,5 +370,73 @@ const hint = hasTaskTool(agent)
 
 ---
 
+## 执行工具三层架构（v1.18.20）
+
+> **本图主图源**：`packages/opencode/src/tool/{bash,task,lsp}.ts`
+
+OpenCode 的执行工具有 3 种：**Bash**（Shell 命令 + 细粒度权限）、**Task**（多 Agent 委派）、**LSP**（9 种语言服务操作，实验性）。所有输出统一截断（2000 行 / 50 KB）+ 磁盘暂存 7 天。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    Agent([<b>build Agent</b><br/>调用工具]):::c1
+
+    subgraph BASH_SUB["<b>Bash 工具</b>"]
+        direction TB
+        TreeSitter[<b>Tree-sitter WASM</b><br/>解析命令 AST]:::c2
+        Arity[<b>BashArity 字典</b><br/>~100 命令前缀粒度]:::c5
+        PermCheck{<b>权限检查</b><br/>git checkout * 允许？}:::c3
+        ShellPick[<b>Shell 选择</b><br/>黑名单排除 Fish/Nushell]:::c2
+        Exec[执行命令<br/>累积输出]:::c2
+        TreeSitter --> Arity --> PermCheck
+        PermCheck -- 允许 --> ShellPick --> Exec
+    end
+
+    subgraph TASK_SUB["<b>Task 工具（多 Agent 委派）</b>"]
+        direction TB
+        Spawn[<b>spawn 子 Agent</b><br/>独立 Session<br/>parentID 链接]:::c2
+        Isolate[上下文隔离]:::c2
+        RecursionCheck{<b>递归？</b><br/>禁止默认递归}:::c3
+        Summarize[结果以文本摘要返回]:::c2
+        Spawn --> Isolate --> RecursionCheck
+        RecursionCheck -- 否 --> Summarize
+    end
+
+    subgraph LSP_SUB["<b>LSP 工具（实验性）</b>"]
+        direction TB
+        Lsp9[<b>9 种 LSP 操作</b><br/>hover / definition / references<br/>/ rename / codeAction ...]:::c5
+        LangServer[<b>Language Server</b><br/>每种语言一个]:::c2
+        Lsp9 --> LangServer
+    end
+
+    subgraph OUTPUT["<b>统一输出处理</b>"]
+        direction TB
+        Truncate{<b>> 2000 行<br/>或 > 50 KB？</b>}:::c3
+        Truncated[<b>截断显示</b><br/>保存到磁盘 /tmp/opencode/]:::c2
+        Cleanup[7 天后自动清理<br/>Schedule.spaced 1h]:::c2
+        Truncate -- 是 --> Truncated --> Cleanup
+    end
+
+    Agent --> BASH_SUB
+    Agent --> TASK_SUB
+    Agent --> LSP_SUB
+    BASH_SUB --> OUTPUT
+    TASK_SUB --> OUTPUT
+    LSP_SUB --> OUTPUT
+```
+
+**3 个关键观察**：
+
+1. **`BashArity` 字典让"命令粒度"成为可能**。紫 5 号 `BashArity ~100 命令前缀粒度`——`git checkout *` 能精确匹配到 `git checkout`，而不是宽泛的 `git *`。这是 pi-main 4 章 "工具自描述" 的 Bash 版本——权限规则能精细到子命令级。
+2. **`Task` 工具的"禁止默认递归"是安全设计**。黄菱形 `RecursionCheck -- 否 --> Summarize`——`Task` 不能递归创建子任务（除非显式 enable）。这避免"Agent 派生 Agent 派生 Agent..."无限展开。
+3. **`OUTPUT` 是 3 种工具共享的"输出治理"**。Truncate 判定后截断显示 + 磁盘暂存 + 7 天清理——Bash/Task/LSP 都走这个统一处理。**这是 pi-main 4 章 `failToolCallsFromTruncatedMessage` 的 OpenCode 版本**——输出治理是工具系统的"基础设施"。
+
+---
+
 **上一节**：[第 07 章　文件操作工具：Read / Edit / Write](07-file-tools.md)
 **下一节**：[第 09 章　工具注册机制与权限模型](09-tool-registry.md)

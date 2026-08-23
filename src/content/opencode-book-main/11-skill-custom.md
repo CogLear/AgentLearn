@@ -343,5 +343,52 @@ rm -rf ~/.cache/opencode/skills/code-style/
 
 ---
 
+## Skill 执行 4 阶段生命周期（v1.18.20）
+
+> **本图主图源**：`packages/opencode/src/tool/skill.ts` 的 `SkillTool.execute()`
+
+模型调用 `skill` 工具时，OpenCode 走 4 阶段流程：**名称查找 → 权限确认 → Ripgrep 扫描 → XML 封装输出**。前 3 阶段是控制流，第 4 阶段是数据流。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    Start([<b>模型调用</b><br/>skill tool]):::c1
+
+    S1[<b>1 名称查找</b><br/>available() 按名排序<br/>保证列表一致]:::c2
+    NotFound[<b>名称未找到</b><br/>返回错误给模型]:::c4
+
+    S2{<b>2 权限确认</b><br/>Permission.evaluate<br/>deny/ask/allow}:::c3
+    AskUser[<b>ask 询问用户</b><br/>用户拒绝 → 终止]:::c3
+
+    S3[<b>3 Ripgrep 扫描</b><br/>尊重 .gitignore<br/>10 文件上限]:::c2
+
+    S4[<b>4 XML 封装输出</b><br/>skill_content 标签<br/>name 属性 + dir metadata]:::c2
+
+    Done([<b>返回模型</b><br/>注入到上下文]):::c1
+
+    Start --> S1
+    S1 -->|找到| S2
+    S1 -->|未找到| NotFound
+    S2 -->|deny| NotFound
+    S2 -->|allow| S3
+    S2 -->|ask| AskUser
+    AskUser -- 拒绝 --> NotFound
+    AskUser -- 允许 --> S3
+    S3 --> S4 --> Done
+```
+
+**3 个关键观察**：
+
+1. **`S2 权限确认` 是 4 阶段里唯一的"用户介入点"**。黄菱形 S2 的 3 个出边（deny/allow/ask）覆盖所有权限情形——`ask` 走"询问用户"子图。**注意 `ask -- 拒绝 --> NotFound` 与 `deny` 合并**——两种"拒绝"路径都汇合到 NotFound，对模型而言行为一致。
+2. **`S3 Ripgrep 扫描` 尊重 `.gitignore` 是 OpenCode 特有的"卫生检查"**。10 文件上限防止过多信息注入上下文——这与 7 章的"retainedTail 保留尾部"是同构的：都是"防止信息淹没"的护栏。
+3. **紫 5 号节点（`S4 XML 封装`）让 Skill 输出可被多 Skill 区分**。`<skill_content name="...">` 标签的 `name` 属性让模型在多次 Skill 调用后能区分不同来源的内容。**这是 4 章"自描述"的 XML 版本**——结构化标签让模型"看得懂"。
+
+---
+
 **上一节**：[第 10 章　Skill 架构与加载机制](10-skill-arch.md)
 **下一节**：[第 12 章　ACP 协议设计与类型体系](12-acp-design.md)

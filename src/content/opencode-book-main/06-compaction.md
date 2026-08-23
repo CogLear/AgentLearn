@@ -326,5 +326,56 @@ compaction Agent 没有任何工具可用（`tools: {}`），只能生成纯文�
 
 ---
 
+## 两阶段压缩策略 prune + summarize（v1.18.20）
+
+> **本图主图源**：`packages/opencode/src/session/compaction.ts` 的 `isOverflow` / `prune` / `process`
+
+OpenCode 用**两阶段**压缩：**prune**（零成本，反向遍历裁剪旧工具输出）+ **summarize**（调用 compaction Agent 生成结构化摘要）。只在 prune 不够时才进入 summarize——比 Claude Code 单程压缩节省 LLM 调用。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    Start([<b>Session</b><br/>token 累积]):::c1
+
+    Check{<b>isOverflow</b><br/>token 达 92%？}:::c3
+
+    Prune[<b>prune 阶段（零成本）</b><br/>反向遍历消息<br/>跳过最近 2 user turn<br/>裁剪 > 20K 旧工具输出]:::c2
+
+    AfterPrune{<b>足够释放？</b><br/>> 20K 释放}:::c3
+
+    Summarize[<b>summarize 阶段（LLM）</b><br/>compaction Agent 无工具无权限<br/>五段式模板：Goal/Instructions<br/>/Discoveries/Accomplished/Files]:::c2
+
+    Replay{<b>触发类型？</b>}:::c3
+    OverflowReplay[<b>overflow 回放</b><br/>媒体附件 → 文本占位符]:::c2
+    SynthContinue[<b>非 overflow 注入</b><br/>synthetic: true Continue 消息]:::c2
+
+    Marker[<b>SessionCompaction.create</b><br/>插入 compaction 标记消息<br/>记录触发方式和原因]:::c5
+    Resumed([<b>压缩完成</b><br/>回到主循环]):::c1
+
+    Start --> Check
+    Check -->|否| Resumed
+    Check -->|是| Prune
+    Prune --> AfterPrune
+    AfterPrune -->|是| Marker
+    AfterPrune -->|否| Summarize
+    Summarize --> Replay
+    Replay -->|overflow| OverflowReplay --> Marker
+    Replay -->|非 overflow| SynthContinue --> Marker
+    Marker --> Resumed
+```
+
+**3 个关键观察**：
+
+1. **`AfterPrune -- 是 --> Marker` 是"零成本路径"**。当 prune 单独就能释放足够 token 时，**完全跳过 LLM 调用**——这是 OpenCode 比 Claude Code 省成本的关键设计。`30 轮 185K` 的实战例子中，工具输出占 70% 时 prune 一次就够。
+2. **五段式模板（紫 5 号 Marker 之前的所有节点）保证不漏关键信息**。`Goal / Instructions / Discoveries / Accomplished / Files` 5 个固定类别——比 Claude Code 自由格式摘要更难"漏 Instructions 这种用户特地强调的事"。
+3. **`Replay` 决策点区分 overflow 与非 overflow**。`OverflowReplay`（回放被截断的 user 消息，媒体附件换文本占位符）vs `SynthContinue`（注入 synthetic 合成 Continue 消息）——两种触发场景对用户感知的"会话连续性"不同。**overflow 是"被强制中断"，非 overflow 是"主动压缩"**。
+
+---
+
 **上一节**：[第 05 章　Session 生命周期](05-session.md)
 **下一节**：[第 07 章　文件操作工具：Read / Edit / Write](07-file-tools.md)

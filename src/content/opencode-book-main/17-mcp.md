@@ -395,5 +395,69 @@ export async function disconnect(name: string) {
 
 ---
 
+## MCP 客户端：3 层错误 + OAuth 三态（v1.18.20）
+
+> **本图主图源**：`packages/opencode/src/mcp/index.ts`
+
+OpenCode 内置完整 MCP 客户端，支持 **Stdio（本地）+ HTTP/SSE（远程）** 两种传输。远程优先 Streamable HTTP，自动降级到 SSE。OAuth 凭据持久化绑定 Server URL，3 态查询：`authenticated` / `expired` / `not_authenticated`。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    Mcp([<b>MCP Server</b><br/>Stdio / HTTP]):::c1
+
+    subgraph TRANSPORT["<b>传输层（自动降级）</b>"]
+        direction TB
+        T1[<b>1 Streamable HTTP</b><br/>首选]:::c2
+        T2[<b>2 SSE</b><br/>降级兼容]:::c2
+        T1 -.失败.-> T2
+    end
+
+    subgraph ERRORS["<b>3 层错误处理</b>"]
+        direction TB
+        E1[<b>1 传输层</b><br/>触发降级]:::c4
+        E2{<b>2 OAuth 错误？</b>}:::c4
+        E2a[needs_auth]:::c4
+        E2b[needs_client_registration]:::c4
+        E3[<b>3 工具发现失败</b><br/>关闭连接]:::c4
+        E2 -- needs_auth --> E2a
+        E2 -- needs_client_registration --> E2b
+    end
+
+    subgraph CONVERT["<b>工具转换管道</b>"]
+        direction TB
+        Collect[并行收集所有客户端工具]:::c2
+        Convert[convertMcpTool<br/>包装 inputSchema<br/>强制 type: object]:::c2
+        Sanitize[工具名 sanitize<br/>[^a-zA-Z0-9_-] → _]:::c5
+        Collect --> Convert --> Sanitize
+    end
+
+    subgraph OAUTH["<b>OAuth 3 态</b>"]
+        direction LR
+        O1[<b>authenticated</b><br/>有效令牌]:::c3
+        O2[<b>expired</b><br/>令牌过期]:::c3
+        O3[<b>not_authenticated</b><br/>无令牌]:::c3
+    end
+
+    Mcp --> TRANSPORT
+    TRANSPORT --> ERRORS
+    ERRORS --> CONVERT
+    CONVERT --> Registry([<b>ToolRegistry</b><br/>统一管理]):::c1
+    OAUTH -.授权.-> TRANSPORT
+```
+
+**3 个关键观察**：
+
+1. **3 层错误处理是"由外到内"的递进**。`E1 传输层`（最外）触发降级 → `E2 OAuth`（中间）区分 needs_auth / needs_client_registration → `E3 工具发现`（最内）失败关闭连接。**这与 pi-main 6.7 节 22 种 hook 的"分层错误"是同构的**。
+2. **紫 5 号 `Sanitize` 工具名确保全局唯一**。`[^a-zA-Z0-9_-]` 替换为 `_`——避免多 MCP 客户端的工具名冲突。**这是 pi-main 4 章"工具自描述"的 MCP 版本**。
+3. **黄菱形 3 个 `OAuth 态` 是"状态机"**。`authenticated` / `expired` / `not_authenticated` 3 态——`expired` 是过渡态（需要 refresh），`not_authenticated` 是初始态。`OAuth -.授权.-> TRANSPORT` 虚线表达"授权是传输的前置条件，不是必经路径"。
+
+---
+
 **上一节**：[第 16 章　Git Worktree 隔离执行](16-worktree.md)
 **下一节**：[第 18 章　Provider 抽象与多模型支持](18-provider.md)

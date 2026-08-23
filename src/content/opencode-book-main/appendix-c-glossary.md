@@ -140,4 +140,64 @@ TypeScript 的运行时类型验证库。OpenCode 广泛使用 Zod 定义配置 
 
 ---
 
+## 4 类核心术语关系（v1.18.20）
+
+> **本图主图源**：附录 C 全部术语条目
+
+OpenCode 术语分 4 大类：**核心概念**（Agent/Session/Provider/Message）+ **工具机制**（Tool/Skill/Plugin/MCP）+ **运行时**（Instance/Effect/Bus）+ **外围概念**（Worktree/ACP/Zod）。这 4 类共同构成 OpenCode 词汇表。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    Reader([<b>读者</b><br/>查询术语]):::c1
+
+    subgraph CORE["<b>核心概念（4）</b>"]
+        direction TB
+        T1[<b>Agent</b><br/>build / plan / general / explore]:::c2
+        T2[<b>Session</b><br/>4 级 JSON 目录]:::c2
+        T3[<b>Provider</b><br/>20+ LLM 厂商]:::c2
+        T4[<b>Message</b><br/>Message-Part 二级]:::c2
+    end
+
+    subgraph TOOL["<b>工具机制（4）</b>"]
+        direction TB
+        T5[<b>Tool</b><br/>内置 13 + 自定义]:::c5
+        T6[<b>Skill</b><br/>SKILL.md]:::c5
+        T7[<b>Plugin</b><br/>TypeScript]:::c5
+        T8[<b>MCP</b><br/>外部协议]:::c5
+    end
+
+    subgraph RUNTIME["<b>运行时（3）</b>"]
+        direction TB
+        T9[<b>Instance</b><br/>状态隔离]:::c3
+        T10[<b>Effect</b><br/>依赖注入]:::c3
+        T11[<b>Bus</b><br/>事件总线]:::c3
+    end
+
+    subgraph PERI["<b>外围概念（3）</b>"]
+        direction TB
+        T12[<b>Worktree</b><br/>Git 隔离]:::c5
+        T13[<b>ACP</b><br/>客户端协议]:::c5
+        T14[<b>Zod</b><br/>运行时验证]:::c5
+    end
+
+    Reader --> CORE
+    Reader --> TOOL
+    Reader --> RUNTIME
+    Reader --> PERI
+```
+
+**3 个关键观察**：
+
+1. **14 术语分 4 类**。`CORE 4 概念` + `TOOL 4 机制` + `RUNTIME 3 运行时` + `PERI 3 外围` = 14 个核心术语。**这与 22 章"4 大支柱"是不同视角的同一词汇表**——4 大支柱是"业务职能"，本图是"技术术语"。
+2. **绿框 CORE 是"必懂"术语**。Agent / Session / Provider / Message 4 词——不读懂这 4 个就看不懂 OpenCode。**紫 5 号 TOOL 和 PERI 是"功能型"**——4 层扩展体系 + 3 外围概念。**黄 3 号 RUNTIME 是"机制型"**——3 个 Effect/Instance/Bus 底层。
+3. **紫 1 `Reader` 是开放查询入口**。任何想查术语的读者从 `Reader` 出发选一类。**没有"先查哪一类"的强约束**——附录 C 给 4 类分组是组织方式不是优先级。
+
+---
+
 **上一节**：[附录 B　工具速查表](appendix-b-tool-reference.md)

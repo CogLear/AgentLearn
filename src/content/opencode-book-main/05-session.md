@@ -290,5 +290,65 @@ for await (const value of stream.fullStream) {
 
 ---
 
+## Session 完整生命周期（v1.18.20）
+
+> **本图主图源**：`packages/opencode/src/session/processor.ts` 的 `Processor` + 5.8 节关键阶段串联
+
+一次完整 Session 调用：创建 → 写消息 → Agent 选择 → LLM 调用 → Processor 流式消费 → 工具执行（带死循环检测）→ Token 检查 → 状态清理。事件通过 Event Bus 实时驱动 UI。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    Start([<b>用户输入</b><br/>create Session]):::c1
+
+    S1[<b>写用户消息</b><br/>upsert + 事件延迟发布]:::c2
+    S2[<b>Agent 选择</b><br/>defaultAgent 三层验证]:::c2
+    S3[<b>步数检查</b><br/>step >= maxSteps<br/>→ 注入 MAX_STEPS]:::c3
+    S4[<b>LLM 调用</b><br/>Promise.all 并行 + 分层提示词]:::c2
+
+    subgraph STREAM["<b>Processor 流式消费</b>"]
+        direction TB
+        EvReasoning[reasoning start/delta/end]:::c5
+        EvText[text start/delta/end]:::c5
+        EvTool[tool input-start/call/result/error]:::c5
+        EvStep[step start/finish]:::c5
+    end
+
+    S5{<b>工具调用？</b>}:::c3
+    S6[<b>工具执行</b><br/>pending → running<br/>→ completed/error]:::c2
+    S7{<b>死循环？</b><br/>JSON 字符串比较}:::c4
+    S8[<b>权限检查</b><br/>Permission.ask]:::c2
+    S9[<b>Token 计算</b><br/>getUsage + Decimal]:::c2
+    S10{<b>上下文溢出？</b>}:::c3
+    S11[<b>触发压缩</b><br/>→ compaction Agent]:::c2
+    S12[<b>状态清理</b><br/>未完成 tool 标记 error<br/>+ SessionSummary.summarize]:::c2
+    End([<b>完成</b><br/>archived 标记]):::c1
+
+    Start --> S1 --> S2 --> S3 --> S4 --> STREAM
+    STREAM --> S5
+    S5 -->|是| S6
+    S5 -->|否| S9
+    S6 --> S7
+    S7 -->|是| End
+    S7 -->|否| S8
+    S8 --> S9
+    S9 --> S10
+    S10 -->|是| S11 --> S3
+    S10 -->|否| S12 --> End
+```
+
+**3 个关键观察**：
+
+1. **`S3 步数检查` 既是入口守卫也是循环约束**。`S10 -- 是 --> S11 -- S3` 这条回环表达：触发压缩后**不结束** Session，而是回到 `S3` 继续循环——压缩是"上下文内的自救"，不是 Session 终止。`MAX_STEPS` 是用户能感知的循环上限。
+2. **死循环检测在 `S7`，权限检查在 `S8`**——检测先于权限。这是"先识别模式，再问用户"的次序：`S7 -- 是 --> End` 表达"识别到重复调用直接退出"，避免被反复权限弹窗骚扰。
+3. **`Processor` 流式消费 4 类事件用紫 5 号聚合**。`EvReasoning` / `EvText` / `EvTool` / `EvStep` 4 紫 5 号节点覆盖 10+ 种事件类型——这是 5.5 节"Vercel AI SDK fullStream 消费"的物理实现。
+
+---
+
 **上一节**：[第 04 章　Agent 架构与内置角色](04-agent.md)
 **下一节**：[第 06 章　Context 压缩与 Token 管理](06-compaction.md)

@@ -339,5 +339,51 @@ Claude Code 的 CLAUDE.md 采用 "always-injected" 模式：文件内容完整�
 
 ---
 
+## Skill 5 级加载顺序（v1.18.20）
+
+> **本图主图源**：`packages/opencode/src/skill/discovery.ts` 的 `scan` 函数
+
+OpenCode 不硬编码 Skill——所有技能通过文件系统或远程 URL 动态发现。**5 级加载顺序**：全局 → 项目级 → OpenCode 原生 → 自定义路径 → 远程 URL。后加载的同名 Skill 覆盖先加载的（带警告日志）。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    User([<b>Agent</b><br/>请求 Skill]):::c1
+    Final([<b>Skill 集合</b><br/>注入 SystemPrompt]):::c1
+
+    subgraph LEVELS["<b>5 级加载顺序（后覆盖先）</b>"]
+        direction TB
+        L1[<b>1 全局</b><br/>~/.config/opencode/skills/]:::c2
+        L2[<b>2 项目级</b><br/>.opencode/skills/]:::c2
+        L3[<b>3 OpenCode 原生</b><br/>packages/opencode/skills/]:::c2
+        L4[<b>4 自定义路径</b><br/>config.skill.paths]:::c2
+        L5[<b>5 远程 URL</b><br/>远程 Skill Discovery 服务]:::c2
+        L1 --> L2 --> L3 --> L4 --> L5
+    end
+
+    Switch{<b>OPENCODE_<br/>DISABLE_EXTERNAL_SKILLS</b><br/>是否启用？}:::c3
+
+    Lazy{<b>ensure 惰性加载</b><br/>只在请求时实例化}:::c3
+
+    User --> Switch
+    Switch -->|允许| LEVELS
+    Switch -->|禁止| Lazy
+    LEVELS --> Final
+    Lazy --> Final
+```
+
+**3 个关键观察**：
+
+1. **5 级后覆盖先是"叠加式覆盖"**。`L1 → L2 → L3 → L4 → L5` 每一级可以覆盖前一级同名 Skill——`L5` 远程 URL 的同名 Skill 最终胜出，但 `L1-L4` 的内容不会被删除。**这与 03 章"6 级配置合并"是同构的**——Skill 路径和配置路径用相同模式。
+2. **`Switch` 黄菱形 + `Lazy` 黄菱形是"加载治理"**。`Switch` 控制是否启用远程 Skill（环境变量 3 级开关），`Lazy` 控制何时实例化（只在请求时）。**Skill 不像工具那样常驻**——按需加载节省 token。
+3. **Skill 元数据 vs 完整内容分两层**。`SystemPrompt.skills()` 只注入元数据（name / description / location）——完整内容在模型调用 `skill` 工具时按需加载。**这是 4 层状态栈"上下文视图"原理的 Skill 版本**。
+
+---
+
 **上一节**：[第 09 章　工具注册机制与权限模型](09-tool-registry.md)
 **下一节**：[第 11 章　内置 Skill 与自定义扩展](11-skill-custom.md)

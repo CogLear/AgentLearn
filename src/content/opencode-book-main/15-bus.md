@@ -355,5 +355,62 @@ OpenCode 的事件驱动设计带来了显著的工程优势：
 
 ---
 
+## 双层 Bus 架构（v1.18.20）
+
+> **本图主图源**：`packages/opencode/src/bus/bus.ts` + `bus/global.ts`
+
+OpenCode 有 **两层 Bus**：本地 Bus（Instance 内部，绑生命周期）+ GlobalBus（进程级单例，跨 Instance）。事件命名遵循 `domain[.sub].action`（如 `session.created` / `message.part.updated` / `worktree.ready`）。`once` 回调返回 `"done"` 实现条件性一次性订阅。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    Producer([<b>事件生产者</b><br/>Session / Agent / Tool]):::c1
+
+    subgraph LOCAL["<b>本地 Bus（Instance 内部）</b>"]
+        direction TB
+        BusDefine[<b>BusEvent.define</b><br/>Zod schema 类型安全]:::c5
+        Publish[<b>publish</b><br/>创建订阅者快照<br/>避免迭代器失效]:::c2
+        Unsub[<b>返回取消函数</b><br/>生命周期管理]:::c2
+        BusDefine --> Publish --> Unsub
+    end
+
+    subgraph GLOBAL["<b>GlobalBus（进程级单例）</b>"]
+        direction TB
+        GEmit[<b>EventEmitter</b><br/>带 directory 字段<br/>服务跨 Instance]:::c2
+        SseRoute[<b>SSE 路由</b><br/>POST /event<br/>推给所有客户端]:::c2
+        GEmit --> SseRoute
+    end
+
+    subgraph CONSUMERS["<b>消费者</b>"]
+        direction TB
+        Tui[<b>TUI</b><br/>本地 Bus 订阅]:::c2
+        SseClient[<b>SSE 客户端</b><br/>GlobalBus 推送]:::c2
+        Wc[<b>Web 客户端</b><br/>GlobalBus 推送]:::c2
+    end
+
+    Once{<b>once 订阅？</b><br/>回调返回 "done"}:::c3
+
+    Producer --> LOCAL
+    LOCAL --> Once
+    Once -->|否| CONSUMERS
+    Once -->|是| 一次性触发
+    LOCAL -. Instance 释放 .-> Unsub
+    LOCAL -.跨 Instance.-> GLOBAL
+    GLOBAL --> CONSUMERS
+```
+
+**3 个关键观察**：
+
+1. **两层 Bus = 两种消费者**。`TUI` 在本地 Bus 订阅（同 Instance），`SseClient` / `Web 客户端` 在 GlobalBus 订阅（跨 Instance）。**紫 5 号 `BusEvent.define` + Zod schema 提供编译期类型安全**——`publish` / `subscribe` 自动从 schema 提取输入输出类型。
+2. **黄菱形 `Once` 是"条件性一次性订阅"**。回调返回 `"done"` 才取消订阅，返回 `undefined` 继续等待——比传统 `once`（收到第一个就取消）更灵活。**例：等待 worktree.ready 事件时，回调检查 name 是否匹配目标，不匹配就继续等下一个**。
+3. **紫 1 `Producer` 是"事件生产源"**。`Session / Agent / Tool` 三个生产源都通过本地 Bus 发事件——它们不直接知道 TUI 存在。**这是 pi-main 9 章 `AgentSession` 中央事件总线在 OpenCode 的具象**。
+
+---
+
 **上一节**：[第 14 章　HTTP Server 与 API 设计](14-server.md)
 **下一节**：[第 16 章　Git Worktree 隔离执行](16-worktree.md)

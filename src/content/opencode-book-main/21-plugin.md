@@ -386,5 +386,61 @@ npm publish
 
 ---
 
+## 4 层扩展体系（v1.18.20）
+
+> **本图主图源**：`packages/opencode/src/plugin/` + 21.10 节"四层扩展体系"
+
+OpenCode 把扩展按"使用难度"分 4 层：**Agent/Command 配置**（零代码）→ **Skill**（Markdown）→ **Plugin**（TypeScript）→ **MCP**（标准协议）。用户从简单到复杂按需选择。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    User([<b>用户扩展需求</b>]):::c1
+
+    subgraph L1["<b>第 1 层 Agent/Command 配置（零代码）</b>"]
+        direction TB
+        L1a[<b>opencode.json</b><br/>配置新 Agent<br/>disable 内置 Agent]:::c2
+        L1b[<b>Custom Command</b><br/>斜杠命令]:::c2
+    end
+
+    subgraph L2["<b>第 2 层 Skill（Markdown）</b>"]
+        direction TB
+        L2a[<b>SKILL.md</b><br/>YAML frontmatter<br/>name + description]:::c2
+        L2b[<b>辅助文件</b><br/>Ripgrep 扫描 10 上限]:::c2
+    end
+
+    subgraph L3["<b>第 3 层 Plugin（TypeScript）</b>"]
+        direction TB
+        L3a[<b>npm 或 file://</b><br/>Bun 安装到 .opencode/node_modules]:::c5
+        L3b[<b>Plugin SDK</b><br/>tool + Zod schema<br/>ToolContext + 权限请求]:::c5
+        L3c[<b>20+ 生命周期钩子</b><br/>按注册顺序链式]:::c5
+        L3a --> L3b --> L3c
+    end
+
+    subgraph L4["<b>第 4 层 MCP（标准协议）</b>"]
+        direction TB
+        L4a[<b>Stdio / HTTP 客户端</b><br/>自动降级 + OAuth 3 态]:::c2
+        L4b[<b>convertMcpTool</b><br/>标准化 JSON Schema]:::c2
+    end
+
+    User --> L1
+    L1 -.需要更复杂.- L2
+    L2 -.需要 JS 能力.- L3
+    L3 -.需要外部工具.- L4
+```
+
+**3 个关键观察**：
+
+1. **4 层是"由易到难"的递进**。`L1` 零代码 → `L2` Markdown → `L3` TypeScript → `L4` MCP Server。**每层都覆盖前一层做不到的事**。
+2. **紫 5 号 `L3 Plugin SDK` 是"复杂扩展的标准入口"**。`tool() + Zod schema + ToolContext + 20+ 钩子`——为复杂扩展提供完整 SDK。
+3. **错误隔离让 4 层都"软失败"**。任何扩展失败都不让 OpenCode 崩溃，而是把错误返回给 LLM。
+
+---
+
 **上一节**：[第 20 章　Desktop 与 Web 客户端](20-desktop-web.md)
 **下一节**：[第 22 章　配置体系与生产部署](22-config-deploy.md)

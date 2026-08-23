@@ -289,5 +289,52 @@ ACP 将这些模式标准化，任何实现了 ACP 的客户端都能获得一�
 
 ---
 
+## ACP 协议：MCP 之上 UI 之下（v1.18.20）
+
+> **本图主图源**：`packages/acp/` 目录 + `@agentclientprotocol/sdk`
+
+**ACP（Agent Client Protocol）** 是 OpenCode 与前端（TUI/桌面/Web）之间的标准化通信协议，定位在 **MCP 之上、UI 之下**。基于 JSON-RPC，覆盖 5 大交互：会话生命周期、权限协商、模型/模式选择、流式更新、工具状态追踪。
+
+```mermaid
+flowchart LR
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    UI([<b>前端 UI</b><br/>TUI / 桌面 / Web]):::c1
+    Engine([<b>OpenCode 引擎</b><br/>Agent + Session + Tool]):::c1
+
+    subgraph ACP["<b>ACP 协议（JSON-RPC）</b>"]
+        direction TB
+        I1[<b>1 会话生命周期</b><br/>create / load / fork / close]:::c2
+        I2[<b>2 权限协商</b><br/>Promise 链每会话队列化<br/>edit 推文件新内容 diff]:::c3
+        I3[<b>3 模型/模式选择</b><br/>setModel / setMode]:::c2
+        I4[<b>4 流式更新</b><br/>reasoning / text / tool call]:::c2
+        I5[<b>5 工具状态追踪</b><br/>start / progress / end]:::c2
+    end
+
+    subgraph BELOW["<b>ACP 之下（MCP 透传）</b>"]
+        Mcp[<b>MCP 工具服务器</b><br/>客户端可透传]:::c5
+    end
+
+    State[<b>ACPSessionState</b><br/>cwd + MCP + model + mode<br/>上下文隔离]:::c5
+
+    UI -->|JSON-RPC req/res| ACP
+    ACP -->|JSON-RPC req/res| Engine
+    ACP -.透传.-> Mcp
+    ACP --> State
+    Engine --> State
+```
+
+**3 个关键观察**：
+
+1. **5 大交互中只有 1 个是"决策点"**。`I1` / `I3` / `I4` / `I5` 都是绿框正常步骤，`I2 权限协商` 是黄菱形（deny/ask/allow 三种结果）——**权限是 ACP 协议中唯一需要"用户介入"的交互**，其他都是数据流。
+2. **MCP 透传是 ACP 的"超能力"**。`ACP -.透传.-> Mcp` 虚线表达——前端不只是 AI 能力的消费者，还可以通过 ACP 把自己注册的 MCP 服务器传给后端。**这是 pi-main 14 章"扩展是基本单位"的 ACP 版本**。
+3. **`ACPSessionState` 是 4 元组（cwd/MCP/model/mode）紫 5 号节点**。会话的"完整上下文"是这 4 个维度——缺一个就是不同会话。**这与 pi-main 5.4 节"11 种 SessionTreeEntry"的 4 个配置变更（ModelChange/ThinkingLevel/ActiveTools/...）一一对应**。
+
+---
+
 **上一节**：[第 11 章　内置 Skill 与自定义扩展](11-skill-custom.md)
 **下一节**：[第 13 章　ACP Agent 实战](13-acp-practice.md)

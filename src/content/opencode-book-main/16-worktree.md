@@ -410,5 +410,57 @@ await Worktree.remove({ directory: info.directory })  // 彻底删除
 
 ---
 
+## Git Worktree 5 阶段生命周期（v1.18.20）
+
+> **本图主图源**：`packages/opencode/src/worktree/` 目录
+
+OpenCode 用 Git Worktree 隔离并行任务：每个 worktree 有独立 HEAD + index + 工作树，分支用 `opencode/` 前缀避免冲突。**5 阶段生命周期**：创建 → bootstrap → 使用 → 重置/删除，每阶段都有事件通知。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    Start([<b>显式请求</b><br/>用户或 Task 工具]):::c1
+
+    S1[<b>1 创建</b><br/>git worktree add<br/>--no-checkout 避免 bootstrap 期间不完整]:::c2
+    Naming[<b>趣味命名</b><br/>形容词+名词<br/>最多 26 次重试]:::c5
+    Branch[<b>opencode/ 前缀分支</b><br/>避免与用户分支冲突]:::c5
+
+    S2[<b>2 Bootstrap</b><br/>git reset --hard 检出<br/>Instance.provide 初始化<br/>→ 发布 Event.Ready]:::c2
+    BootFail[<b>Event.Failed</b><br/>错误处理<br/>提前返回]:::c4
+
+    S3{<b>3 使用中</b><br/>并行任务？}:::c3
+    Parallel[<b>分支隔离并行</b><br/>不冲突]:::c2
+    Locks[<b>文件级写锁</b><br/>worktree 内部安全]:::c2
+
+    S4{<b>需要重置？</b>}:::c3
+    Reset[<b>4 重置</b><br/>处理 fsmonitor / 子模块 / 符号链接<br/>验证工作区干净]:::c2
+    Delete[<b>5 删除</b><br/>git worktree remove]:::c2
+
+    End([<b>完成</b><br/>主工作区不受影响]):::c1
+
+    Start --> S1 --> Naming --> Branch --> S2
+    S2 -->|成功| S3
+    S2 -->|失败| BootFail
+    S3 -->|是| Parallel --> Locks
+    S3 -->|否| S4
+    S4 -->|是| Reset --> S4
+    S4 -->|否| Delete --> End
+    Parallel -.-> End
+    Locks -.-> S4
+```
+
+**3 个关键观察**：
+
+1. **`S2 Bootstrap` 是唯一可能"失败"的阶段**。红 4 号 `BootFail` 只在 Bootstrap 失败时触发——其他阶段（创建/使用/重置/删除）失败时由 Git 自身处理。**这与 pi-main 5 章"会话树永不被删除"是同构的**——Worktree 也尽量"重建"而非"丢弃"。
+2. **紫 5 号 `趣味命名` + `Branch` 是"避免冲突的物理层"**。`形容词+名词`（如 `clever-panda`）+ `opencode/` 前缀——26 次重试的命名空间足够大，几乎不会撞名。**这是 02 章"6 级配置合并"的 Worktree 版本**。
+3. **黄菱形 `S3 并行` + `S4 重置` 是 5 阶段里仅有的"决策点"**。S1/S2/S5 是流程节点（无决策），S3/S4 是策略节点（用户/工具可以选不同路径）。
+
+---
+
 **上一节**：[第 15 章　事件总线与消息驱动](15-bus.md)
 **下一节**：[第 17 章　MCP 集成与扩展](17-mcp.md)

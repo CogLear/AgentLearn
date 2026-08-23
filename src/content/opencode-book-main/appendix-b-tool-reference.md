@@ -287,5 +287,76 @@ export const SkillTool = Tool.define("skill", async (ctx) => {
 
 ---
 
+## 13 内置工具速查（v1.18.20）
+
+> **本图主图源**：`packages/opencode/src/tool/` 13 个内置工具 + 附录 B 工具对照表
+
+OpenCode 13 个内置工具分 4 类：文件操作、代码搜索、命令执行、Web 访问、LSP/任务管理。下表是工具名 → 类别 → 与 Claude Code / Cursor 的对比。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    subgraph FILES["<b>文件操作</b>"]
+        direction LR
+        Read[<b>read</b>]:::c2
+        Edit[<b>edit</b><br/>9 种替换策略]:::c2
+        Write[<b>write</b><br/>+ LSP 诊断]:::c2
+    end
+
+    subgraph SEARCH["<b>代码搜索</b>"]
+        direction LR
+        Glob[<b>glob</b>]:::c2
+        Grep[<b>grep</b><br/>Ripgrep]:::c2
+    end
+
+    subgraph EXEC["<b>执行 / 子任务</b>"]
+        direction LR
+        Bash[<b>bash</b><br/>Tree-sitter WASM]:::c2
+        Task[<b>task</b><br/>多 Agent 委派]:::c2
+        Todo[<b>todo</b><br/>任务管理]:::c2
+    end
+
+    subgraph WEB["<b>Web / 扩展</b>"]
+        direction LR
+        WebFetch[<b>webfetch</b>]:::c2
+        WebSearch[<b>websearch</b>]:::c2
+        SkillTool[<b>skill</b><br/>技能调用]:::c2
+        Lsp[<b>lsp</b><br/>实验性]:::c5
+        Codesearch[<b>codesearch</b>]:::c2
+    end
+
+    Comp{<b>工具注册</b><br/>ToolRegistry 4 来源}:::c3
+
+    Files (([<b>文件类</b>])):::c1
+    Exec (([<b>执行类</b>])):::c1
+
+    FILES --> Files
+    EXEC --> Exec
+    SEARCH -.加入.-> Files
+    WEB -.加入.-> Exec
+    Comp -.注册.-> FILES
+    Comp -.注册.-> SEARCH
+    Comp -.注册.-> EXEC
+    Comp -.注册.-> WEB
+```
+
+**3 个关键观察**：
+
+1. **13 工具分 4 类**。`FILES 文件类`（read/edit/write + glob/grep 共 5）+ `EXEC 执行类`（bash/task/todo + webfetch/websearch/skill/lsp/codesearch 共 8）。**这与 9 章 `ToolRegistry 4 来源`（内置/自定义/Plugin/MCP）正交**——13 是"内置"那一类，4 来源是"全部"。
+2. **紫 5 号 `Lsp 实验性` 是"差异化能力"**。`lsp` 把 9 种语言服务操作暴露给模型——这是 OpenCode 比 Claude Code / Cursor 的核心差异。**但它被标"实验性"——意味着不保证稳定**。
+3. **黄菱形 `Comp` 让 4 类都进 ToolRegistry**。4 个 sub-graph 都被 `Comp` 接管——注册表是统一的入口。**这与 9 章"ToolRegistry 4 来源"是同一个注册表**。
+
+---
+
+**上一节**：[附录 A　推荐阅读路径](appendix-a-reading-path.md)
+**下一节**：[附录 C　术语表](appendix-c-glossary.md)
+
+---
+
 **上一节**：[附录 A　推荐阅读路径](appendix-a-reading-path.md)
 **下一节**：[附录 C　术语表](appendix-c-glossary.md)

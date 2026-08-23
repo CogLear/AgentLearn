@@ -404,5 +404,51 @@ function wrapSSE(res: Response, ms: number, ctl: AbortController) {
 
 ---
 
+## Provider 5 阶段模型解析管道（v1.18.20）
+
+> **本图主图源**：`packages/opencode/src/provider/transform.ts`
+
+OpenCode 的 Provider 抽象用统一 `Model` schema 屏蔽 20+ 厂商差异。**5 阶段模型解析管道**：models.dev 数据库 → 用户配置合并 → 环境变量/Auth 凭据 → CUSTOM_LOADERS 定制 → 过滤清理。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    User([<b>用户调用</b><br/>Agent / Session]):::c1
+
+    P1[<b>1 models.dev 数据库</b><br/>开源模型元数据]:::c2
+    P2[<b>2 用户配置合并</b><br/>config.json provider 块]:::c2
+    P3{<b>3 环境变量 / Auth？</b>}:::c3
+    P3a[环境变量<br/>OPENAI_API_KEY 等]:::c2
+    P3b[OAuth 凭据<br/>.config/opencode/auth.json]:::c2
+    P4[<b>4 CUSTOM_LOADERS</b><br/>自定义 provider 加载器]:::c5
+    P5[<b>5 过滤清理</b><br/>排除不需要的模型<br/>应用 LiteLLM 兼容]:::c2
+
+    Cache[<b>三级回退缓存</b><br/>缓存文件 → 编译快照 → 网络<br/>每小时自动刷新]:::c5
+    Final([<b>Model 实例</b><br/>20+ provider / 多模型]):::c1
+
+    Timeout[<b>per-chunk 超时</b><br/>wrapSSE 防止静默挂起]:::c4
+
+    User --> P1 --> P2 --> P3
+    P3 -->|是| P3a --> P4
+    P3 -->|否| P3b --> P4
+    P4 --> P5
+    Cache -.加速.-> P1
+    P5 --> Final
+    P5 -.超时.-> Timeout
+```
+
+**3 个关键观察**：
+
+1. **`P3` 黄菱形是"凭据来源"分流**。环境变量（CI/Docker）vs OAuth 凭据（用户本地）——两条路径殊途同归到 `P4`。**这与 03 章"6 级配置合并"是同构的**：凭据也是"多源合并"。
+2. **紫 5 号 `CUSTOM_LOADERS` 让新 provider 可插拔**。自定义 provider 加载器是 OpenCode 与 pi-ai 的关键差异——pi-ai 的"协议适配器"是写死在代码里的，OpenCode 允许运行时注册新 provider。**这是 pi-main 2 章 "Api/Provider 二分"的 OpenCode 版本**。
+3. **红 4 `Timeout` 是"网络层护栏"**。`per-chunk` 超时（不是 `per-request`）——只要 Server 持续发送数据，连接就不会断开；只有完全停止发送时才超时。**这与 8 章 `Bash` 工具的"30 分钟超时"是同构的：都是"操作粒度的超时"，不是"请求粒度"**。
+
+---
+
 **上一节**：[第 17 章　MCP 集成与扩展](17-mcp.md)
 **下一节**：[第 19 章　TUI 终端界面](19-tui.md)

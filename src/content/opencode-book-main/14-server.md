@@ -343,5 +343,56 @@ export function errors(...codes: number[]) {
 
 ---
 
+## Hono Server 中间件 8 层链（v1.18.20）
+
+> **本图主图源**：`packages/opencode/src/server/server.ts`
+
+OpenCode Server 用 Hono 框架，中间件链严格分层：**错误 → 认证 → 日志 → CORS → 路由 → 上下文 → 业务 → proxy fallback**。8 层职责清晰分离，每层只做一件事。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    Req([<b>HTTP 请求</b><br/>任意方法/路径]):::c1
+
+    subgraph CHAIN["<b>8 层中间件链</b>"]
+        direction TB
+        L1[<b>1 错误处理</b><br/>统一错误响应格式]:::c2
+        L2[<b>2 认证</b><br/>OAuth / API key]:::c2
+        L3[<b>3 日志</b><br/>请求/响应记录]:::c2
+        L4[<b>4 CORS</b><br/>跨域配置]:::c2
+        L5[<b>5 全局路由</b><br/>/healthz 等]:::c2
+        L6[<b>6 上下文建立</b><br/>workspace + directory<br/>双层嵌套支持多项目]:::c5
+        L7[<b>7 业务路由</b><br/>/session /message /event]:::c2
+        L8[<b>8 Proxy Fallback</b><br/>未匹配 → app.opencode.ai<br/>附 CSP 头]:::c2
+        L1 --> L2 --> L3 --> L4 --> L5 --> L6 --> L7 --> L8
+    end
+
+    Check{请求路径<br/>匹配？}:::c3
+    BusRoute[<b>SSE 路由</b><br/>POST /event<br/>AsyncQueue 缓冲<br/>Bus 事件流]:::c2
+    WsRoute[<b>WebSocket</b><br/>PTY 全双工<br/>端口优先 4096]:::c2
+    ProxyResp([<b>代理到 Web UI</b>]):::c1
+    Resp([<b>业务响应</b>]):::c1
+
+    Req --> L1
+    L8 --> Check
+    Check -->|/event| BusRoute --> Resp
+    Check -->|WebSocket| WsRoute --> Resp
+    Check -->|业务路由| L7
+    Check -->|未匹配| ProxyResp
+```
+
+**3 个关键观察**：
+
+1. **紫 5 号 `L6 上下文建立` 是"多项目并发的关键"**。`workspace + directory` 双层嵌套让单进程可服务多项目——`directory` 参数支持查询参数和请求头两种传递方式。**这与 pi-main 9 章 `AgentSession` 的中央编排器不同**——OpenCode Server 是"按请求路由"，AgentSession 是"按状态隔离"。
+2. **黄菱形 `Check` 决定走 4 种路径**：`/event` 走 BusRoute（紫 5 号 AsyncQueue 缓冲）、`WebSocket` 走 WsRoute（PTY 全双工）、业务路由直接处理、未匹配走 ProxyResp。**4 路分发让 Server 同时是 API + Web UI 代理**。
+3. **红 4 缺席按设计**——Server 是"基础设施"层，没有"用户禁止"语义。
+
+---
+
 **上一节**：[第 13 章　ACP Agent 实战](13-acp-practice.md)
 **下一节**：[第 15 章　事件总线与消息驱动](15-bus.md)

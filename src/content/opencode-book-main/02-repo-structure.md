@@ -324,5 +324,45 @@ bun dev .
 
 ---
 
+## 40 模块按职责分层（v1.18.20）
+
+> **本图主图源**：`packages/opencode/src/` 下 ~40 个顶层模块的目录树
+
+OpenCode 核心包 `packages/opencode/src/` 下约 40 个模块按职责清晰分层：CLI → Server → Session/Agent/Tool → Provider/Config → Storage/Bus/Util。这是一个典型的"由外向内"分层——外层（CLI）调用内层（Storage），内层不依赖外层。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    User([<b>用户</b><br/>3 种前端]):::c1
+
+    L1[<b>第 1 层 CLI</b><br/>cli / 命令行入口]:::c2
+    L2[<b>第 2 层 Server</b><br/>server / Hono HTTP + ACP]:::c2
+    L3[<b>第 3 层 业务核心</b><br/>session / agent / tool / skill]:::c2
+    L4[<b>第 4 层 Provider</b><br/>provider / config / auth]:::c2
+    L5[<b>第 5 层 基础</b><br/>storage / bus / util / db]:::c2
+
+    L1 --> L2 --> L3 --> L4 --> L5
+    User --> L1
+```
+
+**色彩分组**：
+
+- 🟣 **紫色 入口**：`用户` 1 个紫框
+- 🟢 **绿色 5 层模块**：CLI / Server / 业务核心 / Provider / 基础 —— 5 个绿框
+- 🟡 / 🟣 5 号 / 🔴：按设计缺席（本图聚焦分层结构，无决策/数据/错误）
+
+**3 个关键观察**：
+
+1. **5 层是"由外向内"的严格单向依赖**。`L1 → L2 → L3 → L4 → L5`——CLI 调 Server，Server 调业务核心，业务核心调 Provider，Provider 调基础。**反向不成立**——`storage` 不知道有 `cli` 存在。这种"分层依赖"是大型 TypeScript 项目可维护性的关键。
+2. **第 3 层是"业务的实际发生地"**。`session` / `agent` / `tool` / `skill` 4 个模块在第 3 层——是 OpenCode 区别于其他 AI 工具的核心实现。这 4 个模块的工作量占整个项目 50% 以上。
+3. **5 层 vs 4 大支柱是不同视角的同一架构**。5 层是**模块依赖**视角（物理结构），4 大支柱是**业务职能**视角（概念结构）。两者交叉：Agent 横跨 L3-L4，Session 横跨 L3-L5，Tools 在 L3，ACP 在 L2。
+
+---
+
 **上一节**：[第 01 章　项目概览与设计哲学](01-overview.md)
 **下一节**：[第 03 章　快速上手与开发环境](03-quick-start.md)

@@ -383,5 +383,61 @@ Desktop 客户端可通过设置添加远程服务器连接，同时管理多个
 
 ---
 
+## Desktop Sidecar 两阶段启动（v1.18.20）
+
+> **本图主图源**：`packages/app/` + 20 章 Sidecar 启动流程
+
+OpenCode Desktop 基于 Tauri 2.0（不是 Electron）。启动分两阶段：加载窗口监听 SQLite 迁移进度 → 主窗口等待 `ServerReadyData` 后渲染。Platform 抽象层统一文件对话框/存储/通知/更新。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    User([<b>用户启动</b><br/>opencode.desktop]):::c1
+
+    subgraph PHASE1["<b>阶段 1: 加载窗口</b>"]
+        direction TB
+        L1[loading.tsx<br/>Tauri 窗口]:::c2
+        SQLite[<b>SQLite 迁移进度</b><br/>实时上报]:::c5
+        IPC1[<b>IPC 通信</b><br/>loadingWindowComplete 事件]:::c2
+        L1 --> SQLite --> IPC1
+    end
+
+    subgraph SIDECAR["<b>Rust Sidecar</b>"]
+        direction TB
+        Init[<b>InitStep.phase</b><br/>init → ready → done]:::c3
+        Backend[后端进程<br/>管理 OpenCode 引擎]:::c2
+        Init --> Backend
+    end
+
+    subgraph PHASE2["<b>阶段 2: 主窗口</b>"]
+        direction TB
+        ServerReady[<b>ServerReadyData</b><br/>url + username + password]:::c2
+        MainWin[<b>主窗口渲染</b><br/>建立 HTTP 连接]:::c2
+        SseFlow[<b>SSE 事件流</b><br/>AsyncQueue 背压 + 10s 心跳]:::c2
+        ServerReady --> MainWin --> SseFlow
+    end
+
+    Platform[<b>Platform 抽象层</b><br/>文件对话框 / 存储 / 通知 / 更新<br/>Tauri Store → 内存 自动降级]:::c5
+
+    User --> L1
+    L1 <-->|IPC| Backend
+    Backend --> Init
+    Init -- phase=done --> ServerReady
+    MainWin -.使用.-> Platform
+```
+
+**3 个关键观察**：
+
+1. **`Init` 黄菱形是 Sidecar 的 3 阶段状态机**。`init → ready → done`——Rust 侧逐步汇报进度，前端加载窗口显示实时状态。**这是 18 章"5 阶段 Provider 解析"的进程级版本**。
+2. **紫 5 号 `Platform 抽象层` 屏蔽 Tauri vs Electron 差异**。文件对话框/存储/通知/更新都用 Platform 接口——上层 UI 不知道下面跑的是 Tauri 还是 Electron。**这是 pi-main 4 章"工具自描述"的 Platform 版本**。
+3. **`SseFlow` AsyncQueue 背压 + 10s 心跳是"长连接的保险"**。AsyncQueue 缓冲事件流防止反压；10s 心跳让断连能快速被检测。**这与 14 章 Hono Server 的 SSE 处理是同构的**——前后端共享同一通信协议。
+
+---
+
 **上一节**：[第 19 章　TUI 终端界面](19-tui.md)
 **下一节**：[第 21 章　Plugin 系统与社区生态](21-plugin.md)

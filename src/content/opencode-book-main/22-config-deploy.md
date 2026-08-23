@@ -425,5 +425,59 @@ for (const [key, value] of Object.entries(auth)) {
 
 ---
 
+## 7 层配置优先级 + 4 种部署模式（v1.18.20）
+
+> **本图主图源**：`packages/opencode/src/config/config.ts` + 22.5 节"七层配置优先级"
+
+OpenCode 有 **7 层配置优先级**（从远程 `.well-known` 到企业管理目录）+ **4 种生产部署模式**。JSONC 格式支持变量替换 `{env:VAR}` / `{file:path}`。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    User([<b>用户/管理员</b>]):::c1
+
+    subgraph CONFIG["<b>7 层配置优先级（后覆盖先）</b>"]
+        direction TB
+        C1[<b>1 远程 .well-known</b><br/>互联网托管]:::c2
+        C2[<b>2 企业管理目录</b><br/>IT 部门分发]:::c2
+        C3[<b>3 全局</b><br/>~/.config/opencode/]:::c2
+        C4[<b>4 自定义 --config</b>]:::c2
+        C5[<b>5 项目</b><br/>项目根 config.json]:::c2
+        C6[<b>6 .opencode/</b><br/>项目配置目录]:::c2
+        C7[<b>7 内联 OPENCODE_CONFIG_CONTENT</b>]:::c2
+        C1 --> C2 --> C3 --> C4 --> C5 --> C6 --> C7
+    end
+
+    Final([<b>最终 Config</b>]):::c1
+
+    subgraph DEPLOY["<b>4 种生产部署模式</b>"]
+        direction LR
+        D1[<b>Docker 容器化</b>]:::c2
+        D2[<b>CI/CD 非交互</b><br/>OPENCODE_CONFIG_CONTENT]:::c2
+        D3[<b>mDNS 局域网发现</b><br/>Server 自动暴露]:::c2
+        D4[<b>远程 .well-known 分发</b>]:::c2
+    end
+
+    Perm[<b>细粒度权限</b><br/>按工具 + 路径模式<br/>allow/ask/deny]:::c3
+
+    User --> CONFIG
+    CONFIG --> Final
+    DEPLOY -.使用.-> Final
+    Final --> Perm
+```
+
+**3 个关键观察**：
+
+1. **7 层是"由远到近"的优先级**。`C1 远程 .well-known → C7 内联` 越往后的覆盖前面的——**这与 03 章 6 级配置合并的"方向相反"**：3 章是"由内到外"（内联最具体），22 章是"由远到近"（远程最通用）。**两种设计都有道理，OpenCode 偏向"组织级默认优先于个人覆盖"**。
+2. **4 种部署模式（紫 5 号 `DEPLOY` sub-graph）覆盖主要场景**。Docker 容器化、CI/CD 非交互、mDNS 局域网、远程分发——**4 模式 = 4 部署环境**。每个模式用不同的配置入口（容器化用 mount，CI/CD 用环境变量，mDNS 用服务发现，远程用 .well-known）。
+3. **黄菱形 `Perm` 是"运行时权限控制"**。`按工具 + 路径模式` 的 3 值（allow/ask/deny）——**这是 9 章"ToolRegistry 三级权限"在 Config 层的具象**。
+
+---
+
 **上一节**：[第 21 章　Plugin 系统与社区生态](21-plugin.md)
 **下一节**：[附录 A　推荐阅读路径](appendix-a-reading-path.md)

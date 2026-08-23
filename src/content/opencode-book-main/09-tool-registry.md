@@ -433,5 +433,65 @@ export default tool
 
 ---
 
+## ToolRegistry 4 来源 + 三级权限（v1.18.20）
+
+> **本图主图源**：`packages/opencode/src/tool/registry.ts` 的 `ToolRegistry` + `permission.ts` 的 `Wildcard.match()`
+
+ToolRegistry 从 **4 个来源**（内置 / 自定义 / Plugin / MCP）收集工具，按模型 ID 动态过滤。**三级权限**用 `findLast` "最后匹配胜出"规则——同一工具可以被多层规则覆盖。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    Model([<b>模型</b><br/>GPT / Claude / Gemini]):::c1
+    Agent([<b>Agent</b><br/>build / plan / explore]):::c1
+
+    subgraph SOURCES["<b>4 个工具来源</b>"]
+        direction TB
+        Builtin[<b>内置 13 工具</b><br/>InvalidTool 排第一]:::c2
+        CustomFile[<b>自定义 .opencode/tools/*.ts</b><br/>项目级用户工具]:::c2
+        Plugin[<b>Plugin 工具</b><br/>plugin.json 注册]:::c2
+        Mcp[<b>MCP 工具</b><br/>外部工具服务器]:::c2
+    end
+
+    Registry[<b>ToolRegistry</b><br/>合并 + 过滤 + 注册]:::c2
+
+    Filter{<b>模型过滤</b><br/>GPT → apply_patch<br/>其他 → edit/write}:::c3
+
+    subgraph PERM["<b>三级权限（Wildcard.match）</b>"]
+        direction TB
+        L1[<b>默认 → ask</b><br/>问用户]:::c3
+        L2[<b>Agent 规则</b><br/>build: * allow<br/>plan: edit * deny]:::c3
+        L3[<b>用户覆盖</b><br/>项目 .opencode/permission.json]:::c3
+        L1 --> L2 --> L3
+    end
+
+    Result{<b>最后胜出</b><br/>findLast 规则}:::c3
+    Allow([<b>执行</b>]):::c1
+    Deny([<b>拒绝</b>]):::c4
+    Ask([<b>询问</b>]):::c3
+
+    Model --> Filter
+    Agent --> Filter
+    SOURCES --> Registry --> Filter
+    Filter --> PERM
+    PERM --> Result
+    Result -->|allow| Allow
+    Result -->|deny| Deny
+    Result -->|ask| Ask
+```
+
+**3 个关键观察**：
+
+1. **`Filter` 黄菱形让"模型决定工具集"**。GPT 检测后用 `apply_patch`（patch 格式编辑），其他模型用 `edit` / `write`——这是 8 章"ApplyPatchTool 为 GPT-5 准备"的具体落地。`Agent` 也走 Filter 决定权限（plan 拒绝 edit）。
+2. **三级权限 = 默认 → Agent → 用户**。`L1 默认 ask → L2 Agent 规则 → L3 用户覆盖`——`L3` 在最上但 `findLast` 决定胜负。这是 pi-main 4 章"工具自描述"在 OpenCode 中的具象：权限规则和工具定义一起自描述。
+3. **`Allow` 紫 1 / `Deny` 红 4 / `Ask` 黄 3 三色对应三种结果**。**红 4 (Deny) 唯一标红**——表达"拒绝"是危险路径吗？更准确说，**红 4 在 OpenCode 中表示"用户的明确禁止"**，是 5 种颜色里**有态度**的一种。
+
+---
+
 **上一节**：[第 08 章　执行与集成工具：Bash / Task / LSP](08-exec-tools.md)
 **下一节**：[第 10 章　Skill 架构与加载机制](10-skill-arch.md)

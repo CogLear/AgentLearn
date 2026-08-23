@@ -377,5 +377,53 @@ export async function assertExternalDirectory(ctx: Tool.Context, target?: string
 
 ---
 
+## Edit 工具的 9 种替换策略（v1.18.20）
+
+> **本图主图源**：`packages/opencode/src/tool/edit.ts` 的 `replacement` 函数
+
+Edit 工具实现 9 种**递进式**替换策略——从精确匹配到 Levenshtein 相似度匹配。灵感来自 Cline 和 Gemini CLI。每一级都是上一级的"放宽版"，给模型最大成功概率。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    Start([<b>Edit 工具</b><br/>old_string + new_string]):::c1
+
+    S1[<b>1 精确匹配</b><br/>原文逐字匹配]:::c2
+    S2[<b>2 规范化空白</b><br/>trim 行尾空白]:::c2
+    S3[<b>3 整行匹配</b><br/>按整行查找]:::c2
+    S4[<b>4 缩进归一</b><br/>删除公共前导缩进]:::c2
+    S5[<b>5 块级匹配</b><br/>先找 start 锚点]:::c2
+    S6[<b>6 锚点 + 范围</b><br/>start/end 双锚点]:::c2
+    S7[<b>7 顺序块匹配</b><br/>保持行序模糊匹配]:::c2
+    S8[<b>8 Levenshtein</b><br/>小改动相似度匹配]:::c2
+    S9[<b>9 AI 辅助</b><br/>Gemini CLI 风格的智能重写]:::c2
+
+    Fail([<b>9 级全失败</b><br/>抛 error 返回给模型<br/>模型重发更精确字符串]):::c4
+
+    Start --> S1
+    S1 -- 失败 --> S2
+    S2 -- 失败 --> S3
+    S3 -- 失败 --> S4
+    S4 -- 失败 --> S5
+    S5 -- 失败 --> S6
+    S6 -- 失败 --> S7
+    S7 -- 失败 --> S8
+    S8 -- 失败 --> S9
+    S9 -- 失败 --> Fail
+```
+
+**3 个关键观察**：
+
+1. **9 级是"由严到宽"递进**。从精确匹配 → 空白规范化 → 缩进归一 → 锚点块 → Levenshtein 相似度 → AI 辅助——每一级都是上一级的"放宽"。**任意一级成功就停下**，不会跑满 9 级。这与 pi-main 4 章的"工具自描述"是同构的：尽量让模型写的字符串生效，减少失败回灌。
+2. **第 8 级 Levenshtein 相似度匹配是"安全网"**。允许小改动（增删字符、单词替换）也能匹配——这是"猜你想要什么"的兜底。**第 9 级 AI 辅助是 Gemini CLI 风格**——如果相似度也不够，让 AI 来智能重写。
+3. **`Fail` 是 9 级全失败后的兜底**。红 4 号 Fail 抛 error 返回给模型——不是悄悄失败。**让模型知道"我尽力了但没匹配上"**——这与 3 章"永不抛出"的精神略不同：Edit 工具的可观察失败对模型有信息价值。
+
+---
+
 **上一节**：[第 06 章　Context 压缩与 Token 管理](06-compaction.md)
 **下一节**：[第 08 章　执行与集成工具：Bash / Task / LSP](08-exec-tools.md)

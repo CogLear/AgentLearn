@@ -81,4 +81,57 @@
 
 ---
 
+## OpenCode 全景地图（v1.18.20）
+
+> **本图主图源**：`package.json` workspaces（22 章 + 3 附录 = 26 个 markdown）+ 第 1 章 4 大支柱
+
+OpenCode 全书 22 章 + 3 附录 = 26 个 markdown。4 大支柱是 Agent 系统 / Session 持久化 / 工具生态 / ACP 协议。3 视角（4 大支柱 + 4 类工具 + 4 层扩展）共同构成 OpenCode 的完整架构。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    Reader([<b>读者</b><br/>26 markdown]):::c1
+
+    subgraph PILLARS["<b>4 大支柱</b>"]
+        direction TB
+        P1[<b>Agent 系统</b><br/>7 内置 + 3 隐藏<br/>ch04]:::c2
+        P2[<b>Session 持久化</b><br/>4 级 JSON<br/>ch05 + ch06]:::c2
+        P3[<b>工具生态</b><br/>13 内置 + 4 层扩展<br/>ch07-09 + ch21]:::c2
+        P4[<b>ACP 协议</b><br/>MCP 之上 UI 之下<br/>ch12-13]:::c2
+    end
+
+    subgraph TOOLS["<b>4 类工具</b>"]
+        direction LR
+        T1[<b>文件操作</b><br/>read/edit/write<br/>ch07]:::c5
+        T2[<b>执行集成</b><br/>bash/task/lsp<br/>ch08]:::c5
+        T3[<b>Skill 技能</b><br/>SKILL.md<br/>ch10-11]:::c5
+        T4[<b>Plugin 插件</b><br/>TypeScript SDK<br/>ch21]:::c5
+    end
+
+    subgraph EXT["<b>4 层扩展</b>"]
+        direction LR
+        E1[<b>L1 Agent/Command</b><br/>零代码]:::c3
+        E2[<b>L2 Skill</b><br/>Markdown]:::c3
+        E3[<b>L3 Plugin</b><br/>TypeScript]:::c3
+        E4[<b>L4 MCP</b><br/>标准协议]:::c3
+    end
+
+    Reader --> PILLARS
+    Reader --> TOOLS
+    Reader --> EXT
+```
+
+**3 个关键观察**：
+
+1. **3 视角覆盖 26 markdown**。`PILLARS 4`（业务职能）+ `TOOLS 4`（工具分类）+ `EXT 4`（扩展机制）—— 读者从任一视角都能找到对应章节。**这是 pi-main overview 风格的 OpenCode 版本**。
+2. **4 大支柱是 22 章的"主轴"**。`P1 Agent / P2 Session / P3 工具 / P4 ACP` 4 个支柱分别对应不同章节。`P3 工具生态` 覆盖最多章节（ch07-09 + ch21）——因为工具是 OpenCode 的核心扩展面。
+3. **黄 3 号 4 层扩展 = 紫 5 号 4 类工具** 是不同抽象级。**4 类工具**（按"做什么"分：文件/执行/技能/插件）是 13 内置工具的物理分类；**4 层扩展**（按"难度"分：零代码/Markdown/TypeScript/外部协议）是用户上手路径。两者**正交**——一个工具可以属于多个扩展层。
+
+---
+
 **下一节**：[第 1 章　项目概览与设计哲学](01-overview.md)
