@@ -38,23 +38,59 @@
 
 ```mermaid
 graph TD
-    A[src/ink.ts\nrender withTheme App] --> B[App.tsx\nFpsMetricsProvider\nStatsProvider\nAppStateProvider]
-    B --> C[ThemeProvider\ndesign-system/\ndark/light/auto]
-    C --> D[PromptInput\n输入框体系]
-    C --> E[Messages\n消息流]
-    C --> F[Permissions\n权限确认]
-    D --> G[BaseTextInput\nuseDeclaredCursor / usePasteHandler\nHighlightedInput / renderPlaceholder]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[src/ink.ts\nrender withTheme App]:::c1 --> B[App.tsx\nFpsMetricsProvider\nStatsProvider\nAppStateProvider]:::c2
+    B --> C[ThemeProvider\ndesign-system/\ndark/light/auto]:::c3
+    C --> D[PromptInput\n输入框体系]:::c4
+    C --> E[Messages\n消息流]:::c5
+    C --> F[Permissions\n权限确认]:::c1
+    D --> G[BaseTextInput\nuseDeclaredCursor / usePasteHandler\nHighlightedInput / renderPlaceholder]:::c2
+
+
+
 ```
 
 #### 2.3 关键数据流
 
 ```mermaid
 flowchart TD
-    A[用户按键 → stdin Ink useInput] --> B[useTextInput\n处理 Emacs/Vim 快捷键、kill ring]
-    B -- onChange value --> C[PromptInput state\nvalue / cursorOffset / mode]
-    C -- inputState --> D[BaseTextInput\n计算 renderedValue\ncursorLine / cursorColumn]
-    D --> E[HighlightedInput / Ansi\n渲染着色文本到终端]
-    E --> F[用户按 Enter → onSubmit\n→ REPL.tsx 触发 API 查询]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[用户按键 → stdin Ink useInput]:::c1 --> B[useTextInput\n处理 Emacs/Vim 快捷键、kill ring]:::c2
+    B -- onChange value --> C[PromptInput state\nvalue / cursorOffset / mode]:::c3
+    C -- inputState --> D[BaseTextInput\n计算 renderedValue\ncursorLine / cursorColumn]:::c4
+    D --> E[HighlightedInput / Ansi\n渲染着色文本到终端]:::c5
+    E --> F[用户按 Enter → onSubmit\n→ REPL.tsx 触发 API 查询]:::c1
+
+
+
 ```
 
 ---
@@ -231,28 +267,64 @@ React Compiler 生成的槽数组是普通 JS 数组，存储在组件的 Hook �
 
 ```mermaid
 graph TD
-    A[src/index.ts 启动入口\n根据 CLI flags 决定渲染哪个 Screen] --> B[REPL\n主界面]
-    A --> C[ResumeConversation\n会话恢复界面]
-    A --> D[Doctor\n诊断界面]
-    A --> E[其他命令\n非交互输出]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[src/index.ts 启动入口\n根据 CLI flags 决定渲染哪个 Screen]:::c1 --> B[REPL\n主界面]:::c2
+    A --> C[ResumeConversation\n会话恢复界面]:::c3
+    A --> D[Doctor\n诊断界面]:::c4
+    A --> E[其他命令\n非交互输出]:::c5
 
     subgraph REPL 内部子状态
-        B --> B1[Messages 消息流]
-        B --> B2[PermissionRequest 权限确认]
-        B --> B3[PromptInput 输入框]
-        B --> B4[ExitFlow / CostThresholdDialog]
+        B --> B1[Messages 消息流]:::c1
+        B --> B2[PermissionRequest 权限确认]:::c2
+        B --> B3[PromptInput 输入框]:::c3
+        B --> B4[ExitFlow / CostThresholdDialog]:::c4
     end
+
+
+
 ```
 
 #### 2.3 关键数据流
 
 ```mermaid
 flowchart TD
-    A[用户运行 claude --resume] --> B[ResumeConversation<br/>渲染会话列表<br/>loadAllProjectsMessageLogsProgressive]
-    B --> C[用户选择会话]
-    C --> D[onDone sessionId, restoredMessages, ...\n启动入口卸载 ResumeConversation\n挂载 REPL，传入 restoredMessages 和 sessionId]
-    D --> E[REPL 初始化\n反序列化消息、恢复会话元数据、恢复工作树]
-    E --> F[进入正常 REPL 交互循环]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[用户运行 claude --resume]:::c1 --> B[ResumeConversation<br/>渲染会话列表<br/>loadAllProjectsMessageLogsProgressive]:::c2
+    B --> C[用户选择会话]:::c3
+    C --> D[onDone sessionId, restoredMessages, ...\n启动入口卸载 ResumeConversation\n挂载 REPL，传入 restoredMessages 和 sessionId]:::c4
+    D --> E[REPL 初始化\n反序列化消息、恢复会话元数据、恢复工作树]:::c5
+    E --> F[进入正常 REPL 交互循环]:::c1
+
+
+
 ```
 
 ---
@@ -325,15 +397,33 @@ Claude Code 没有集中的 Screen 注册表（Registry），而是通过 `src/i
 
 ```mermaid
 flowchart TD
-    A[claude 命令启动\nsrc/index.ts] --> B{命令参数解析\nyargs / meow}
-    B -- "doctor | --doctor" --> C[渲染 Doctor Screen\nink.render ‹Doctor onDone=exit /›]
-    B --" --resume [sessionId]" --> D[渲染 ResumeConversation Screen\n或若已有 sessionId 直接恢复]
-    B --" --print / -p" --> E[非交互模式\nqueryEngine.query 直接输出]
-    B --" --json" --> F[JSON 输出模式\n无 Ink 渲染]
-    B -- "默认" --> G[渲染 REPL Screen\nInk 主入口]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[claude 命令启动\nsrc/index.ts]:::c1 --> B{命令参数解析\nyargs / meow}:::c2
+    B -- "doctor | --doctor" --> C[渲染 Doctor Screen\nink.render ‹Doctor onDone=exit /›]:::c3
+    B --" --resume [sessionId]" --> D[渲染 ResumeConversation Screen\n或若已有 sessionId 直接恢复]:::c4
+    B --" --print / -p" --> E[非交互模式\nqueryEngine.query 直接输出]:::c5
+    B --" --json" --> F[JSON 输出模式\n无 Ink 渲染]:::c1
+    B -- "默认" --> G[渲染 REPL Screen\nInk 主入口]:::c2
     D -- "用户选择会话\nonDone被调用" --> G
-    C -- "诊断完成\nonDone被调用" --> H[process.exit]
+    C -- "诊断完成\nonDone被调用" --> H[process.exit]:::c3
     G -- "用户 /exit\nonDone被调用" --> H
+
+
+
 ```
 
 **Screen 间的过渡机制**

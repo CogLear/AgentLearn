@@ -65,26 +65,44 @@
 
 ```mermaid
 flowchart TD
-    A[userId] --> B["hash(userId + SALT='friend-2026-401')"]
-    B --> C[mulberry32 PRNG 种子]
-    C --> D[rollRarity\ncommon 60% / uncommon 25%\nrare 10% / epic 4% / legendary 1%]
-    D --> E[rollSpecies\n按稀有度对应物种池]
-    E --> F[rollEyes\n随机眼睛类型]
-    F --> G{稀有度 > common?}
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[userId]:::c1 --> B["hash(userId + SALT='friend-2026-401')":::c2]
+    B --> C[mulberry32 PRNG 种子]:::c3
+    C --> D[rollRarity\ncommon 60% / uncommon 25%\nrare 10% / epic 4% / legendary 1%]:::c4
+    D --> E[rollSpecies\n按稀有度对应物种池]:::c5
+    E --> F[rollEyes\n随机眼睛类型]:::c1
+    F --> G{稀有度 > common?}:::c2
     G -->|是| H[rollHat\n随机帽子]
     G -->|否| I[无帽子]
-    H --> J[rollShiny\n1% 概率]
+    H --> J[rollShiny\n1% 概率]:::c3
     I --> J
-    J --> K[roll5Stats\nDEBUGGING/PATIENCE\nCHAOS/WISDOM/SNARK]
-    K --> L[CompanionBones\n确定性外观 永不持久化]
+    J --> K[roll5Stats\nDEBUGGING/PATIENCE\nCHAOS/WISDOM/SNARK]:::c4
+    K --> L[CompanionBones\n确定性外观 永不持久化]:::c5
 
     subgraph 绕过 canary 扫描
-        M["String.fromCharCode(...)"] -->|运行时构造| N["物种名\n避免字面量触发\nexcluded-strings.txt 扫描"]
+        M["String.fromCharCode(...)":::c1] -->|运行时构造| N["物种名\n避免字面量触发\nexcluded-strings.txt 扫描"]
     end
 
-    L --> O[rollCache 缓存\n避免热路径重复计算]
-    O --> P[CompanionSprite 渲染\n每 500ms 切换 IDLE_SEQUENCE 帧]
-    P --> Q["{E} 占位符 ➜ 眼睛字符\n-1 帧 ➜ 眨眼覆盖"]
+    L --> O[rollCache 缓存\n避免热路径重复计算]:::c2
+    O --> P[CompanionSprite 渲染\n每 500ms 切换 IDLE_SEQUENCE 帧]:::c3
+    P --> Q["{E} 占位符 ➜ 眼睛字符\n-1 帧 ➜ 眨眼覆盖":::c4]
+
+
+
 ```
 
 ```
@@ -328,8 +346,23 @@ stateDiagram-v2
 
 ```mermaid
 flowchart TD
-    A[用户按键 NORMAL 模式] --> B[useVimInput.handleVimInput]
-    B --> C{vimState.type}
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[用户按键 NORMAL 模式]:::c1 --> B[useVimInput.handleVimInput]:::c2
+    B --> C{vimState.type}:::c3
 
     C -->|idle| D[fromIdle]
     C -->|count| E[fromCount]
@@ -347,9 +380,12 @@ flowchart TD
     F -->|动作键| N[executeOperatorMotion\ncount × motion]
     G -->|动作键| N
 
-    N --> O[execute → ctx.deleteRange\n/ insertText / setOffset]
-    O --> P[vimStateRef.current = idle]
-    P --> Q[记录 lastChange\n供 dot-repeat 使用]
+    N --> O[execute → ctx.deleteRange\n/ insertText / setOffset]:::c4
+    O --> P[vimStateRef.current = idle]:::c5
+    P --> Q[记录 lastChange\n供 dot-repeat 使用]:::c1
+
+
+
 ```
 
 **语音输入数据流：**
@@ -599,15 +635,20 @@ export function transition(
 
 ```mermaid
 graph TD
-    COMP[REPL.tsx / PromptInput.tsx\n组件层]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    COMP[REPL.tsx / PromptInput.tsx\n组件层]:::c1
 
     subgraph hooks["钩子层"]
-        VIM[useVimInput\nVim 状态机封装]
-        VS[useVirtualScroll\n虚拟滚动]
-        AKH[useArrowKeyHistory\n历史导航]
-        TI[useTextInput\n基础输入逻辑]
-        SSE[useSyncExternalStore\n滚动位置外部存储订阅]
-        TOOLS[工具层\nCursor / killRing / inputFilter]
+        VIM[useVimInput\nVim 状态机封装]:::c2
+        VS[useVirtualScroll\n虚拟滚动]:::c3
+        AKH[useArrowKeyHistory\n历史导航]:::c4
+        TI[useTextInput\n基础输入逻辑]:::c5
+        SSE[useSyncExternalStore\n滚动位置外部存储订阅]:::c1
+        TOOLS[工具层\nCursor / killRing / inputFilter]:::c2
     end
 
     COMP --> VIM
@@ -616,17 +657,36 @@ graph TD
     VIM --> TI
     VS --> SSE
     TI --> TOOLS
+
 ```
 
 #### 2.3 关键数据流
 
 ```mermaid
 flowchart TD
-    A[用户按键\nInk useInput 事件] --> B[useVimInput.handleVimInput]
-    B --> C[transition vimState / input / ctx\n→ TransitionResult\nNORMAL 模式]
-    C --> D[execute 或 next state\nctx.setOffset / ctx.deleteRange\nctx.enterInsert ...]
-    D --> E[useTextInput\n底层字符串操作]
-    E --> F[onChange newValue\n→ React 状态更新 → 重渲染]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[用户按键\nInk useInput 事件]:::c1 --> B[useVimInput.handleVimInput]:::c2
+    B --> C[transition vimState / input / ctx\n→ TransitionResult\nNORMAL 模式]:::c3
+    C --> D[execute 或 next state\nctx.setOffset / ctx.deleteRange\nctx.enterInsert ...]:::c4
+    D --> E[useTextInput\n底层字符串操作]:::c5
+    E --> F[onChange newValue\n→ React 状态更新 → 重渲染]:::c1
+
+
+
 ```
 
 ---
@@ -804,13 +864,18 @@ Claude Code 的"输出样式系统"（Output Styles）是一套通过**系统提
 
 ```mermaid
 graph TD
-    SP[系统提示构建\nbuildEffectiveSystemPrompt\nsrc/utils/systemPrompt.ts]
-    OSC[getOutputStyleConfig]
-    BUILTIN[OUTPUT_STYLE_CONFIG\n内置样式]
-    FS[getOutputStyleDirStyles\n文件系统加载]
-    PLUGIN[loadPluginOutputStyles\n插件样式]
-    USER[用户样式\n~/.claude/output-styles/*.md]
-    PROJ[项目样式\n./.claude/output-styles/*.md]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    SP[系统提示构建\nbuildEffectiveSystemPrompt\nsrc/utils/systemPrompt.ts]:::c1
+    OSC[getOutputStyleConfig]:::c2
+    BUILTIN[OUTPUT_STYLE_CONFIG\n内置样式]:::c3
+    FS[getOutputStyleDirStyles\n文件系统加载]:::c4
+    PLUGIN[loadPluginOutputStyles\n插件样式]:::c5
+    USER[用户样式\n~/.claude/output-styles/*.md]:::c1
+    PROJ[项目样式\n./.claude/output-styles/*.md]:::c2
 
     SP --> OSC
     OSC --> BUILTIN
@@ -818,17 +883,36 @@ graph TD
     OSC --> PLUGIN
     FS --> USER
     FS --> PROJ
+
 ```
 
 #### 2.3 关键数据流
 
 ```mermaid
 flowchart TD
-    A[用户设置 /output-style Explanatory] --> B[settings.outputStyle = Explanatory]
-    B --> C[getOutputStyleConfig\n→ OUTPUT_STYLE_CONFIG Explanatory\n.prompt / .keepCodingInstructions = true]
-    C --> D[buildEffectiveSystemPrompt\n将 style.prompt 注入系统提示\nkeepCodingInstructions=true 时保留代码指令]
-    D --> E[Claude API 请求\nsystem: ...Explanatory Style Active...]
-    E --> F[Claude 输出每段代码前后\n插入 ★ Insight 教育框]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[用户设置 /output-style Explanatory]:::c1 --> B[settings.outputStyle = Explanatory]:::c2
+    B --> C[getOutputStyleConfig\n→ OUTPUT_STYLE_CONFIG Explanatory\n.prompt / .keepCodingInstructions = true]:::c3
+    C --> D[buildEffectiveSystemPrompt\n将 style.prompt 注入系统提示\nkeepCodingInstructions=true 时保留代码指令]:::c4
+    D --> E[Claude API 请求\nsystem: ...Explanatory Style Active...]:::c5
+    E --> F[Claude 输出每段代码前后\n插入 ★ Insight 教育框]:::c1
+
+
+
 ```
 
 ---

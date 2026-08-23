@@ -52,22 +52,40 @@ SDK 模式下的结构化双向 I/O 引擎。从 stdin 读取 NDJSON 格式的 `
 
 ```mermaid
 graph TD
-    A[entrypoints/cli.tsx] --> B[main.tsx]
-    B --> C[cli/print.ts\nrunHeadless]
-    C --> D[cli/structuredIO.ts\nStructuredIO]
-    D --> E[cli/remoteIO.ts\nRemoteIO]
-    E --> F[cli/transports/]
-    F --> F1[WebSocketTransport.ts]
-    F --> F2[SSETransport.ts]
-    F --> F3[HybridTransport.ts]
-    F --> F4[ccrClient.ts]
-    C --> G[QueryEngine.ts]
-    B --> H[cli/handlers/\n动态导入，按需加载]
-    H --> H1[mcp.tsx]
-    H --> H2[auth.ts]
-    H --> H3[plugins.ts]
-    H --> H4[agents.ts]
-    H --> H5[autoMode.ts]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[entrypoints/cli.tsx]:::c1 --> B[main.tsx]:::c2
+    B --> C[cli/print.ts\nrunHeadless]:::c3
+    C --> D[cli/structuredIO.ts\nStructuredIO]:::c4
+    D --> E[cli/remoteIO.ts\nRemoteIO]:::c5
+    E --> F[cli/transports/]:::c1
+    F --> F1[WebSocketTransport.ts]:::c2
+    F --> F2[SSETransport.ts]:::c3
+    F --> F3[HybridTransport.ts]:::c4
+    F --> F4[ccrClient.ts]:::c5
+    C --> G[QueryEngine.ts]:::c1
+    B --> H[cli/handlers/\n动态导入，按需加载]:::c2
+    H --> H1[mcp.tsx]:::c3
+    H --> H2[auth.ts]:::c4
+    H --> H3[plugins.ts]:::c5
+    H --> H4[agents.ts]:::c1
+    H --> H5[autoMode.ts]:::c2
+
+
+
 ```
 
 ### 2.3 关键数据流
@@ -76,20 +94,38 @@ graph TD
 
 ```mermaid
 flowchart TD
-    A[stdin NDJSON] --> B[StructuredIO.read\nAsyncGenerator 逐行解析]
-    B --> C{消息类型}
-    C -- SDKUserMessage --> D[QueryEngine 主循环]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[stdin NDJSON]:::c1 --> B[StructuredIO.read\nAsyncGenerator 逐行解析]:::c2
+    B --> C{消息类型}:::c3
+    C -- SDKUserMessage --> D[QueryEngine 主循环]:::c4
     C -- StdinMessage\ncontrol_response --> D
-    D --> E{需要权限?}
-    E -- 是 --> F[sendRequest can_use_tool\n→ outbound 流]
-    E -- 否 --> G[StructuredIO.outbound\nStream StdoutMessage]
+    D --> E{需要权限?}:::c5
+    E -- 是 --> F[sendRequest can_use_tool\n→ outbound 流]:::c1
+    E -- 否 --> G[StructuredIO.outbound\nStream StdoutMessage]:::c2
     F --> G
-    G --> H[stream_event\n文本块/工具使用块]
-    G --> I[control_request\n权限请求]
-    G --> J[result\n最终结果]
-    H --> K[stdout NDJSON 逐行]
+    G --> H[stream_event\n文本块/工具使用块]:::c3
+    G --> I[control_request\n权限请求]:::c4
+    G --> J[result\n最终结果]:::c5
+    H --> K[stdout NDJSON 逐行]:::c1
     I --> K
     J --> K
+
+
+
 ```
 
 **传输层状态机（WebSocketTransport）**

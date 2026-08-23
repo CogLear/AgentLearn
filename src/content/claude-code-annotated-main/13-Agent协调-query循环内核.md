@@ -41,16 +41,34 @@
 
 ```mermaid
 graph TD
-    A[QueryEngine.submitMessage] -- 调用 --> B[query params]
-    B -- yield* --> C[queryLoop params]
-    C --> D[deps.microcompact\n消息压缩]
-    C --> E[deps.autocompact\n自动紧缩\nsnipModule\ncontextCollapse]
-    C --> F[deps.callModel\nAPI 流式调用]
-    F --> G[StreamingToolExecutor\n并行工具执行]
-    D --> H[messagesForQuery\n本轮消息]
-    G --> I[toolResults]
-    I --> J[runTools / 工具执行]
-    J --> K[continue 下一轮]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[QueryEngine.submitMessage]:::c1 -- 调用 --> B[query params]:::c2
+    B -- yield* --> C[queryLoop params]:::c3
+    C --> D[deps.microcompact\n消息压缩]:::c4
+    C --> E[deps.autocompact\n自动紧缩\nsnipModule\ncontextCollapse]:::c5
+    C --> F[deps.callModel\nAPI 流式调用]:::c1
+    F --> G[StreamingToolExecutor\n并行工具执行]:::c2
+    D --> H[messagesForQuery\n本轮消息]:::c3
+    G --> I[toolResults]:::c4
+    I --> J[runTools / 工具执行]:::c5
+    J --> K[continue 下一轮]:::c1
+
+
+
 ```
 
 **关键依赖注入**：`deps` 对象（来自 `productionDeps()` 或测试注入）封装了 `callModel`、`autocompact`、`microcompact`、`uuid` 等外部依赖，使 `queryLoop` 的核心逻辑可在测试中替换任何依赖。
@@ -59,19 +77,37 @@ graph TD
 
 ```mermaid
 flowchart TD
-    A[进入循环] --> B[①applyToolResultBudget\n限制工具结果总大小]
-    B --> C[②snipCompactIfNeeded\nHISTORY_SNIP 片段压缩]
-    C --> D[③microcompact\n微压缩，单工具结果压缩]
-    D --> E[④contextCollapse.applyCollapsesIfNeeded\n上下文折叠]
-    E --> F[⑤autocompact\n自动完整压缩，阈值触发]
-    F --> G[⑥calculateTokenWarningState\n检查是否达到阻塞限制]
-    G --> H[⑦for await of deps.callModel\n发起流式 API 请求]
-    H --> I[yield message 透传给上游\n记录 tool_use 块\nStreamingToolExecutor.addTool]
-    I --> J{⑧needsFollowUp?}
-    J -- 是 --> K[执行工具 → 收集 toolResults\nstate = messages + results → continue]
-    J -- 否 --> L{异常状态?}
-    L -- 可恢复 --> M[压缩/escalate → continue]
-    L -- 不可恢复 --> N[return Terminal]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[进入循环]:::c1 --> B[①applyToolResultBudget\n限制工具结果总大小]:::c2
+    B --> C[②snipCompactIfNeeded\nHISTORY_SNIP 片段压缩]:::c3
+    C --> D[③microcompact\n微压缩，单工具结果压缩]:::c4
+    D --> E[④contextCollapse.applyCollapsesIfNeeded\n上下文折叠]:::c5
+    E --> F[⑤autocompact\n自动完整压缩，阈值触发]:::c1
+    F --> G[⑥calculateTokenWarningState\n检查是否达到阻塞限制]:::c2
+    G --> H[⑦for await of deps.callModel\n发起流式 API 请求]:::c3
+    H --> I[yield message 透传给上游\n记录 tool_use 块\nStreamingToolExecutor.addTool]:::c4
+    I --> J{⑧needsFollowUp?}:::c5
+    J -- 是 --> K[执行工具 → 收集 toolResults\nstate = messages + results → continue]:::c1
+    J -- 否 --> L{异常状态?}:::c2
+    L -- 可恢复 --> M[压缩/escalate → continue]:::c3
+    L -- 不可恢复 --> N[return Terminal]:::c4
+
+
+
 ```
 
 ---
@@ -500,6 +536,12 @@ async function* queryLoop(
 
 ```mermaid
 classDiagram
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    class QueryParams:::c1
   class QueryParams {
     +messages: Message[]
     +systemPrompt: SystemPrompt
@@ -515,6 +557,7 @@ classDiagram
     +taskBudget: object
     +deps: QueryDeps
   }
+    class State:::c2
   class State {
     +messages: Message[]
     +toolUseContext: ToolUseContext
@@ -527,6 +570,7 @@ classDiagram
     +turnCount: number
     +transition: Continue
   }
+    class Query:::c3
   class Query {
     +query(params) AsyncGenerator
     -queryLoop(params, uuids) AsyncGenerator
@@ -534,6 +578,7 @@ classDiagram
   QueryParams ..> Query : 入参
   State ..> Query : 内部状态
   Query --> State : 跨迭代持有
+
 ```
 
 > **源码版本**：v2.1.88（反编译 source map 还原）。所有行号基于 `claude-code-reverse-main` 仓库。

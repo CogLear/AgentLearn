@@ -39,16 +39,33 @@
 ### 2.2 模块依赖关系图
 
 ```mermaid
-graph TD
-    A[entrypoints/cli.tsx] --> B[main.tsx 本模块]
-    B --> C[bootstrap/state.ts\n全局会话状态]
-    B --> D[entrypoints/init.ts\ninit 函数]
-    B --> E[tools.ts\n工具注册]
-    D --> F[services/mcp/client.ts\nMCP 预连接]
-    D --> G[utils/settings\n配置加载]
-    E --> H[cli/print.ts\n无头打印模式]
-    E --> I[replLauncher.tsx\n交互式 REPL]
-    H --> J[ink.js\nReact/Ink TUI]
+flowchart TB
+    classDef entryStyle fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef stateStyle fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef initStyle fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef toolStyle fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef outputStyle fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    A[entrypoints/cli.tsx]:::entryStyle
+    B[main.tsx 本模块]:::entryStyle
+    C[bootstrap/state.ts<br/>全局会话状态]:::stateStyle
+    D[entrypoints/init.ts<br/>init 函数]:::initStyle
+    E[tools.ts<br/>工具注册]:::toolStyle
+    F[services/mcp/client.ts<br/>MCP 预连接]:::initStyle
+    G[utils/settings<br/>配置加载]:::initStyle
+    H[cli/print.ts<br/>无头打印模式]:::outputStyle
+    I[replLauncher.tsx<br/>交互式 REPL]:::outputStyle
+    J[ink.js<br/>React/Ink TUI]:::outputStyle
+
+    A --> B
+    B --> C
+    B --> D
+    B --> E
+    D --> F
+    D --> G
+    E --> H
+    E --> I
+    H --> J
     I --> J
 ```
 
@@ -56,17 +73,45 @@ graph TD
 
 ```mermaid
 flowchart TD
-    A[进程启动] --> B[副作用: profileCheckpoint\nstartMdmRawRead\nstartKeychainPrefetch]
-    B --> C[main 被 cli.tsx 调用]
-    C --> D[特殊 argv 预处理\ncc:// / assistant / ssh\n判断 isNonInteractive\neagerLoadSettings]
-    D --> E[run → Commander preAction 钩子]
-    E --> F[ensureMdmSettingsLoaded\nensureKeychainPrefetchCompleted\ninit / initSinks\nrunMigrations\nloadRemoteManagedSettings]
-    F --> G[action handler 核心逻辑]
-    G --> H[showSetupScreens\n加载命令和 Agent 定义\n解析 MCP 配置]
-    H --> I{isNonInteractiveSession?}
-    I -- 是 --> J[runHeadless\ncli/print.ts]
-    I -- 否 --> K[launchRepl\nreplLauncher.tsx]
+    classDef startupStyle fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef sideEffectStyle fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef mainStyle fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef actionStyle fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef decideStyle fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef outputStyle fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    A[进程启动]:::startupStyle
+    B["副作用:<br/>profileCheckpoint<br/>startMdmRawRead<br/>startKeychainPrefetch"]:::sideEffectStyle
+    C[main 被 cli.tsx 调用]:::mainStyle
+    D["特殊 argv 预处理<br/>cc:// / assistant / ssh<br/>判断 isNonInteractive<br/>eagerLoadSettings"]:::sideEffectStyle
+    E[run → Commander preAction 钩子]:::mainStyle
+    F["ensureMdmSettingsLoaded<br/>ensureKeychainPrefetchCompleted<br/>init / initSinks<br/>runMigrations<br/>loadRemoteManagedSettings"]:::actionStyle
+    G[action handler 核心逻辑]:::actionStyle
+    H["showSetupScreens<br/>加载命令和 Agent 定义<br/>解析 MCP 配置"]:::actionStyle
+    I{isNonInteractiveSession?}:::decideStyle
+    J["runHeadless<br/>cli/print.ts"]:::outputStyle
+    K["launchRepl<br/>replLauncher.tsx"]:::outputStyle
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+    I -- 是 --> J
+    I -- 否 --> K
 ```
+
+**色彩分组说明**：
+
+- 🟣 **紫色 A** —— 进程启动
+- 🟡 **黄色 B D** —— 副作用（profileCheckpoint / 预取 / argv 预处理）
+- 🔵 **蓝色 C E** —— main / run 核心入口
+- 🟢 **绿色 F G H** —— preAction / action / 加载 setup
+- 🔴 **红色 I** —— 关键决策（isNonInteractive?）
+- 🟣 **紫色 J K** —— 输出（headless / REPL）
 
 ## 2.3　核心实现走读（怎么做的）
 
@@ -481,31 +526,51 @@ async function run(): Promise<CommanderCommand> {
 
 ```mermaid
 classDiagram
-  class Main {
-    +main() Promise~void~
-    +run() Promise~Commander~
-    +startDeferredPrefetches() void
-    +runMigrations() void
-  }
-  class CLIEntrypoint {
-    +cli: CommanderCommand
-    +parse(argv)
-  }
-  class Init {
-    +init() Promise~InitState~
-    +loadAuth() Auth
-    +loadConfig() Config
-  }
-  class AppState {
-    +cwd: string
-    +permissionMode: string
-    +model: string
-  }
-  Main --> CLIEntrypoint : 加载
-  Main --> Init : 异步 import
-  Main --> AppState : 初始化后注入
-  CLIEntrypoint --> AppState : 写入参数
+    direction LR
+    classDef entryStyle fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef stateStyle fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef initStyle fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef appStyle fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    class Main:::entryStyle
+    class CLIEntrypoint:::entryStyle
+    class Init:::initStyle
+    class AppState:::stateStyle
+
+    class Main {
+        +main() Promise~void~
+        +run() Promise~Commander~
+        +startDeferredPrefetches() void
+        +runMigrations() void
+    }
+    class CLIEntrypoint {
+        +cli: CommanderCommand
+        +parse(argv)
+    }
+    class Init {
+        +init() Promise~InitState~
+        +loadAuth() Auth
+        +loadConfig() Config
+    }
+    class AppState {
+        +cwd: string
+        +permissionMode: string
+        +model: string
+    }
+    Main --> CLIEntrypoint : 加载
+    Main --> Init : 异步 import
+    Main --> AppState : 初始化后注入
+    CLIEntrypoint --> AppState : 写入参数
 ```
+
+**色彩分组说明**：
+
+- 🟡 **黄色 Main / CLIEntrypoint** —— 入口（main.tsx + cli.tsx）
+- 🟢 **绿色 Init** —— 初始化（init 函数）
+- 🔵 **蓝色 AppState** —— 全局状态
+- 🟣 **紫色（无对应类）** —— 入口 → 状态的依赖方向
+
+依赖关系**自上而下**：Main 加载 CLIEntrypoint + 异步 import Init + 初始化后注入 AppState，CLIEntrypoint 把命令行参数写入 AppState。
 
 > **源码版本**：v2.1.88（反编译 source map 还原）。所有行号基于 `claude-code-reverse-main` 仓库。
 

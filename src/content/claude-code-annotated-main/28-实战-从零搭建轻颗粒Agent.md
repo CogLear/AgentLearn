@@ -71,8 +71,23 @@
 
 ```mermaid
 flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
     subgraph MVA最小可行架构
-        A[用户 CLI 入口\nprocess.argv / readline] -->|用户 prompt| B[SessionManager\nmutableMessages / totalTokens]
+        A[用户 CLI 入口\nprocess.argv / readline]:::c1 -->|用户 prompt| B[SessionManager\nmutableMessages / totalTokens]
         B -->|submit 触发| C[QueryLoop\nwhile true 驱动]
         C -->|流式请求| D[API 层\nAnthropic Client\n流式 SSE]
         C -->|并行执行| E[工具池\nReadFile / WriteFile\nBash / Glob]
@@ -82,12 +97,15 @@ flowchart TD
     end
 
     subgraph 上下文管理
-        C --> F{token 超 70%?}
+        C --> F{token 超 70%?}:::c2
         F -->|是| G[autocompact\n摘要压缩]
         F -->|单条超长| H[snip\n截断工具结果]
         G --> C
         H --> C
     end
+
+
+
 ```
 
 **必须保留的三个核心机制：**
@@ -507,6 +525,12 @@ async function confirmWrite(description: string): Promise<boolean> {
 
 ```mermaid
 classDiagram
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    class MinimalClient:::c1
   class MinimalClient {
     +API_KEY: string
     +API_URL: string
@@ -519,10 +543,12 @@ classDiagram
     +description: string
     +input_schema: JSONSchema
   }
+    class Message:::c2
   class Message {
     +role: "user"|"assistant"
     +content: string|ContentBlock[]
   }
+    class ContentBlock:::c3
   class ContentBlock {
     +type: "text"|"tool_use"|"tool_result"
     +text: string
@@ -533,6 +559,7 @@ classDiagram
   MinimalClient --> Tool : 定义
   MinimalClient --> Message : 维护历史
   Message --> ContentBlock : 包含
+
 ```
 
 > **源码版本**：v2.1.88（反编译 source map 还原）。所有行号基于 `claude-code-reverse-main` 仓库。

@@ -381,25 +381,43 @@ CCR 会话容器运行在严格的网络隔离环境中，直接出站流量受�
 
 ```mermaid
 flowchart LR
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
     subgraph 容器内
-        A[子进程\nBash/Python/MCP] -->|HTTPS_PROXY| B[本地中继\n127.0.0.1:ephemeral]
+        A[子进程\nBash/Python/MCP]:::c1 -->|HTTPS_PROXY| B[本地中继\n127.0.0.1:ephemeral]
         B -->|HTTP CONNECT| C[relay.ts\nhandleData]
         C -->|encodeChunk\nProtobuf 帧| D[WebSocket 隧道]
     end
 
     subgraph CCR 集群
-        D --> E[上游代理服务\nGKE L7 ingress]
+        D --> E[上游代理服务\nGKE L7 ingress]:::c2
         E -->|MITM TLS\n注入凭证| F[目标 HTTPS 服务]
     end
 
     subgraph 启动阶段
-        G[initUpstreamProxy] --> H[读取 session_token]
-        H --> I[setNonDumpable\nprctl PR_SET_DUMPABLE=0]
-        I --> J[下载 MITM CA 证书]
-        J --> K[合并 CA Bundle\n~/.ccr/ca-bundle.crt]
+        G[initUpstreamProxy]:::c3 --> H[读取 session_token]:::c4
+        H --> I[setNonDumpable\nprctl PR_SET_DUMPABLE=0]:::c5
+        I --> J[下载 MITM CA 证书]:::c1
+        J --> K[合并 CA Bundle\n~/.ccr/ca-bundle.crt]:::c2
         K --> B
-        B --> L[unlink session_token\n堆内存保护]
+        B --> L[unlink session_token\n堆内存保护]:::c3
     end
+
+
+
 ```
 
 **上游代理隧道建立流程：**
@@ -687,35 +705,53 @@ React 组件树（Ink UI）
 
 ```mermaid
 flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
     subgraph LLM请求前
-        A[LLM API 请求发起] --> B{memoize 缓存命中?}
+        A[LLM API 请求发起]:::c1 --> B{memoize 缓存命中?}:::c2
         B -->|命中| C[返回缓存上下文]
         B -->|未命中| D[并发执行]
     end
 
     subgraph getSystemContext
-        D --> E[getGitStatus\ngit status/log/branch 并发]
-        D --> F[getSystemPromptInjection\n缓存破坏字符串\nant-only]
-        E --> G[合并 system 上下文]
+        D --> E[getGitStatus\ngit status/log/branch 并发]:::c3
+        D --> F[getSystemPromptInjection\n缓存破坏字符串\nant-only]:::c4
+        E --> G[合并 system 上下文]:::c5
         F --> G
     end
 
     subgraph getUserContext
-        D --> H[getClaudeMds\n遍历 CLAUDE.md 文件链]
-        D --> I[getLocalISODate\n当前日期]
-        H --> J[合并 user 上下文]
+        D --> H[getClaudeMds\n遍历 CLAUDE.md 文件链]:::c1
+        D --> I[getLocalISODate\n当前日期]:::c2
+        H --> J[合并 user 上下文]:::c3
         I --> J
     end
 
-    G --> K[插入 LLM system 字段]
+    G --> K[插入 LLM system 字段]:::c4
     J --> K
     C --> K
 
     subgraph native-ts运行时选择
-        L[模块调用] --> M{Rust NAPI .node 可用?}
+        L[模块调用]:::c5 --> M{Rust NAPI .node 可用?}:::c1
         M -->|是| N[color-diff: syntect\nfile-index: nucleo\nyoga-layout: C++]
         M -->|否 降级| O[TypeScript 替代实现\nhighlight.js / 自实现评分 / Yoga TS]
     end
+
+
+
 ```
 
 **系统提示上下文构建：**

@@ -46,16 +46,34 @@ Claude Code 的工具系统是整个 AI 代理能力的基础设施层。它通�
 
 ```mermaid
 graph TD
-    A[主循环 MainLoop\nassembleToolPool → ToolPool] --> B[Tool.ts buildTool\nToolDef I O 接口契约]
-    B --> C[文件类\nFileRead / FileEdit\nFileWrite / GlobTool\nGrepTool]
-    B --> D[执行类\nBash / REPL\nPower / Shell]
-    B --> E[MCP类\nMCPTool / McpAuth\nListMcp / ReadMcp]
-    B --> F[Agent/Task类\nAgentTool / TaskCreate\nSendMessage / TeamCreate]
-    C --> G[shared/ 共享基础设施\ngitOperationTracking.ts\nspawnMultiAgent.ts]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[主循环 MainLoop\nassembleToolPool → ToolPool]:::c1 --> B[Tool.ts buildTool\nToolDef I O 接口契约]:::c2
+    B --> C[文件类\nFileRead / FileEdit\nFileWrite / GlobTool\nGrepTool]:::c3
+    B --> D[执行类\nBash / REPL\nPower / Shell]:::c4
+    B --> E[MCP类\nMCPTool / McpAuth\nListMcp / ReadMcp]:::c5
+    B --> F[Agent/Task类\nAgentTool / TaskCreate\nSendMessage / TeamCreate]:::c1
+    C --> G[shared/ 共享基础设施\ngitOperationTracking.ts\nspawnMultiAgent.ts]:::c2
     D --> G
     E --> G
     F --> G
-    G --> H[utils/ 工具库\npermissions/ file.js glob.js\nripgrep.js sandbox/ bash/\ntasks.js cwd.js]
+    G --> H[utils/ 工具库\npermissions/ file.js glob.js\nripgrep.js sandbox/ bash/\ntasks.js cwd.js]:::c3
+
+
+
 ```
 
 ### 2.3 关键数据流
@@ -64,13 +82,31 @@ graph TD
 
 ```mermaid
 flowchart TD
-    A[模型输出 tool_use block] --> B[工具名匹配\ntoolMatchesName]
-    B --> C[backfillObservableInput\n路径展开、标准化]
-    C --> D[validateInput\n格式/语义验证，无副作用]
-    D --> E[checkPermissions\n权限检查，可能触发用户询问]
-    E --> F[call\n实际执行，有副作用]
-    F --> G[mapToolResultToToolResultBlockParam\n序列化为 API 格式]
-    G --> H[renderToolResultMessage\nUI 渲染]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[模型输出 tool_use block]:::c1 --> B[工具名匹配\ntoolMatchesName]:::c2
+    B --> C[backfillObservableInput\n路径展开、标准化]:::c3
+    C --> D[validateInput\n格式/语义验证，无副作用]:::c4
+    D --> E[checkPermissions\n权限检查，可能触发用户询问]:::c5
+    E --> F[call\n实际执行，有副作用]:::c1
+    F --> G[mapToolResultToToolResultBlockParam\n序列化为 API 格式]:::c2
+    G --> H[renderToolResultMessage\nUI 渲染]:::c3
+
+
+
 ```
 
 ## 6.3　核心实现走读
@@ -469,6 +505,11 @@ export function buildTool<D extends AnyToolDef>(def: D): BuiltTool<D> {
 
 ```mermaid
 classDiagram
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
   class ToolDef~I,O,P~ {
     +name: string
     +aliases: string[]
@@ -476,6 +517,7 @@ classDiagram
     +call(args, ctx, canUseTool) Promise
     +description(input) string
   }
+    class ToolUseContext:::c1
   class ToolUseContext {
     +messages: Message[]
     +systemPrompt: SystemPrompt
@@ -484,11 +526,13 @@ classDiagram
     +setAppState: SetAppState
     +getAppState: GetAppState
   }
+    class ValidationResult:::c2
   class ValidationResult {
     +result: ALLOW|DENY
     +message: string
     +errorCode: number
   }
+    class ToolDefaults:::c3
   class ToolDefaults {
     +isEnabled() true
     +isConcurrencySafe() false
@@ -498,6 +542,7 @@ classDiagram
   ToolDef ..> ToolUseContext : 调用时传入
   ToolDef ..> ValidationResult : 返回
   ToolDef --> ToolDefaults : buildTool 合并
+
 ```
 
 > **源码版本**：v2.1.88（反编译 source map 还原）。所有行号基于 `claude-code-reverse-main` 仓库。

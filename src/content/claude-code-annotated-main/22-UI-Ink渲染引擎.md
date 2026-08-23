@@ -31,25 +31,61 @@ Claude Code 的 UI 层并非直接操作终端转义序列，而是借助 **Ink*
 
 ```mermaid
 graph TD
-    A[src/ink.ts 入口\nwithTheme → ThemeProvider → inkRender] --> B[Ink class\nink.tsx 顶层协调类\n帧调度 / log-update / stdin]
-    B --> C[reconciler.ts\nReact 协调器]
-    B --> D[renderer.ts\n布局→帧]
-    B --> E[focus.ts\n焦点管理]
-    C --> F[dom.ts\n虚拟 DOM]
-    F --> G[layout/\nYoga 引擎]
-    D --> H[output.ts\n字符缓冲区]
-    H --> I[screen.ts\n双缓冲区]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[src/ink.ts 入口\nwithTheme → ThemeProvider → inkRender]:::c1 --> B[Ink class\nink.tsx 顶层协调类\n帧调度 / log-update / stdin]:::c2
+    B --> C[reconciler.ts\nReact 协调器]:::c3
+    B --> D[renderer.ts\n布局→帧]:::c4
+    B --> E[focus.ts\n焦点管理]:::c5
+    C --> F[dom.ts\n虚拟 DOM]:::c1
+    F --> G[layout/\nYoga 引擎]:::c2
+    D --> H[output.ts\n字符缓冲区]:::c3
+    H --> I[screen.ts\n双缓冲区]:::c4
+
+
+
 ```
 
 ### 2.3 关键数据流
 
 ```mermaid
 flowchart TD
-    A[JSX 组件树] --> B[React 协调 reconciler.ts\n→ 虚拟 DOM 树 DOMElement / TextNode]
-    B --> C[Yoga 布局计算 layout/engine.ts\n→ 节点带坐标/尺寸的布局树]
-    C --> D[renderNodeToOutput\nrender-node-to-output.ts\n→ Output 操作序列 write / blit / clip]
-    D --> E[output.get → Screen 字符缓冲区]
-    E --> F[log-update 差量比较\n前帧 vs 后帧\n→ 终端转义序列 ANSI codes → stdout]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[JSX 组件树]:::c1 --> B[React 协调 reconciler.ts\n→ 虚拟 DOM 树 DOMElement / TextNode]:::c2
+    B --> C[Yoga 布局计算 layout/engine.ts\n→ 节点带坐标/尺寸的布局树]:::c3
+    C --> D[renderNodeToOutput\nrender-node-to-output.ts\n→ Output 操作序列 write / blit / clip]:::c4
+    D --> E[output.get → Screen 字符缓冲区]:::c5
+    E --> F[log-update 差量比较\n前帧 vs 后帧\n→ 终端转义序列 ANSI codes → stdout]:::c1
+
+
+
 ```
 
 ---

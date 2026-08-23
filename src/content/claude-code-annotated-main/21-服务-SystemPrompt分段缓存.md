@@ -68,10 +68,15 @@ system: [
 
 ```mermaid
 flowchart LR
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
     subgraph Static["静态区域 (scope: global)"]
         S1[角色定义] --> S2[行为规范] --> S3[工具优先级指导]
     end
-    BOUNDARY["SYSTEM_PROMPT_DYNAMIC_BOUNDARY"]
+    BOUNDARY["SYSTEM_PROMPT_DYNAMIC_BOUNDARY"]:::c1
     subgraph Dynamic["动态区域 (per-session)"]
         D1[CLAUDE.md内容] --> D2[Git状态] --> D3[MCP指令]
     end
@@ -80,6 +85,7 @@ flowchart LR
     style BOUNDARY fill:#b8a878,color:#1a1a1a
     style Static fill:#d8e3e6
     style Dynamic fill:#ece2c8
+
 ```
 
 ### 2.3 模块依赖关系图
@@ -232,15 +238,33 @@ async function discoverClaudeMds(cwd: string): Promise<string[]> {
 
 ```mermaid
 flowchart TD
-    START[从当前工作目录开始] --> CHECK{当前目录\n存在 CLAUDE.md?}
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    START[从当前工作目录开始]:::c1 --> CHECK{当前目录\n存在 CLAUDE.md?}:::c2
     CHECK -->|是| READ[读取并前置插入\n父级优先级更高]
     CHECK -->|否| NEXT
-    READ --> NEXT{已到达\n文件系统根目录?}
+    READ --> NEXT{已到达\n文件系统根目录?}:::c3
     NEXT -->|否| UP[向上一级目录]
     UP --> CHECK
     NEXT -->|是| GLOBAL[加载 ~/.claude/CLAUDE.md\n用户全局配置]
-    GLOBAL --> INJECT[注入动态区域\n子目录配置优先级最高]
+    GLOBAL --> INJECT[注入动态区域\n子目录配置优先级最高]:::c4
     style INJECT fill:#6a8a6a,color:#fff
+
+
+
 ```
 
 **CLAUDE.md 的双重用途**：发现的内容不仅注入动态区域，还被缓存到 `bootstrap/state.ts` 的 `cachedClaudeMdContent`，供 `auto` 模式分类器（yoloClassifier）读取。这打破了潜在循环依赖：`yoloClassifier → claudemd → filesystem` 如果实时读取，可能触发权限检查，而权限检查又依赖 yoloClassifier 的分类结果。缓存打断了这个环。

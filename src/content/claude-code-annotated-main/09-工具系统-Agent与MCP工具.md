@@ -108,20 +108,38 @@ AgentTool.call()
 
 ```mermaid
 flowchart TD
-    A[AgentTool.call 入口] --> B{isForkSubagentEnabled\n且有 subagent_type?}
-    B -- "是" --> C[forkSubagent\n当前进程 fork 子代理]
-    B -- "否" --> D{isolation === remote?}
-    D -- "是" --> E[registerRemoteAgentTask\n远程 CCR 后台执行]
-    D -- "否" --> F{isolation === worktree?}
-    F -- "是" --> G[createAgentWorktree\ngit worktree 隔离]
-    G --> H[runAgent in worktree\n完成后清理 worktree]
-    F -- "否" --> I{isAgentSwarmsEnabled\n且有 name?}
-    I -- "是" --> J[spawnTeammate\n启动 Swarm Teammate]
-    I -- "否" --> K{run_in_background?}
-    K -- "是" --> L[registerAsyncAgent\n后台异步代理]
-    L --> M[返回 async_launched\n含 agentId 和 outputFile]
-    K -- "否" --> N[同步 runAgent\n等待完成]
-    N --> O[finalizeAgentTool\n返回 completed + result]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[AgentTool.call 入口]:::c1 --> B{isForkSubagentEnabled\n且有 subagent_type?}:::c2
+    B -- "是" --> C[forkSubagent\n当前进程 fork 子代理]:::c3
+    B -- "否" --> D{isolation === remote?}:::c4
+    D -- "是" --> E[registerRemoteAgentTask\n远程 CCR 后台执行]:::c5
+    D -- "否" --> F{isolation === worktree?}:::c1
+    F -- "是" --> G[createAgentWorktree\ngit worktree 隔离]:::c2
+    G --> H[runAgent in worktree\n完成后清理 worktree]:::c3
+    F -- "否" --> I{isAgentSwarmsEnabled\n且有 name?}:::c4
+    I -- "是" --> J[spawnTeammate\n启动 Swarm Teammate]:::c5
+    I -- "否" --> K{run_in_background?}:::c1
+    K -- "是" --> L[registerAsyncAgent\n后台异步代理]:::c2
+    L --> M[返回 async_launched\n含 agentId 和 outputFile]:::c3
+    K -- "否" --> N[同步 runAgent\n等待完成]:::c4
+    N --> O[finalizeAgentTool\n返回 completed + result]:::c5
+
+
+
 ```
 
 **SendMessageTool 消息路由：**
@@ -140,17 +158,35 @@ SendMessageTool.call({ to, message })
 
 ```mermaid
 flowchart TD
-    S[SendMessageTool.call\nto + message] --> R{to 目标解析}
-    R -- "leader" --> T1[TEAM_LEAD_NAME\n领队代理]
-    R -- "broadcast" --> T2[所有 Teammates\n群发]
-    R -- "@agent-name" --> T3[按名称查找 AgentId\nInProcessTeammateTask]
-    R -- "AgentId" --> T4[直接路由\n已知目标]
-    T1 --> W[writeToMailbox\n写入目标邮箱]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    S[SendMessageTool.call\nto + message]:::c1 --> R{to 目标解析}:::c2
+    R -- "leader" --> T1[TEAM_LEAD_NAME\n领队代理]:::c3
+    R -- "broadcast" --> T2[所有 Teammates\n群发]:::c4
+    R -- "@agent-name" --> T3[按名称查找 AgentId\nInProcessTeammateTask]:::c5
+    R -- "AgentId" --> T4[直接路由\n已知目标]:::c1
+    T1 --> W[writeToMailbox\n写入目标邮箱]:::c2
     T2 --> W
     T3 --> W
     T4 --> W
-    W --> MB["~/.claude/mailboxes<br/>/{agentId}/inbox/<br/>带时间戳的 JSON 文件"]
-    MB --> P["目标 Agent 轮询读取<br/>按时间戳顺序处理"]
+    W --> MB["~/.claude/mailboxes<br/>/{agentId}/inbox/<br/>带时间戳的 JSON 文件":::c3]
+    MB --> P["目标 Agent 轮询读取<br/>按时间戳顺序处理":::c4]
+
+
+
 ```
 
 ### 三、核心实现走读
@@ -567,18 +603,36 @@ A：诊断步骤：首先检查 MCP 服务器是否正常运行（Claude Code �
 
 ```mermaid
 flowchart TD
-    Q[需要搜索/获取信息] --> A{信息来源类型?}
-    A -- 本地代码库 --> B{已知文件名/路径模式?}
-    B -- 是 --> C[Glob\n按文件名模式匹配]
-    B -- 否 --> D{需要语义理解\n代码结构?}
-    D -- 是 --> E[LSPTool\ngoto_definition / find_references\n语义级精确查询]
-    D -- 否 --> F[GrepTool\n正则文本搜索\n快速候选定位]
-    A -- 外部网络 --> G{已知目标 URL?}
-    G -- 是 --> H[WebFetchTool\n抓取页面内容\n二阶 LLM 提炼]
-    G -- 否 --> I[WebSearchTool\n搜索返回标题+链接\n再用 WebFetch 深入]
-    A -- 工具发现 --> J{精确工具名?}
-    J -- 是 --> K[ToolSearchTool\nselect:toolName 精确激活]
-    J -- 否 --> L[ToolSearchTool\n关键词评分搜索\n激活延迟加载工具]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    Q[需要搜索/获取信息]:::c1 --> A{信息来源类型?}:::c2
+    A -- 本地代码库 --> B{已知文件名/路径模式?}:::c3
+    B -- 是 --> C[Glob\n按文件名模式匹配]:::c4
+    B -- 否 --> D{需要语义理解\n代码结构?}:::c5
+    D -- 是 --> E[LSPTool\ngoto_definition / find_references\n语义级精确查询]:::c1
+    D -- 否 --> F[GrepTool\n正则文本搜索\n快速候选定位]:::c2
+    A -- 外部网络 --> G{已知目标 URL?}:::c3
+    G -- 是 --> H[WebFetchTool\n抓取页面内容\n二阶 LLM 提炼]:::c4
+    G -- 否 --> I[WebSearchTool\n搜索返回标题+链接\n再用 WebFetch 深入]:::c5
+    A -- 工具发现 --> J{精确工具名?}:::c1
+    J -- 是 --> K[ToolSearchTool\nselect:toolName 精确激活]:::c2
+    J -- 否 --> L[ToolSearchTool\n关键词评分搜索\n激活延迟加载工具]:::c3
+
+
+
 ```
 
 ### 二、架构设计
@@ -902,19 +956,37 @@ AskUserQuestionTool
 
 ```mermaid
 flowchart TD
-    INIT([会话启动\nmode = auto]) --> ACTIVE[执行模式\nauto/default\n允许读写操作]
-    ACTIVE -- AI 调用 EnterPlanModeTool --> PLAN[计划模式\nmode = plan\n只读约束]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    INIT([会话启动\nmode = auto]:::c1) --> ACTIVE[执行模式\nauto/default\n允许读写操作]:::c2
+    ACTIVE -- AI 调用 EnterPlanModeTool --> PLAN[计划模式\nmode = plan\n只读约束]:::c3
     PLAN -- AI 探索代码库\nGlob/Grep/FileRead --> PLAN
-    PLAN -- AI 调用 AskUserQuestionTool --> PAUSE[等待用户选择\n关键决策检查点]
+    PLAN -- AI 调用 AskUserQuestionTool --> PAUSE[等待用户选择\n关键决策检查点]:::c4
     PAUSE -- 用户回答 --> PLAN
-    PLAN -- AI 调用 ExitPlanModeTool\n提交计划 --> REVIEW[用户审查计划\nshouldDefer 确认]
+    PLAN -- AI 调用 ExitPlanModeTool\n提交计划 --> REVIEW[用户审查计划\nshouldDefer 确认]:::c5
     REVIEW -- 拒绝 --> PLAN
     REVIEW -- 批准 --> ACTIVE
-    ACTIVE -- AI 调用 EnterWorktreeTool --> WORKTREE[Worktree 模式\n隔离工作目录\n主分支不受影响]
+    ACTIVE -- AI 调用 EnterWorktreeTool --> WORKTREE[Worktree 模式\n隔离工作目录\n主分支不受影响]:::c1
     WORKTREE -- AI 在 worktree 中工作 --> WORKTREE
     WORKTREE -- AI 调用 ExitWorktreeTool --> ACTIVE
-    ACTIVE -- AI 调用 SleepTool --> SLEEP[等待中\n轮询/速率限制]
+    ACTIVE -- AI 调用 SleepTool --> SLEEP[等待中\n轮询/速率限制]:::c2
     SLEEP -- 等待完成 --> ACTIVE
+
+
+
 ```
 
 **EnterWorktreeTool 工作目录切换：**
@@ -1102,33 +1174,39 @@ A：worktree 是 git worktree，内部是一个独立的 git 工作区（但共�
 
 ```mermaid
 flowchart LR
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
     subgraph 代理执行类
-        SK[SkillTool\n执行用户定义技能]
+        SK[SkillTool\n执行用户定义技能]:::c1
     end
     subgraph 配置与状态类
-        CF[ConfigTool\n读写系统配置]
-        TD[TodoWriteTool\n会话任务清单]
+        CF[ConfigTool\n读写系统配置]:::c2
+        TD[TodoWriteTool\n会话任务清单]:::c3
     end
     subgraph 通知与输出类
-        BF[BriefTool\n主动通知用户]
-        SO[SyntheticOutputTool\nheadless 结构化输出]
+        BF[BriefTool\n主动通知用户]:::c4
+        SO[SyntheticOutputTool\nheadless 结构化输出]:::c5
     end
     subgraph 文件编辑类
-        NB[NotebookEditTool\n编辑 .ipynb 文件]
+        NB[NotebookEditTool\n编辑 .ipynb 文件]:::c1
     end
     subgraph 自动化调度类
-        CR[ScheduleCronTool\nCronCreate/Delete/List]
-        RT[RemoteTriggerTool\n接收外部触发事件]
+        CR[ScheduleCronTool\nCronCreate/Delete/List]:::c2
+        RT[RemoteTriggerTool\n接收外部触发事件]:::c3
     end
     subgraph 蜂群管理类
-        TC[TeamCreateTool\n创建 Agent 团队]
-        TD2[TeamDeleteTool\n删除 Agent 团队]
+        TC[TeamCreateTool\n创建 Agent 团队]:::c4
+        TD2[TeamDeleteTool\n删除 Agent 团队]:::c5
     end
     SK -- fork runAgent --> SK
     CF -- supportedSettings 白名单 --> CF
     TC -- writeTeamFileAsync --> TD2
     CR -- 持久化 cron 配置 --> RT
     BF -- attachments 上传 --> SO
+
 ```
 
 ### 二、架构设计

@@ -129,31 +129,49 @@ Claude Code 内置了四种 Agent 类型，每种都针对特定场景做了精�
 
 ```mermaid
 graph TD
-    AT[AgentTool.tsx\n统一入口] --> RA[runAgent.ts\n子 Agent 执行引擎]
-    AT --> FS[forkSubagent.ts\nFork 子代理]
-    AT --> SM[spawnMultiAgent.ts\nSwarm Teammate 生成]
-    AT --> WK[utils/worktree.ts\nGit Worktree 隔离]
-    AT --> LAT[tasks/LocalAgentTask\n异步代理任务]
-    AT --> RAT[tasks/RemoteAgentTask\nCCR 远程任务]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    AT[AgentTool.tsx\n统一入口]:::c1 --> RA[runAgent.ts\n子 Agent 执行引擎]:::c2
+    AT --> FS[forkSubagent.ts\nFork 子代理]:::c3
+    AT --> SM[spawnMultiAgent.ts\nSwarm Teammate 生成]:::c4
+    AT --> WK[utils/worktree.ts\nGit Worktree 隔离]:::c5
+    AT --> LAT[tasks/LocalAgentTask\n异步代理任务]:::c1
+    AT --> RAT[tasks/RemoteAgentTask\nCCR 远程任务]:::c2
 
-    SM --> IPT[tasks/InProcessTeammateTask\n进程内 Teammate 运行器]
-    SM --> PBT[tasks/PaneTeammateTask\nTmux/iTerm2 独立进程]
+    SM --> IPT[tasks/InProcessTeammateTask\n进程内 Teammate 运行器]:::c3
+    SM --> PBT[tasks/PaneTeammateTask\nTmux/iTerm2 独立进程]:::c4
 
-    IPT --> LPB[LeaderPermissionBridge\n权限桥接]
-    IPT --> MB[utils/teammateMailbox.ts\n文件系统邮箱]
+    IPT --> LPB[LeaderPermissionBridge\n权限桥接]:::c5
+    IPT --> MB[utils/teammateMailbox.ts\n文件系统邮箱]:::c1
 
-    SendMsg[SendMessageTool.ts] --> MB
-    SendMsg --> PA[utils/peerAddress.ts\n对等地址解析]
+    SendMsg[SendMessageTool.ts]:::c2 --> MB
+    SendMsg --> PA[utils/peerAddress.ts\n对等地址解析]:::c3
 
-    COORD[coordinator/coordinatorMode.ts\n协调器模式] --> QE[QueryEngine.ts]
+    COORD[coordinator/coordinatorMode.ts\n协调器模式]:::c4 --> QE[QueryEngine.ts]:::c5
     QE --> AT
 
     subgraph Task 系统
-        LAT --> AppState[bootstrap/state.ts\nAppState.tasks]
+        LAT --> AppState[bootstrap/state.ts\nAppState.tasks]:::c1
         RAT --> AppState
         IPT --> AppState
-        DT[DreamTask\n自动记忆整理] --> AppState
+        DT[DreamTask\n自动记忆整理]:::c2 --> AppState
     end
+
+
+
 ```
 
 #### 2.6 关键数据流
@@ -734,7 +752,22 @@ if (querySource === 'fork') {
 
 ```mermaid
 flowchart TD
-    CALL[fork.ts call 入口] --> L1{querySource\n== 'fork'?}
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    CALL[fork.ts call 入口]:::c1 --> L1{querySource\n== 'fork'?}:::c2
     L1 -->|是| DENY1[拒绝: Fork subagent\ncannot initiate another fork]
     L1 -->|否| L2{消息历史中\n存在 fork-boilerplate 标签?}
     L2 -->|是| DENY2[拒绝: fallback 防递归]
@@ -742,6 +775,9 @@ flowchart TD
     style DENY1 fill:#a85a5a,color:#fff
     style DENY2 fill:#a85a5a,color:#fff
     style ALLOW fill:#6a8a6a,color:#fff
+
+
+
 ```
 
 #### 3.3 指令格式：对抗 system prompt 继承的干扰

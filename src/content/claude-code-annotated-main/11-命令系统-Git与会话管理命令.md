@@ -37,10 +37,15 @@ Git 类命令是 Claude Code 中使用频率最高的一类命令，将繁琐的
 
 ```mermaid
 graph TD
-    COMMIT[commit.ts\nPromptCommand]
-    CPP[commit-push-pr.ts\nPromptCommand]
-    BRANCH[branch/\nLocalJSXCommand]
-    DIFF[diff/\nLocalJSXCommand]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    COMMIT[commit.ts\nPromptCommand]:::c1
+    CPP[commit-push-pr.ts\nPromptCommand]:::c2
+    BRANCH[branch/\nLocalJSXCommand]:::c3
+    DIFF[diff/\nLocalJSXCommand]:::c4
 
     COMMIT --> ATTR[utils/attribution.js\n生成 Co-Authored-By 归因]
     COMMIT --> PSE[utils/promptShellExecution.js\n执行 !cmd 内联 Shell 输出]
@@ -57,19 +62,38 @@ graph TD
     BRANCH --> ANA[services/analytics\nlogEvent 追踪 branch 行为]
 
     DIFF --> DD[components/diff/DiffDialog.js\nInk UI 差异对话框组件]
+
 ```
 
 #### 2.3 关键数据流
 
 ```mermaid
 flowchart TD
-    A[用户执行 /commit] --> B[commit.getPromptForCommand\nargs / context]
-    B --> C[getPromptContent\n构建 Markdown 格式提示词模板]
-    C --> D[executeShellCommandsInPrompt\n展开 !git status / !git diff HEAD 等]
-    D --> E[返回 type:text finalContent]
-    E --> F[REPL 将提示词注入对话]
-    F --> G[模型生成 git commit 命令]
-    G --> H[Bash 工具执行]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[用户执行 /commit]:::c1 --> B[commit.getPromptForCommand\nargs / context]:::c2
+    B --> C[getPromptContent\n构建 Markdown 格式提示词模板]:::c3
+    C --> D[executeShellCommandsInPrompt\n展开 !git status / !git diff HEAD 等]:::c4
+    D --> E[返回 type:text finalContent]:::c5
+    E --> F[REPL 将提示词注入对话]:::c1
+    F --> G[模型生成 git commit 命令]:::c2
+    G --> H[Bash 工具执行]:::c3
+
+
+
 ```
 
 ### 三、核心实现走读
@@ -439,10 +463,15 @@ A：有三个层次的控制：
 
 ```mermaid
 graph TD
-    COMPACT[compact/compact.ts]
-    CLEAR[clear/conversation.ts]
-    REWIND[rewind/rewind.ts]
-    SESSION[session/]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    COMPACT[compact/compact.ts]:::c1
+    CLEAR[clear/conversation.ts]:::c2
+    REWIND[rewind/rewind.ts]:::c3
+    SESSION[session/]:::c4
 
     COMPACT --> CC[services/compact/compact.js\n核心压缩引擎]
     COMPACT --> MC[services/compact/microCompact.js\n微压缩预处理]
@@ -460,21 +489,40 @@ graph TD
     REWIND --> SEL[context.openMessageSelector\nInk UI 消息选择器]
 
     SESSION --> RM[bootstrap/state.js\ngetIsRemoteMode]
+
 ```
 
 #### 2.3 关键数据流
 
 ```mermaid
 flowchart TD
-    A["/compact [custom instructions]"] --> B[getMessagesAfterCompactBoundary\n过滤已压缩边界]
-    B --> C[trySessionMemoryCompaction]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A["/compact [custom instructions]":::c1] --> B[getMessagesAfterCompactBoundary\n过滤已压缩边界]:::c2
+    B --> C[trySessionMemoryCompaction]:::c3
     C -->|成功 轻量| D[直接返回结果]
     C -->|失败 继续| E{isReactiveOnlyMode?}
     E -->|是| F[compactViaReactive\n→ reactiveCompactOnPromptTooLong]
     E -->|否| G[microcompactMessages\n→ compactConversation 传统压缩]
-    F --> H[返回 type:compact\ncompactionResult / displayText]
+    F --> H[返回 type:compact\ncompactionResult / displayText]:::c4
     G --> H
-    H --> I[REPL 用 compactionResult.messages\n替换会话历史]
+    H --> I[REPL 用 compactionResult.messages\n替换会话历史]:::c5
+
+
+
 ```
 
 ### 三、核心实现走读

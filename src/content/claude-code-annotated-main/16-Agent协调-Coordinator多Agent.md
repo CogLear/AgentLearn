@@ -36,13 +36,31 @@
 
 ```mermaid
 graph TD
-    A[QueryEngine.ts\n调用 getCoordinatorUserContext\ngetCoordinatorSystemPrompt] -- 注入 --> B[coordinator/coordinatorMode.ts]
-    B --> C[isCoordinatorMode\n读取 process.env]
-    B --> D[matchSessionMode\n写入 process.env]
-    B --> E[getCoordinatorUserContext\n→ 工具清单字符串]
-    B --> F[getCoordinatorSystemPrompt\n→ 系统提示词字符串]
-    B --> G[services/analytics/growthbook.js\nFeature Gate]
-    B --> H[constants/tools.js\nASYNC_AGENT_ALLOWED_TOOLS]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[QueryEngine.ts\n调用 getCoordinatorUserContext\ngetCoordinatorSystemPrompt]:::c1 -- 注入 --> B[coordinator/coordinatorMode.ts]:::c2
+    B --> C[isCoordinatorMode\n读取 process.env]:::c3
+    B --> D[matchSessionMode\n写入 process.env]:::c4
+    B --> E[getCoordinatorUserContext\n→ 工具清单字符串]:::c5
+    B --> F[getCoordinatorSystemPrompt\n→ 系统提示词字符串]:::c1
+    B --> G[services/analytics/growthbook.js\nFeature Gate]:::c2
+    B --> H[constants/tools.js\nASYNC_AGENT_ALLOWED_TOOLS]:::c3
+
+
+
 ```
 
 **注意循环依赖的处理**：`filesystem.ts → permissions → … → coordinatorMode` 存在潜在循环，因此 `isScratchpadGateEnabled()` 在本模块内单独实现，而非复用 `filesystem.ts` 的同名函数。实际 scratchpad 路径通过 `QueryEngine` 依赖注入传入，彻底规避循环。
@@ -51,14 +69,32 @@ graph TD
 
 ```mermaid
 flowchart TD
-    A[用户启动 CLI\nCLAUDE_CODE_COORDINATOR_MODE=1] --> B[QueryEngine.submitMessage]
-    B --> C[getCoordinatorUserContext\nmcpClients, scratchpadDir\n返回 workerToolsContext]
-    B --> D[getCoordinatorSystemPrompt\n返回协调器行为规则字符串]
-    C --> E[query 函数注入\nsystemPrompt / userContext]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[用户启动 CLI\nCLAUDE_CODE_COORDINATOR_MODE=1]:::c1 --> B[QueryEngine.submitMessage]:::c2
+    B --> C[getCoordinatorUserContext\nmcpClients, scratchpadDir\n返回 workerToolsContext]:::c3
+    B --> D[getCoordinatorSystemPrompt\n返回协调器行为规则字符串]:::c4
+    C --> E[query 函数注入\nsystemPrompt / userContext]:::c5
     D --> E
-    E --> F[Claude API\n含协调器规则的上下文]
-    F -- Claude 调用 AgentTool --> G[LocalAgentTask / RemoteAgentTask\n启动工作者]
-    G -- 工作者完成 --> H[task-notification XML 入队\n→ 推送给协调器 Claude]
+    E --> F[Claude API\n含协调器规则的上下文]:::c1
+    F -- Claude 调用 AgentTool --> G[LocalAgentTask / RemoteAgentTask\n启动工作者]:::c2
+    G -- 工作者完成 --> H[task-notification XML 入队\n→ 推送给协调器 Claude]:::c3
+
+
+
 ```
 
 ---
@@ -372,28 +408,64 @@ A：`process.env` 的读取在 Node.js/Bun 中是同步的原生调用，单次�
 
 ```mermaid
 graph TD
-    A[AppState.tasks 字典] --> B[tasks/ 模块]
-    B --> C[types.ts\nTaskState 联合类型]
-    C --> C1[LocalAgentTaskState]
-    C --> C2[RemoteAgentTaskState]
-    C --> C3[LocalShellTaskState]
-    C --> C4[InProcessTeammateState]
-    C --> C5[LocalWorkflowState]
-    C --> C6[MonitorMcpState]
-    C --> C7[DreamTaskState]
-    D[TaskStopTool LLM 调用] --> E[stopTask.ts]
-    F[SDK stop_task 控制请求] --> E
-    B --> G[pillLabel.ts\n渲染 UI 标签文本]
-    E -- 调用 kill --> H[各任务实现\nLocalAgentTask / LocalShellTask...\n通过 AbortController 终止底层进程/Agent]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[AppState.tasks 字典]:::c1 --> B[tasks/ 模块]:::c2
+    B --> C[types.ts\nTaskState 联合类型]:::c3
+    C --> C1[LocalAgentTaskState]:::c4
+    C --> C2[RemoteAgentTaskState]:::c5
+    C --> C3[LocalShellTaskState]:::c1
+    C --> C4[InProcessTeammateState]:::c2
+    C --> C5[LocalWorkflowState]:::c3
+    C --> C6[MonitorMcpState]:::c4
+    C --> C7[DreamTaskState]:::c5
+    D[TaskStopTool LLM 调用]:::c1 --> E[stopTask.ts]:::c2
+    F[SDK stop_task 控制请求]:::c3 --> E
+    B --> G[pillLabel.ts\n渲染 UI 标签文本]:::c4
+    E -- 调用 kill --> H[各任务实现\nLocalAgentTask / LocalShellTask...\n通过 AbortController 终止底层进程/Agent]:::c5
+
+
+
 ```
 
 ```mermaid
 flowchart TD
-    A[AgentTool 调用] --> B[registerTask\n写入 AppState.tasks taskId]
-    B --> C[query 流式循环\n工作者执行]
-    C --> D[updateProgressFromMessage\n更新 progress 字段\n每轮结束]
-    D --> E[enqueueAgentNotification\ntask-notification XML 入队\n完成/失败]
-    E --> F[协调器 Claude 收到通知]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[AgentTool 调用]:::c1 --> B[registerTask\n写入 AppState.tasks taskId]:::c2
+    B --> C[query 流式循环\n工作者执行]:::c3
+    C --> D[updateProgressFromMessage\n更新 progress 字段\n每轮结束]:::c4
+    D --> E[enqueueAgentNotification\ntask-notification XML 入队\n完成/失败]:::c5
+    E --> F[协调器 Claude 收到通知]:::c1
+
+
+
 ```
 
 #### 2.3 关键数据流
@@ -402,12 +474,18 @@ flowchart TD
 
 ```mermaid
 flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
     S1[1. 协调器调用 AgentTool\nprompt, subagent_type: worker] --> S2
     S2[2. LocalAgentTask 初始化状态\ntaskId / status: running\nisBackgrounded: false\npendingMessages: 空] --> S3
     S3[3. query 异步生成器启动\n工作者开始执行] --> S4
     S4[4. updateProgressFromMessage 更新 progress\ntoolUseCount++ / latestInputTokens\ncumulativeOutputTokens\n工作者每调用一个工具] --> S5
     S5[5. enqueueAgentNotification 构建 XML 通知\ntask-notification / task-id / status\nresult / usage\n工作者完成] --> S6
-    S6[6. 通知入队\n→ 作为用户角色消息推送给协调器]
+    S6[6. 通知入队\n→ 作为用户角色消息推送给协调器]:::c1
+
 ```
 
 ---

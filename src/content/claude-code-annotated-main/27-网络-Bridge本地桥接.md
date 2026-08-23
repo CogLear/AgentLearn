@@ -37,18 +37,24 @@
 
 ```mermaid
 graph TD
-    EXT[外部客户端\nPOST /sessions]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    EXT[外部客户端\nPOST /sessions]:::c1
 
     subgraph server["src/server/"]
-        CDS[createDirectConnectSession\nfetch POST /sessions\nconnectResponseSchema Zod 验证\n返回 DirectConnectConfig]
-        DCM[DirectConnectSessionManager\nconnect WebSocket\nsendMessage / sendInterrupt\nrespondToPermissionRequest]
-        TYPES[types.ts\nServerConfig / SessionInfo\nSessionIndex → ~/.claude/server-sessions.json]
+        CDS[createDirectConnectSession\nfetch POST /sessions\nconnectResponseSchema Zod 验证\n返回 DirectConnectConfig]:::c2
+        DCM[DirectConnectSessionManager\nconnect WebSocket\nsendMessage / sendInterrupt\nrespondToPermissionRequest]:::c3
+        TYPES[types.ts\nServerConfig / SessionInfo\nSessionIndex → ~/.claude/server-sessions.json]:::c4
     end
 
     EXT --> CDS
     CDS -->|服务端运行中| SRV[服务端]
     server --> SLOW[utils/slowOperations\njsonParse/jsonStringify]
     server --> ERR[utils/errors\nerrorMessage]
+
 ```
 
 #### 2.3 关键数据流
@@ -56,22 +62,58 @@ graph TD
 **会话创建流程：**
 ```mermaid
 flowchart TD
-    A[调用方] --> B[createDirectConnectSession\nserverUrl / authToken / cwd]
-    B --> C[fetch POST serverUrl/sessions\nJSON body: cwd ...]
-    C --> D[服务端返回\nsession_id / ws_url / work_dir]
-    D --> E[Zod 校验 connectResponseSchema]
-    E --> F[返回 DirectConnectConfig / workDir]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[调用方]:::c1 --> B[createDirectConnectSession\nserverUrl / authToken / cwd]:::c2
+    B --> C[fetch POST serverUrl/sessions\nJSON body: cwd ...]:::c3
+    C --> D[服务端返回\nsession_id / ws_url / work_dir]:::c4
+    D --> E[Zod 校验 connectResponseSchema]:::c5
+    E --> F[返回 DirectConnectConfig / workDir]:::c1
+
+
+
 ```
 
 **消息接收流程（WebSocket 侧）：**
 ```mermaid
 flowchart TD
-    A[服务端推送 NDJSON\n换行分隔 JSON] --> B[ws message event\n按 \\n 分割]
-    B --> C[每行 jsonParse\nisStdoutMessage 类型守卫]
-    C --> D{分类路由}
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[服务端推送 NDJSON\n换行分隔 JSON]:::c1 --> B[ws message event\n按 \\n 分割]:::c2
+    B --> C[每行 jsonParse\nisStdoutMessage 类型守卫]:::c3
+    C --> D{分类路由}:::c4
     D -->|control_request can_use_tool| E[callbacks.onPermissionRequest]
     D -->|keep_alive / control_response| F[丢弃]
     D -->|SDKMessage assistant/result/...| G[callbacks.onMessage]
+
+
+
 ```
 
 **消息发送格式：**
@@ -278,24 +320,30 @@ Bearer Token 是服务端启动时生成的随机密钥，适合本地/内网场
 
 ```mermaid
 graph TD
-    WEB[claude.ai Web Frontend]
-    CCR[CCR 云端平台\napi.anthropic.com\n环境注册 / 工作轮询 / heartbeat]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    WEB[claude.ai Web Frontend]:::c1
+    CCR[CCR 云端平台\napi.anthropic.com\n环境注册 / 工作轮询 / heartbeat]:::c2
 
     subgraph bridge["src/bridge/"]
-        MAIN[bridgeMain.ts\nrunBridgeLoop\nregisterBridgeEnvironment\npollForWork / spawner.spawn\nheartbeatWork]
-        MSG[bridgeMessaging.ts\nhandleIngressMessage\nhandleServerControlRequest\nBoundedUUIDSet echo去重]
-        TRANS[replBridgeTransport\nv1 WS / v2 SSE]
-        SESSION[sessionRunner.ts\n派生子进程]
-        JWT[jwtUtils.ts\nJWT 刷新调度]
-        DEVICE[trustedDevice.ts\n设备信任令牌]
+        MAIN[bridgeMain.ts\nrunBridgeLoop\nregisterBridgeEnvironment\npollForWork / spawner.spawn\nheartbeatWork]:::c3
+        MSG[bridgeMessaging.ts\nhandleIngressMessage\nhandleServerControlRequest\nBoundedUUIDSet echo去重]:::c4
+        TRANS[replBridgeTransport\nv1 WS / v2 SSE]:::c5
+        SESSION[sessionRunner.ts\n派生子进程]:::c1
+        JWT[jwtUtils.ts\nJWT 刷新调度]:::c2
+        DEVICE[trustedDevice.ts\n设备信任令牌]:::c3
     end
 
-    CHILD[Claude Code 子进程\n--sdk-url / --input-format stream-json]
+    CHILD[Claude Code 子进程\n--sdk-url / --input-format stream-json]:::c4
 
     WEB -->|WebSocket/SSE| CCR
     CCR --> MAIN
     MSG --> TRANS
     bridge --> CHILD
+
 ```
 
 #### 2.3 关键数据流
@@ -303,19 +351,52 @@ graph TD
 **工作分配与执行：**
 ```mermaid
 flowchart TD
-    A[CCR 平台] --> B[pollForWork\n返回 WorkResponse id/data/secret]
-    B --> C[decodeWorkSecret\n解码 base64url WorkSecret]
-    C --> D[获取 api_base_url\nsession_ingress_token / mcp_config]
-    D --> E[spawner.spawn\nsessionId / sdkUrl / accessToken]
-    E --> F[子进程建立 WebSocket\n连接到 session-ingress]
-    F --> G[双向消息流\n通过 ReplBridgeTransport 传递]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[CCR 平台]:::c1 --> B[pollForWork\n返回 WorkResponse id/data/secret]:::c2
+    B --> C[decodeWorkSecret\n解码 base64url WorkSecret]:::c3
+    C --> D[获取 api_base_url\nsession_ingress_token / mcp_config]:::c4
+    D --> E[spawner.spawn\nsessionId / sdkUrl / accessToken]:::c5
+    E --> F[子进程建立 WebSocket\n连接到 session-ingress]:::c1
+    F --> G[双向消息流\n通过 ReplBridgeTransport 传递]:::c2
+
+
+
 ```
 
 **入站消息路由：**
 ```mermaid
 flowchart TD
-    A[服务端 WebSocket 帧 JSON] --> B[handleIngressMessage\nrecentPostedUUIDs / recentInboundUUIDs]
-    B --> C{消息类型判断}
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[服务端 WebSocket 帧 JSON]:::c1 --> B[handleIngressMessage\nrecentPostedUUIDs / recentInboundUUIDs]:::c2
+    B --> C{消息类型判断}:::c3
     C -->|isSDKControlResponse| D[onPermissionResponse]
     C -->|isSDKControlRequest| E[onControlRequest\n→ handleServerControlRequest]
     C -->|isSDKMessage| F{UUID 去重检查}
@@ -323,6 +404,9 @@ flowchart TD
     F -->|UUID 在 recentInboundUUIDs| H[忽略 重复投递]
     F -->|type === user| I[recentInboundUUIDs.add\n→ onInboundMessage]
     F -->|其他| J[logForDebugging 忽略]
+
+
+
 ```
 
 ---

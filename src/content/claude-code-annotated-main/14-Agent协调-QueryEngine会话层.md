@@ -96,21 +96,26 @@ sequenceDiagram
 
 ```mermaid
 graph TD
-    SDK[SDK 调用方\nclaude-desktop / cowork / agent-sdk]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    SDK[SDK 调用方\nclaude-desktop / cowork / agent-sdk]:::c1
 
     subgraph QE["QueryEngine（会话层）"]
-        CTOR[构造时\nmutableMessages / totalUsage / abortController]
-        SUB[submitMessage\n1. processUserInput\n2. fetchSystemPromptParts\n3. recordTranscript 预写磁盘\n4. for await query]
+        CTOR[构造时\nmutableMessages / totalUsage / abortController]:::c2
+        SUB[submitMessage\n1. processUserInput\n2. fetchSystemPromptParts\n3. recordTranscript 预写磁盘\n4. for await query]:::c3
     end
 
     subgraph QL["query.ts（单轮执行层）"]
-        ENTRY[query 入口包装器\n命令生命周期通知]
-        LOOP[queryLoop\nwhile-true 状态机\n压缩管线 + API调用 + 工具执行]
+        ENTRY[query 入口包装器\n命令生命周期通知]:::c4
+        LOOP[queryLoop\nwhile-true 状态机\n压缩管线 + API调用 + 工具执行]:::c5
     end
 
-    TOOLS[StreamingToolExecutor\n并行工具执行分区]
-    COMPACT[四级压缩管线\nsnip/micro/collapse/auto]
-    DISK[磁盘 JSONL\n/resume 恢复支持]
+    TOOLS[StreamingToolExecutor\n并行工具执行分区]:::c1
+    COMPACT[四级压缩管线\nsnip/micro/collapse/auto]:::c2
+    DISK[磁盘 JSONL\n/resume 恢复支持]:::c3
 
     SDK --> QE
     QE --> QL
@@ -118,6 +123,7 @@ graph TD
     LOOP --> TOOLS
     LOOP --> COMPACT
     SUB --> DISK
+
 ```
 
 ---
@@ -156,18 +162,36 @@ graph TD
 
 ```mermaid
 flowchart TD
-    A[用户 prompt] --> B[processUserInput\n斜杠命令处理 / 消息格式化]
-    B --> C[mutableMessages.push]
-    C --> D[recordTranscript\n预写磁盘]
-    D --> E[组装查询参数\nsystemPrompt / userContext / memoryPrompt]
-    E --> F[for await query]
-    F --> G{message.type}
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[用户 prompt]:::c1 --> B[processUserInput\n斜杠命令处理 / 消息格式化]:::c2
+    B --> C[mutableMessages.push]:::c3
+    C --> D[recordTranscript\n预写磁盘]:::c4
+    D --> E[组装查询参数\nsystemPrompt / userContext / memoryPrompt]:::c5
+    E --> F[for await query]:::c1
+    F --> G{message.type}:::c2
     G -->|assistant| H[push mutableMessages\nyield SDKAssistantMessage]
     G -->|user| I[push mutableMessages\nyield SDKUserMessage]
     G -->|stream_event| J[更新 currentMessageUsage\n按需 yield 原始流事件]
     G -->|attachment| K[max_turns / queued_command / structured_output]
     G -->|system compact_boundary| L[截断 mutableMessages\n持久化压缩后历史]
-    H & I & J & K & L --> M[yield SDKResultMessage\ntotal_cost_usd / usage / permission_denials]
+    H & I & J & K & L --> M[yield SDKResultMessage\ntotal_cost_usd / usage / permission_denials]:::c3
+
+
+
 ```
 
 ### 3.4 关键源码片段
@@ -976,6 +1000,12 @@ export class QueryEngine {
 
 ```mermaid
 classDiagram
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    class QueryEngine:::c1
   class QueryEngine {
     -config: QueryEngineConfig
     -mutableMessages: Message[]
@@ -988,6 +1018,7 @@ classDiagram
     -loadedNestedMemoryPaths: Set~string~
     +submitMessage(prompt) AsyncGenerator
   }
+    class QueryEngineConfig:::c2
   class QueryEngineConfig {
     +cwd: string
     +commands: Command[]
@@ -1003,6 +1034,7 @@ classDiagram
     +taskBudget: object
   }
   QueryEngine --> QueryEngineConfig : 持有引用
+
 ```
 
 > **源码版本**：v2.1.88（反编译 source map 还原）。所有行号基于 `claude-code-reverse-main` 仓库。

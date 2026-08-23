@@ -50,24 +50,29 @@
 
 ```mermaid
 graph TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
     subgraph 上游依赖者
-        A[entrypoints/init.ts\nsetMeter / getSessionCounter]
-        B[main.tsx\nsetIsInteractive / setClientType\nsetInitialMainLoopModel / switchSession]
-        C[services/analytics/\ngetSessionId / getTotalCostUSD]
-        D[tools/各工具\ngetCwd / getOriginalCwd]
-        E[utils/sessionStorage.ts\ngetSessionId / regenerateSessionId]
-        F[...几乎所有模块]
+        A[entrypoints/init.ts\nsetMeter / getSessionCounter]:::c1
+        B[main.tsx\nsetIsInteractive / setClientType\nsetInitialMainLoopModel / switchSession]:::c2
+        C[services/analytics/\ngetSessionId / getTotalCostUSD]:::c3
+        D[tools/各工具\ngetCwd / getOriginalCwd]:::c4
+        E[utils/sessionStorage.ts\ngetSessionId / regenerateSessionId]:::c5
+        F[...几乎所有模块]:::c1
     end
 
     subgraph bootstrap/state.ts 本模块
-        G[STATE 单例\n全局会话状态]
+        G[STATE 单例\n全局会话状态]:::c2
     end
 
     subgraph 下游依赖 极少
-        H[src/utils/crypto.js\nrandomUUID]
-        I[src/types/ids.js\nSessionId]
-        J[src/utils/settings/settingsCache.js\nresetSettingsCache]
-        K[src/utils/signal.js\ncreateSignal]
+        H[src/utils/crypto.js\nrandomUUID]:::c3
+        I[src/types/ids.js\nSessionId]:::c4
+        J[src/utils/settings/settingsCache.js\nresetSettingsCache]:::c5
+        K[src/utils/signal.js\ncreateSignal]:::c1
     end
 
     A --> G
@@ -80,6 +85,7 @@ graph TD
     G --> I
     G --> J
     G --> K
+
 ```
 
 ### 2.3 关键数据流
@@ -88,11 +94,29 @@ graph TD
 
 ```mermaid
 flowchart TD
-    A[进程启动] --> B[STATE = getInitialState\nsessionId = randomUUID\noriginalCwd = realpathSync NFC\nisInteractive = false\nclientType = cli]
-    B --> C[main 执行\nsetIsInteractive\nsetClientType\nsetInitialMainLoopModel]
-    C --> D[用户执行 /clear 新对话\nregenerateSessionId setCurrentAsParent\nparentSessionId = 旧 sessionId\nsessionId = randomUUID\nplanSlugCache.delete 旧 sessionId\nsessionProjectDir = null]
-    D --> E[API 调用完成\ntotalCostUSD += cost\ntotalAPIDuration += duration\nmodelUsage inputTokens++\nlastApiCompletionTimestamp = Date.now]
-    E --> F[进程退出\ninMemoryErrorLog → /share bug report\nlastMainRequestId → 缓存驱逐提示]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[进程启动]:::c1 --> B[STATE = getInitialState\nsessionId = randomUUID\noriginalCwd = realpathSync NFC\nisInteractive = false\nclientType = cli]:::c2
+    B --> C[main 执行\nsetIsInteractive\nsetClientType\nsetInitialMainLoopModel]:::c3
+    C --> D[用户执行 /clear 新对话\nregenerateSessionId setCurrentAsParent\nparentSessionId = 旧 sessionId\nsessionId = randomUUID\nplanSlugCache.delete 旧 sessionId\nsessionProjectDir = null]:::c4
+    D --> E[API 调用完成\ntotalCostUSD += cost\ntotalAPIDuration += duration\nmodelUsage inputTokens++\nlastApiCompletionTimestamp = Date.now]:::c5
+    E --> F[进程退出\ninMemoryErrorLog → /share bug report\nlastMainRequestId → 缓存驱逐提示]:::c1
+
+
+
 ```
 
 **Prompt Cache 状态机（粘性锁存）**

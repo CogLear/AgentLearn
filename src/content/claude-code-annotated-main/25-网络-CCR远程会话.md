@@ -35,13 +35,31 @@
 
 ```mermaid
 graph TD
-    A[业务层调用入口] --> B[RemoteSessionManager\n会话生命周期管理]
-    B -- 创建/驱动 --> C[SessionsWebSocket\nWS 连接 + 重连状态机]
-    B --> D[sdkMessageAdapter\nSDKMessage → Message]
-    B --> E[remotePermissionBridge\n合成权限请求消息]
-    B --> F[utils/teleport/api.js\nHTTP POST 发送]
-    B --> G[entrypoints/sdk/controlTypes\n控制消息类型]
-    B --> H[utils/proxy/mtls\nmTLS/代理配置]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[业务层调用入口]:::c1 --> B[RemoteSessionManager\n会话生命周期管理]:::c2
+    B -- 创建/驱动 --> C[SessionsWebSocket\nWS 连接 + 重连状态机]:::c3
+    B --> D[sdkMessageAdapter\nSDKMessage → Message]:::c4
+    B --> E[remotePermissionBridge\n合成权限请求消息]:::c5
+    B --> F[utils/teleport/api.js\nHTTP POST 发送]:::c1
+    B --> G[entrypoints/sdk/controlTypes\n控制消息类型]:::c2
+    B --> H[utils/proxy/mtls\nmTLS/代理配置]:::c3
+
+
+
 ```
 
 ### 2.3 关键数据流
@@ -49,37 +67,91 @@ graph TD
 **接收消息流：**
 ```mermaid
 flowchart TD
-    A[CCR 后端] --> B[WebSocket frame JSON]
-    B --> C[SessionsWebSocket.handleMessage]
-    C --> D[RemoteSessionManager.handleMessage]
-    D --> E{分支路由}
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[CCR 后端]:::c1 --> B[WebSocket frame JSON]:::c2
+    B --> C[SessionsWebSocket.handleMessage]:::c3
+    C --> D[RemoteSessionManager.handleMessage]:::c4
+    D --> E{分支路由}:::c5
     E -->|control_request| F[handleControlRequest\n→ callbacks.onPermissionRequest]
     E -->|control_cancel| G[pendingPermissionRequests.delete\n→ callbacks.onPermissionCancelled]
     E -->|SDKMessage| H[callbacks.onMessage\n→ sdkMessageAdapter.convertSDKMessage]
-    F --> I[REPL 渲染层]
+    F --> I[REPL 渲染层]:::c1
     G --> I
     H --> I
+
+
+
 ```
 
 **发送消息流：**
 ```mermaid
 flowchart TD
-    A[用户输入] --> B[RemoteSessionManager.sendMessage]
-    B --> C[utils/teleport/api.sendEventToRemoteSession\nHTTP POST]
-    C --> D[CCR 后端]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[用户输入]:::c1 --> B[RemoteSessionManager.sendMessage]:::c2
+    B --> C[utils/teleport/api.sendEventToRemoteSession\nHTTP POST]:::c3
+    C --> D[CCR 后端]:::c4
+
+
+
 ```
 
 **权限审批流：**
 ```mermaid
 flowchart TD
-    A[CCR 容器执行工具前] --> B[control_request\nsubtype: can_use_tool]
-    B --> C[remotePermissionBridge\n.createSyntheticAssistantMessage]
-    C --> D[本地权限 UI 展示\nToolUseConfirm]
-    D --> E{用户确认/拒绝}
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[CCR 容器执行工具前]:::c1 --> B[control_request\nsubtype: can_use_tool]:::c2
+    B --> C[remotePermissionBridge\n.createSyntheticAssistantMessage]:::c3
+    C --> D[本地权限 UI 展示\nToolUseConfirm]:::c4
+    D --> E{用户确认/拒绝}:::c5
     E -->|确认| F[RemoteSessionManager\n.respondToPermissionRequest]
     E -->|拒绝| F
-    F --> G[SessionsWebSocket\n.sendControlResponse]
-    G --> H[CCR 容器继续/取消工具调用]
+    F --> G[SessionsWebSocket\n.sendControlResponse]:::c1
+    G --> H[CCR 容器继续/取消工具调用]:::c2
+
+
+
 ```
 
 ---

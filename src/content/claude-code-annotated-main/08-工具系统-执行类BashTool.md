@@ -172,18 +172,36 @@ BashTool 的安全设计是 Claude Code 中工程密度最高的子系统。8 �
 
 ```mermaid
 flowchart TD
-    A[BashTool.call 入口] --> B[1. 命令长度限制\n>10000字符 → 拒绝]
-    B --> C[2. 只读白名单检查\nflag级验证]
-    C --> D[3. bashSecurity.ts\n25+种注入检测]
-    D --> E[4. tree-sitter AST解析\n提取所有SimpleCommand]
-    E --> F[5. 子命令数量限制\n>50个 → 要求确认]
-    F --> G{6. 每个子命令\n独立权限检查}
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[BashTool.call 入口]:::c1 --> B[1. 命令长度限制\n>10000字符 → 拒绝]:::c2
+    B --> C[2. 只读白名单检查\nflag级验证]:::c3
+    C --> D[3. bashSecurity.ts\n25+种注入检测]:::c4
+    D --> E[4. tree-sitter AST解析\n提取所有SimpleCommand]:::c5
+    E --> F[5. 子命令数量限制\n>50个 → 要求确认]:::c1
+    F --> G{6. 每个子命令\n独立权限检查}:::c2
     G -->|任意deny| Z[拒绝整个命令]
     G -->|全部pass| H[7. SandboxManager\n路径/网络/socket限制]
-    H --> I[8. checkPermissions回调\n工具级自定义检查]
-    I --> J[执行命令]
+    H --> I[8. checkPermissions回调\n工具级自定义检查]:::c3
+    I --> J[执行命令]:::c4
     style Z fill:#a85a5a,color:#fff
     style J fill:#6a8a6a,color:#fff
+
+
+
 ```
 
 ### 3.2 Layer 2：只读白名单的 flag 级验证
@@ -578,16 +596,22 @@ MCP 工具（动态注册，框架不了解其语义）全部以串行方式执�
 
 ```mermaid
 flowchart LR
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
     subgraph 并行分区1["并行分区 (isConcurrencySafe=true)"]
-        R1[FileRead A] & R2[FileRead B] & R3[FileRead C]
+        R1[FileRead A] & R2[FileRead B] & R3[FileRead C]:::c1
     end
     subgraph 串行["串行 (isConcurrencySafe=false)"]
-        E1[FileEdit X]
+        E1[FileEdit X]:::c2
     end
     subgraph 并行分区2["并行分区 (isConcurrencySafe=true)"]
-        R4[FileRead D] & R5[FileRead E]
+        R4[FileRead D] & R5[FileRead E]:::c3
     end
     并行分区1 --> 串行 --> 并行分区2
+
 ```
 
 ## 8.6　工具注册的 3 种加载策略
@@ -1022,25 +1046,35 @@ export function bashCommandIsSafe_DEPRECATED(
 
 ```mermaid
 classDiagram
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    class BashTool:::c1
   class BashTool {
     +name: string
     +call(input, ctx, canUseTool) Promise
     +isReadOnly(input) boolean
     +isConcurrencySafe(input) boolean
   }
+    class BashSecurity:::c2
   class BashSecurity {
     +bashCommandIsSafe_DEPRECATED(cmd) PermissionResult
     +BASH_SECURITY_CHECK_IDS: 1-23
     +hasShellQuoteSingleQuoteBug(cmd) boolean
     +extractHeredocs(cmd) Heredocs
   }
+    class ShouldUseSandbox:::c3
   class ShouldUseSandbox {
     +shouldUseSandbox(input) boolean
     -containsExcludedCommand(cmd) boolean
   }
+    class CommandSemantics:::c4
   class CommandSemantics {
     +interpretCommandResult(result) string
   }
+    class BashPermissions:::c5
   class BashPermissions {
     +bashToolHasPermission(input, rules) boolean
     +matchWildcardPattern(rule, cmd) boolean
@@ -1049,6 +1083,7 @@ classDiagram
   BashTool --> ShouldUseSandbox : call 前调
   BashTool --> BashPermissions : call 前调
   BashTool --> CommandSemantics : call 后调
+
 ```
 
 > **源码版本**：v2.1.88（反编译 source map 还原）。所有行号基于 `claude-code-reverse-main` 仓库。

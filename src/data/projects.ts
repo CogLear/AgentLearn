@@ -35,6 +35,50 @@ export interface ProjectMeta {
 
 export const projects: ProjectMeta[] = [
   {
+    slug: 'agent-system-patterns-main',
+    name: 'Agent 系统模式',
+    summary:
+      '对 5 个开源 Agent 项目（Claude Code / OpenCode / Pi / DeerFlow / OpenClaw）的 9 大模块做横向对比——Provider 抽象、Agent 循环、工具系统、权限模型、上下文压缩、Session、长期记忆、Sub-Agent、存储后端——提炼共性原理与差异路线，解释"为什么 5 个不同团队收敛在同一套骨架"。',
+    tags: [
+      'comparison',
+      'patterns',
+      'agent-architecture',
+      'module-design',
+      'synthesis',
+      'meta-analysis',
+      'cross-project',
+    ],
+    sourcePath: 'D:\\Desktop\\学习开发\\AgentLearn\\src\\content\\agent-system-patterns-main',
+    readMinutes: 40,
+    order: 6,
+    parts: [
+      { name: '第一部分：基础', chapters: [
+        { id: 'overview' },
+      ]},
+      { name: '第二部分：九大模块', chapters: [
+        { id: '01-provider' },
+        { id: '02-agent-loop' },
+        { id: '03-tools' },
+        { id: '04-permissions' },
+        { id: '05-compression' },
+        { id: '06-session' },
+        { id: '07-memory' },
+        { id: '08-subagent' },
+        { id: '09-storage' },
+      ]},
+      { name: '第三部分：交叉主题', chapters: [
+        { id: '10-sandbox' },
+        { id: '11-error-recovery' },
+        { id: '12-observability' },
+        { id: '13-design-philosophy' },
+      ]},
+      { name: '第四部分：综合分析', chapters: [
+        { id: '14-convergence' },
+        { id: '15-practice' },
+      ]},
+    ],
+  },
+  {
     slug: 'opencode-book-main',
     name: 'OpenCode',
     summary:

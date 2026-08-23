@@ -34,33 +34,69 @@
 
 ```mermaid
 graph TD
-    A[QueryEngine / 上层调用] --> B[services/api/claude.ts\n请求构建、SSE 流解析]
-    B --> C[withRetry.ts\n重试循环、快速模式降级]
-    C --> D[sleep.ts / fastMode.ts]
-    B --> E_node[client.ts\n客户端工厂]
-    E_node --> E1["Anthropic SDK 直连"]
-    E_node --> E2["@anthropic-ai/bedrock-sdk AWS"]
-    E_node --> E3["@anthropic-ai/vertex-sdk GCP"]
-    E_node --> E4["@anthropic-ai/foundry-sdk Azure"]
-    F["utils/auth.ts<br/>OAuth token 刷新"] --> E_node
-    G["utils/proxy.ts<br/>代理配置"] --> E_node
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[QueryEngine / 上层调用]:::c1 --> B[services/api/claude.ts\n请求构建、SSE 流解析]:::c2
+    B --> C[withRetry.ts\n重试循环、快速模式降级]:::c3
+    C --> D[sleep.ts / fastMode.ts]:::c4
+    B --> E_node[client.ts\n客户端工厂]:::c5
+    E_node --> E1["Anthropic SDK 直连":::c1]
+    E_node --> E2["@anthropic-ai/bedrock-sdk AWS":::c2]
+    E_node --> E3["@anthropic-ai/vertex-sdk GCP":::c3]
+    E_node --> E4["@anthropic-ai/foundry-sdk Azure":::c4]
+    F["utils/auth.ts<br/>OAuth token 刷新":::c5] --> E_node
+    G["utils/proxy.ts<br/>代理配置":::c1] --> E_node
+
+
+
 ```
 
 ### 2.3 关键数据流
 
 ```mermaid
 flowchart TD
-    A[用户请求] --> B[getAnthropicClient\n检查环境变量选择提供器\n刷新 OAuth / AWS / GCP 凭证]
-    B --> C[withRetry getClient, operation, options\nattempt 循环，最多 maxRetries+1 次]
-    C --> D{错误类型}
-    D -- "429/529" --> E[sleep + yield SystemAPIErrorMessage]
-    D -- "401" --> F[刷新 token ➜ 重建 client]
-    D -- "上下文溢出" --> G[调整 max_tokens ➜ continue]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[用户请求]:::c1 --> B[getAnthropicClient\n检查环境变量选择提供器\n刷新 OAuth / AWS / GCP 凭证]:::c2
+    B --> C[withRetry getClient, operation, options\nattempt 循环，最多 maxRetries+1 次]:::c3
+    C --> D{错误类型}:::c4
+    D -- "429/529" --> E[sleep + yield SystemAPIErrorMessage]:::c5
+    D -- "401" --> F[刷新 token ➜ 重建 client]:::c1
+    D -- "上下文溢出" --> G[调整 max_tokens ➜ continue]:::c2
     E --> C
     F --> C
     G --> C
-    C --> H[operation client, attempt, retryContext\nclaude.ts 发起 stream.create]
-    H --> I[SSE 事件流 ➜ normalizeContentFromAPI\n➜ AsyncGenerator StreamEvent]
+    C --> H[operation client, attempt, retryContext\nclaude.ts 发起 stream.create]:::c3
+    H --> I[SSE 事件流 ➜ normalizeContentFromAPI\n➜ AsyncGenerator StreamEvent]:::c4
+
+
+
 ```
 
 ## 18.3　核心实现走读
@@ -153,15 +189,33 @@ function buildFetch(fetchOverride, source): ClientOptions['fetch'] {
 
 ```mermaid
 flowchart TD
-    A[Anthropic SDK\nstream.create] --> B[SSE 原始事件\nmessage_start\ncontent_block_start\ncontent_block_delta\ncontent_block_stop\nmessage_delta\nmessage_stop]
-    B --> C[normalizeContentFromAPI\n事件类型归一化]
-    C --> D{事件类型}
-    D -- "text_delta" --> E["TextStreamEvent<br/>{type: text, value: '...'}"]
-    D -- "tool_use_delta" --> F["ToolUseStreamEvent<br/>{type: tool_use, id, input: partial}"]
-    D -- "message_stop" --> G["DoneStreamEvent<br/>{type: done, stop_reason}"]
-    E --> H["QueryLoop<br/>消费 AsyncGenerator ‹StreamEvent›"]
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    A[Anthropic SDK\nstream.create]:::c1 --> B[SSE 原始事件\nmessage_start\ncontent_block_start\ncontent_block_delta\ncontent_block_stop\nmessage_delta\nmessage_stop]:::c2
+    B --> C[normalizeContentFromAPI\n事件类型归一化]:::c3
+    C --> D{事件类型}:::c4
+    D -- "text_delta" --> E["TextStreamEvent<br/>{type: text, value: '...'}":::c5]
+    D -- "tool_use_delta" --> F["ToolUseStreamEvent<br/>{type: tool_use, id, input: partial}":::c1]
+    D -- "message_stop" --> G["DoneStreamEvent<br/>{type: done, stop_reason}":::c2]
+    E --> H["QueryLoop<br/>消费 AsyncGenerator ‹StreamEvent›":::c3]
     F --> H
     G --> H
+
+
+
 ```
 
 **关键实现细节：工具输入的流式拼接**
@@ -584,12 +638,19 @@ function getRateLimitResetDelayMs(error: APIError): number | null {
 
 ```mermaid
 classDiagram
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    class APIClient:::c1
   class APIClient {
     -options: ClientOptions
     -fetch: typeof fetch
     -logger: ClientOptions[logger]
     +send() Promise
   }
+    class QueryRequest:::c2
   class QueryRequest {
     +model: string
     +messages: Message[]
@@ -598,12 +659,14 @@ classDiagram
     +max_tokens: number
     +stream: boolean
   }
+    class WithRetry:::c3
   class WithRetry {
     +withRetry(fn, options) Promise
     +getRetryDelay(error, attempt) number
     +is529Error(error) boolean
     +getDefaultMaxRetries(error) number
   }
+    class FallbackTriggeredError:::c4
   class FallbackTriggeredError {
     +originalError: APIError
     +fallbackModel: string
@@ -611,6 +674,7 @@ classDiagram
   APIClient --> QueryRequest : 发送
   WithRetry --> APIClient : 包装调用
   WithRetry ..> FallbackTriggeredError : 抛出
+
 ```
 
 > **源码版本**：v2.1.88（反编译 source map 还原）。所有行号基于 `claude-code-reverse-main` 仓库。

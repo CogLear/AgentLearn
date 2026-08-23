@@ -49,22 +49,27 @@ Claude Code 的解决方案是一套**分层压缩策略**，从最轻量的本�
 
 ```mermaid
 flowchart TD
-    CHECK{Context使用率\n超过阈值?}
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    CHECK{Context使用率\n超过阈值?}:::c1
     CHECK -->|否| PASS[正常发送API请求]
     CHECK -->|是| L1
 
-    L1["🔹 第一层：工具结果截断\n(EndTruncatingAccumulator)\n成本：零 API 调用"]
+    L1["🔹 第一层：工具结果截断\n(EndTruncatingAccumulator)\n成本：零 API 调用"]:::c2
     L1 -->|还超?| L2
 
-    L2["🔹 第二层：图片内联替换\n大图→描述文本\n成本：零 API 调用"]
+    L2["🔹 第二层：图片内联替换\n大图→描述文本\n成本：零 API 调用"]:::c3
     L2 -->|还超?| L3
 
-    L3{"Context Collapse\n是否启用?"}
+    L3{"Context Collapse\n是否启用?"}:::c4
     L3 -->|是| COLLAPSE["🔸 第三层：Context Collapse\n渐进式折叠（保留细粒度）"]
     L3 -->|否| L4
     COLLAPSE -->|还超?| PASS
 
-    L4["🔺 第四层：AutoCompact\n全量摘要（需要API调用）\n触发阈值 ≈ 167k tokens (200k模型)"]
+    L4["🔺 第四层：AutoCompact\n全量摘要（需要API调用）\n触发阈值 ≈ 167k tokens (200k模型)"]:::c5
     L4 --> CB{"断路器\n连续失败≥3次?"}
     CB -->|是| STOP[停止重试]
     CB -->|否| SUMMARY[生成摘要 + 重建关键文件]
@@ -73,6 +78,7 @@ flowchart TD
     style L4 fill:#a85a5a,color:#fff
     style L3 fill:#b8a878,color:#1a1a1a
     style COLLAPSE fill:#b8a878,color:#1a1a1a
+
 ```
 
 ### 2.2 AutoCompact 的触发条件与阈值计算
