@@ -165,5 +165,140 @@ skill 和 prompt 模板（第 10 章）是"可复用的提示词片段"。用户
 
 ---
 
+## AgentSession 中央编排器（v0.84.2）
+
+> **本图主图源**：`packages/coding-agent/src/core/session/agent-session.ts` 的 `AgentSession` 类（约 600 行）+ `AgentSessionEvent` 类型（约 30 种事件）
+
+`AgentSession` 是产品层在 `AgentHarness` 之上自建的中央编排器。它把"Harness 22 种 hook + Agent 事件"包装成"产品层可直接调用的 10 个方法 + 30+ 种事件"。**TUI / RPC / print 三种模式都通过 AgentSession 与核心对话**——它不直接调用 `runAgentLoop`，而是通过 Harness 中转。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    %% ===== 调用方 =====
+    Caller([产品层调用方<br/>TUI REPL / RPC / print]):::c1
+
+    %% ===== AgentSession 主体 =====
+    Session[<b>AgentSession</b><br/>中央编排器<br/>约 600 行<br/>包装：Harness + Agent + Storage]:::c1
+
+    %% ===== 公开方法（8 个）=====
+    Prompt[<b>prompt text</b><br/>对话式编程接口<br/>注入用户消息 + 驱动循环]:::c2
+    SwitchModel[<b>switchModel id</b><br/>轮间换模型<br/>→ ModelChangeEntry]:::c2
+    SetThinking[<b>setThinkingLevel lvl</b><br/>调整 thinking 深度<br/>→ ThinkingLevelChangeEntry]:::c2
+    Compact[<b>compact</b><br/>主动触发压缩<br/>→ CompactionEntry]:::c2
+    QueueSteer[<b>queueSteering<br/>queueFollowUp</b><br/>注入 steering / follow-up 消息]:::c2
+    SetTools[<b>setActiveTools</b><br/>激活 / 关闭工具<br/>→ ActiveToolsChangeEntry]:::c2
+    ExportBash[<b>exportBashHistory</b><br/>导出 bash 历史<br/>给诊断 / 调试]:::c2
+    GetInfo[<b>getSessionId<br/>getModel<br/>isStreaming</b><br/>只读访问器]:::c2
+
+    %% ===== 决策点 =====
+    ModelCheck{轮间换模型？}:::c3
+    ThinkCheck{调整 thinking？}:::c3
+
+    %% ===== 包装的依赖 =====
+    subgraph WRAPPED["<b>包装的下层（不直接调用 runAgentLoop）</b>"]
+        direction TB
+        Harness[AgentHarness<br/>22 种 hook<br/>第 6 章]:::c5
+        Agent[Agent 类<br/>processEvents 归约器<br/>第 5 章]:::c5
+        Storage[SessionStorage<br/>会话树持久化<br/>第 5 章]:::c5
+        LoopCfg[createLoopConfig<br/>核心 → Harness 桥接<br/>第 6 章]:::c5
+    end
+
+    %% ===== 事件词汇（30+ 种）=====
+    subgraph EVENTS["<b>AgentSessionEvent 词汇（30+ 种）</b>"]
+        direction TB
+        EvtInput[<b>user_input</b><br/>用户输入事件]:::c5
+        EvtSwitch[<b>model_switch</b><br/>模型切换事件]:::c5
+        EvtThink[<b>thinking_change</b><br/>thinking 变更事件]:::c5
+        EvtComp[<b>compaction_start<br/>compaction_end</b><br/>压缩事件对]:::c5
+        EvtBash[<b>bash_export</b><br/>bash 导出事件]:::c5
+        EvtMore[<b>其他 24+ 种</b><br/>turn_start / tool_call /<br/>message_update / abort ...]:::c5
+    end
+
+    %% ===== 底层循环 =====
+    Loop([runAgentLoop<br/>第 3 章核心循环<br/>通过 Harness 中转]):::c1
+
+    %% ===== 流程 =====
+    Caller --> Session
+
+    Session --> Prompt
+    Session --> SwitchModel
+    Session --> SetThinking
+    Session --> Compact
+    Session --> QueueSteer
+    Session --> SetTools
+    Session --> ExportBash
+    Session --> GetInfo
+
+    %% 决策点
+    Prompt --> ModelCheck
+    ModelCheck -->|是 轮间换模型| SwitchModel
+    ModelCheck -->|否 固定模型| LoopCfg
+    SetThinking --> ThinkCheck
+    ThinkCheck -->|是| LoopCfg
+
+    %% Session → 下层
+    Session --> Harness
+    Session --> Agent
+    Session --> Storage
+
+    %% Harness → 核心循环
+    LoopCfg --> Loop
+
+    %% 写入 Storage
+    SwitchModel -.写入 ModelChangeEntry.-> Storage
+    Compact -.写入 CompactionEntry.-> Storage
+    SetThinking -.写入 ThinkingLevelChangeEntry.-> Storage
+    SetTools -.写入 ActiveToolsChangeEntry.-> Storage
+
+    %% 事件输出
+    Prompt --> EvtInput
+    SwitchModel --> EvtSwitch
+    SetThinking --> EvtThink
+    Compact --> EvtComp
+    ExportBash --> EvtBash
+```
+
+**色彩分组**：
+
+- 🟣 **紫色 入口/出口 + 主体**：`Caller`（TUI/RPC/print 调用方）、`AgentSession` 中央编排器（紫色大节点）、`runAgentLoop` 底层循环 —— 3 个紫色节点构成"调用方 → 编排器 → 核心循环"的端到端骨架
+- 🟢 **绿色 8 个公开方法**：`prompt` / `switchModel` / `setThinkingLevel` / `compact` / `queueSteering` / `setActiveTools` / `exportBashHistory` / `getInfo` —— 8 个绿框覆盖 9.x 节讨论的全部产品级 API
+- 🟡 **黄色 决策点**：`轮间换模型？`（每轮决定是否切换）、`调整 thinking？` —— 2 个判定让图不只是"方法列表"，而是有真实分支
+- 🟣 **紫色 5 号 数据/事件**：`包装的下层` sub-graph（Harness / Agent / Storage / LoopCfg）4 个依赖 + `AgentSessionEvent 词汇` sub-graph 6 个事件聚合 —— 共 10 个紫 5 号节点是"AgentSession 看到的世界"——下层接口 + 自身事件流
+- 🔴 **红色 错误路径**：本图无 —— AgentSession 自身不"丢"事件，所有失败都编码进事件流
+
+**5 个关键观察**：
+
+1. **AgentSession 不直接调用 `runAgentLoop`**。注意图中 `Session` → `Harness` → `LoopCfg` → `Loop` 的链路——产品层编排器只调 Harness，Harness 调核心循环。这与 6.10 节"产品层没用 AgentHarness"的描述**直接矛盾**——这意味着产品层虽然没用 harness 的 hook 系统，但**确实**用了 harness 的 `runAgentLoop` 包装 + 持久化能力。这是"选择性使用"而非"完全绕开"。
+
+2. **8 个公开方法对应 8 类状态变更**。每个方法都对应一个 `SessionTreeEntry`（5.4 节的 11 种之一）：`switchModel` 写 `ModelChangeEntry`，`setThinkingLevel` 写 `ThinkingLevelChangeEntry`，`compact` 写 `CompactionEntry`，`setActiveTools` 写 `ActiveToolsChangeEntry`。这 4 个"写存储"边在图中是虚线（`.->`）—— 表达"这些方法持久化到会话树"。`prompt` / `queueSteering` / `exportBashHistory` / `getInfo` 不写新条目，只触发流程或读取状态。
+
+3. **紫色 5 号 sub-graph 内的 4 个依赖是"可见而不直接调用"**。Harness / Agent / Storage / LoopCfg 在 AgentSession 内部被引用，但 AgentSession 不会直接 `runAgentLoop(...)`——它通过 Harness 中转。这是"包装器"的经典模式：包装器把自己的 API 暴露给上层（Caller），但所有底层调用都通过包装器内部的依赖完成。这与第 1 章"包装抽象"的隐喻一致——AgentSession 是一层"产品语义"。
+
+4. **2 个黄菱形是"prompt 流程内的轮间变身"**。`ModelCheck` 在 `prompt` 之后、`LoopCfg` 之前——每轮 `prompt` 后会检查是否要换模型。`ThinkCheck` 同样在 `setThinking` 之后。**这两个黄菱形揭示了一个不显眼的设计**：`AgentSession` 不是"发完 prompt 就跑完"，而是"每轮都做轮间检查"。这与第 3 章 `prepareNextTurn` 钩子的角色一致——产品层把"轮间检查"实现为更显式的两个方法（`switchModel` / `setThinking`）。
+
+5. **紫色 5 号 6 个事件聚合 = "产品层事件流"**。`AgentSessionEvent` 约 30+ 种，远多于 Harness 的 22 种。`EvtInput` / `EvtSwitch` / `EvtThink` / `EvtComp` / `EvtBash` / `EvtMore` 6 个聚合点展示了产品层事件的"丰富度"——除了把 harness 的事件转发过来（`EvtMore` 包含 `turn_start` / `tool_call` / `message_update` 等），还新增了产品级事件（`EvtBash` bash 导出、`EvtInput` 用户输入、`EvtSwitch` 模型切换）。`EvtMore 24+ 种` 的"其他"数字最大——产品层事件的丰富度主要来自转发 + 扩展。
+
+**与 1.5 节"中央 vs Harness"决策的呼应**：
+
+8.7 节说产品层没用 harness 的 hook 系统，但**用了** harness 的运行入口 + 持久化。本图清晰展示了这一点：AgentSession 包装 `Harness` / `Agent` / `Storage` / `LoopCfg` 4 个依赖（紫 5 号 sub-graph），但只通过 `Harness` 一个跳板进 `runAgentLoop`（`LoopCfg` 实际由 Harness 内部调用，Session 看不见）。**"包装" 与 "绕开" 同时存在**——产品层绕开 harness 的 22 种 hook，但复用其持久化 + 循环入口。
+
+**与 5.4 节 11 种 SessionTreeEntry 的对应**：
+
+| 本图方法 | 写入的 Entry | 9.x 节讨论 |
+| -------- | ------------ | ---------- |
+| `switchModel` | `ModelChangeEntry` | 9.5 模型切换 |
+| `setThinkingLevel` | `ThinkingLevelChangeEntry` | 9.5 thinking 切换 |
+| `compact` | `CompactionEntry` | 9.6 压缩控制 |
+| `setActiveTools` | `ActiveToolsChangeEntry` | 9.2 工具激活 |
+| `prompt` / `queueSteering` | `MessageEntry` | 9.4 编程接口 |
+| `getInfo` | 不写（只读） | 9.2 访问器 |
+
+---
+
 **上一章**：[第 08 章　启动流水线——从 cli.ts 到模式分发](08-启动流水线——从 cli.ts 到模式分发)
 **下一章**：[第 10 章　系统提示词与资源组装](10-系统提示词与资源组装)

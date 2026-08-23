@@ -210,5 +210,103 @@ Harness 把第 5 章提到的两个会话树操作暴露为方法：`compact()` 
 
 ---
 
+## Harness 22 种类型化 Hook 事件（v0.84.2）
+
+> **本图主图源**：`packages/agent/src/harness/types.ts` 的 `AgentHarnessEventResultMap`（22 种事件类型定义）+ `createLoopConfig` 函数（核心槽位 → Harness hook 映射）+ `emitHook` 函数（last-wins 触发器）
+
+Harness 在核心循环之上加了一整套 hook 系统：6 个核心槽位经过 `createLoopConfig` 桥接后，能触发 22 种**强类型**的 hook 事件。22 种事件分两组——8 种**可影响行为**（返回值可改变执行）和 14 种**通知性**（仅告知，handler 返回 `undefined`）。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    %% ===== 入口 =====
+    Loop([第 3 章核心循环<br/>runAgentLoop]):::c1
+
+    %% ===== 桥接 =====
+    Bridge[<b>createLoopConfig</b><br/>核心槽位 → Harness hook 适配器]:::c1
+
+    %% ===== 6 个核心槽位（按 6.6 文本）=====
+    subgraph CORE["<b>6 个核心回调槽位</b><br/><i>4 个来自核心循环（ch3）+ 2 个来自工具系统（ch4）</i>"]
+        direction TB
+        C1[transformContext<br/><i>来自 ch3</i>]:::c5
+        C2[beforeToolCall<br/><i>来自 ch4 工具</i>]:::c5
+        C3[afterToolCall<br/><i>来自 ch4 工具</i>]:::c5
+        C4[prepareNextTurn<br/><i>来自 ch3</i>]:::c5
+        C5[getSteeringMessages<br/><i>来自 ch3</i>]:::c5
+        C6[getFollowUpMessages<br/><i>来自 ch3</i>]:::c5
+    end
+
+    %% ===== 类型契约 =====
+    TypeMap[<b>AgentHarnessEventResultMap</b><br/>22 种事件<br/>payload + 返回值精确类型约束]:::c5
+
+    %% ===== 触发器 =====
+    Emit([emitHook<br/>last-wins<br/>最后一个非 undefined 胜出]):::c1
+
+    %% ===== 22 事件分两组（聚合 node）=====
+    Influential[<b>8 种可影响行为</b><br/>• before_agent_start<br/>• context<br/>• before_provider_request<br/>• before_provider_payload<br/>• tool_call （block: true 阻止执行）<br/>• tool_result<br/>• session_before_compact<br/>• session_before_tree]:::c3
+
+    Notify[<b>14 种通知性</b><br/>• after_provider_response<br/>• session_compact<br/>• retry_scheduled<br/>• model_update<br/>• tools_update<br/>• abort<br/>• settled<br/>• 其他 7 种]:::c2
+
+    %% ===== 出口 =====
+    Outcome([handler 链<br/>last-wins 合并<br/>返回值影响后续行为]):::c1
+
+    %% ===== 流程 =====
+    Loop --> Bridge
+    Bridge --> C1
+    Bridge --> C2
+    Bridge --> C3
+    Bridge --> C4
+    Bridge --> C5
+    Bridge --> C6
+
+    TypeMap -.类型约束.-> Emit
+    C1 -.-> Emit
+    C2 -.-> Emit
+    C3 -.-> Emit
+    C4 -.-> Emit
+    C5 -.-> Emit
+    C6 -.-> Emit
+
+    Emit --> Influential
+    Emit --> Notify
+    Influential --> Outcome
+    Notify --> Outcome
+```
+
+**色彩分组**：
+
+- 🟣 **紫色 入口/出口 + 桥接**：`核心循环` 入口、`createLoopConfig` 桥接、`emitHook` 触发器、`handler 链 last-wins` 出口 —— 4 个紫色节点把图串成"循环 → 桥接 → 触发 → 出口"的主干
+- 🟢 **绿色 通知性事件**：14 种通知性事件聚合为 1 个 node（`after_provider_response` / `session_compact` / `retry_scheduled` / `model_update` / `tools_update` / `abort` / `settled` + 7 种）—— 这类事件"说完就忘"，不参与决策
+- 🟡 **黄色 可影响行为事件**：8 种可影响行为聚合为 1 个 node —— 这类事件"返回值能改变执行"（`tool_call` 返 `{ block: true }` 阻止工具，`context` 返新消息列表等）
+- 🟣 **紫色 契约/槽位**（紫 5 号）：6 个核心回调槽位（`transformContext` / `beforeToolCall` / `afterToolCall` / `prepareNextTurn` / `getSteeringMessages` / `getFollowUpMessages`） + `AgentHarnessEventResultMap` 类型映射 —— 这 7 个节点是"Harness 视角下的所有可被填充的接缝"
+- 🔴 **红色 错误路径**：本图无 —— hook 系统是"声明式的"，没有"丢消息"或"超时"等危险路径
+
+**5 个关键观察**：
+
+1. **`createLoopConfig` 是核心与 Harness 之间的唯一桥**。核心循环对 harness 一无所知——它只是调用 6 个回调。Harness 在桥接处把 6 个核心槽位"翻译"成 22 种 hook 事件。这意味着：**核心稳定，Harness 可独立演进**。6 个槽位的形状永远不会变（核心契约），但 22 种事件可以随 Harness 需求任意增减（5.6 节会看到 6.10 节"为什么产品层没用它"）。
+
+2. **6 个核心槽位 = 4 + 2 的拼合**。其中 4 个（`transformContext` / `prepareNextTurn` / `getSteeringMessages` / `getFollowUpMessages`）直接来自第 3 章核心循环的 6 个槽位，2 个（`beforeToolCall` / `afterToolCall`）来自第 4 章工具系统的三段管线。这反映了 6.6 的精确文本——harness 把循环和工具的关键拦截点统一吸收到 hook 系统中。`convertToLlm` / `shouldStopAfterTurn` 不在 6 个里，因为前者是 LLM 边界过滤（harness 视图下不需要），后者是停止决策（被 `session_before_compact` / `session_before_tree` 等更高层的 hook 替代）。
+
+3. **`AgentHarnessEventResultMap` 是 22 种事件的"类型表"**。紫 5 号的 `TypeMap` 节点用虚线（`.->`）约束 `emitHook`——意思是"22 种事件的 payload + 返回值类型在编译期就被这张表锁定了"。注册 `tool_call` handler 时，TypeScript 编译器能立刻告诉你 `block: true` / `block: false` 是合法返回值，event payload 里有哪些字段可用。这与"运行时钩子字符串"（`hooks.on("PreToolUse", ...)`）形成鲜明对比——后者要到运行时才知道事件名拼对了没。
+
+4. **8 种可影响行为 = "返回非 undefined 才有意义"**。黄色 `Influential` node 列出的 8 种事件，handler 都可以返回非 `undefined` 值来**改变执行**。最典型的：`tool_call` 返 `{ block: true, reason }` 阻止工具执行；`context` 返新消息列表替换原上下文；`session_before_compact` 返 `false` 取消压缩。注意 last-wins 语义：多个 handler 叠加时，最后一个非 undefined 胜出——这让产品层和扩展可以"在 harness 默认行为之上叠加自定义拦截"。
+
+5. **14 种通知性 = "只记录不干预"**。绿色 `Notify` node 列出的 14 种事件（包括已知 7 种 + 其他 7 种），handler 一律返回 `undefined`——它们只是"告知某事发生了"，让外部系统记录日志、同步 UI、刷新状态。`last-wins` 语义对通知性事件是退化的（所有 handler 都返 undefined，结果就是 undefined）。
+
+**与 6.10 节"为什么产品层没用它"的呼应**：
+
+6.10 会揭示一个有趣的事：产品层（`pi-coding-agent`）实际上**没用** `AgentHarness` 抽象，而是直接在核心循环之上自建了 `AgentSession` 编排器（第 9 章详述）。原因之一是 harness 的 hook 形态"对产品层太底层"——产品需要的是"UI 渲染钩子"、"提示词组装钩子"等更上层的扩展点，harness 提供的 22 种是核心级的。这反过来也说明：harness 是"核心 + 持久化"之间的中间层，是给"想要核心但不想用产品"的 SDK 用户准备的——产品层有自己的 33 种 `ExtensionAPI` 事件（第 14 章详述）。
+
+**与 5.4 节会话树的呼应**：
+
+`session_before_compact` 和 `session_before_tree` 是 22 种中**唯二**与"会话持久化"相关的 hook——它们拦截压缩和分支操作，让 harness 可以在不删除树节点的前提下，决定哪些节点在"上下文视图"中可见。这与 5.4 的"压缩是上下文视图的属性"形成对应：压缩是数据，hook 是策略。
+
+---
+
 **上一章**：[第 05 章　状态、消息与会话树](05-状态、消息与会话树)
 **下一章**：[第 07 章　上下文压缩与分支摘要](07-上下文压缩与分支摘要)

@@ -171,5 +171,103 @@ Pi Agent 的启动流水线为"如何设计一个 CLI 产品的启动"提供了�
 
 ---
 
+## 启动流水线与 4 模式分发（v0.84.2）
+
+> **本图主图源**：`packages/coding-agent/src/cli/cli.ts`（shim）+ `main.ts`（bootstrap）+ `resolveAppMode`（4 模式识别）+ `parseArgs`（minimist）+ `createAgentSession`（装配中枢）
+
+启动是典型的"窄入口 → 模式识别 → 装配 → 进入循环"四段式：**shim 引导** → **`main()` 解析参数** → **`resolveAppMode` 分发 4 模式** → **`createAgentSession` 装配中枢** → **进入第 3 章循环**。关键设计是 **TTY 隐式降级**——`stdin/stdout` 不是 TTY 时自动降到 print 模式，让管道组合自然工作。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    %% ===== 入口 =====
+    Shell([Shell 终端 / 包管理器<br/>pi 或 pnpm pi]):::c1
+    Shim[<b>shim cli.ts</b><br/>极简引导<br/>~10 行代码]:::c1
+    Main[<b>main 函数</b><br/>顶层 bootstrap<br/>接收命令行 args]:::c1
+
+    %% ===== 模式解析 =====
+    ModeCheck{resolveAppMode<br/>优先级判定}:::c3
+
+    %% 4 种模式
+    RpcMode[rpc 模式<br/>--mode rpc]:::c2
+    JsonMode[json 模式<br/>--mode json]:::c2
+    PrintMode[print 模式<br/>-p 或 !TTY]:::c2
+    TuiMode[interactive 模式<br/>默认 + 双 TTY]:::c2
+
+    %% TTY 隐式检测
+    TtyCheck{stdin/stdout<br/>都是 TTY？}:::c3
+
+    %% 共享实现
+    RunPrint[<b>runPrintMode</b><br/>json 走 JSON 行输出<br/>print 走纯文本输出<br/>共享实现]:::c2
+    RunRpc[<b>runRpcMode</b><br/>独立 JSON-RPC over stdio<br/>给 IDE / 守护进程]:::c2
+    RunTui[<b>runInteractiveMode</b><br/>TUI REPL<br/>第 12 章详述]:::c2
+
+    %% ===== 装配 =====
+    ParseArgs[<b>parseArgs</b><br/>minimist 风格<br/>→ Args 对象]:::c2
+    CreateSession[<b>createAgentSession</b><br/>装配中枢<br/>绑定：<br/>• Session / Agent / Harness<br/>• Storage / Tools<br/>• 提示词 / UI 渲染]:::c1
+
+    %% ===== 出口 =====
+    Run([runAgentLoop<br/>进入第 3 章循环]):::c1
+
+    %% ===== 流程 =====
+    Shell --> Shim --> Main --> ModeCheck
+
+    %% 模式分发（按优先级）
+    ModeCheck -->|mode rpc| RpcMode --> RunRpc
+    ModeCheck -->|mode json| JsonMode --> RunPrint
+    ModeCheck -->|-p 或 !TTY| PrintMode --> RunPrint
+    ModeCheck -->|default| TtyCheck
+    TtyCheck -->|是 双 TTY| TuiMode --> RunTui
+    TtyCheck -->|否 隐式降级| PrintMode
+
+    %% 装配
+    RunPrint --> ParseArgs
+    RunRpc --> ParseArgs
+    RunTui --> ParseArgs
+    ParseArgs --> CreateSession --> Run
+```
+
+**色彩分组**：
+
+- 🟣 **紫色 入口/出口 + 装配中枢**：`Shell` 入口、`shim cli.ts`、`main(args)`、`createAgentSession`、`runAgentLoop` 出口 —— 5 个紫色节点形成"入口 → 装配 → 出口"的主干
+- 🟢 **绿色 4 种模式 + 共享实现**：`rpc` / `json` / `print` / `interactive` 4 种模式 + `runPrintMode` / `runRpcMode` / `runInteractiveMode` 3 个共享实现 + `parseArgs` —— 8 个绿色节点
+- 🟡 **黄色 决策点**：`resolveAppMode`（4 路优先级判定）、`stdin/stdout 都是 TTY？`（隐式降级判定）—— 2 个黄菱形把图分成 4 路 + 1 路隐式降级共 5 条入口
+- 🟣 **紫色 5 号 数据**：本图无 —— 启动流水线是"控制流"，没有"持久数据节点"
+- 🔴 **红色 错误路径**：本图无 —— 启动阶段的所有失败都是"模式分发错误"或"参数错误"，已在 `resolveAppMode` / `parseArgs` 内捕获
+
+**5 个关键观察**：
+
+1. **4 种模式分 3 个实现层**。`json` 和 `print` 共享 `runPrintMode`（只是输出格式不同：`JSON 行` vs `纯文本`），`rpc` 独立 `runRpcMode`，`interactive` 独立 `runInteractiveMode`。这是典型的"按输出形态而非按触发条件分组"——`json` 显式触发但与 `print` 走同一路径，节省实现成本。注意紫色 `JsonMode` 和绿色 `PrintMode` 共享 `RunPrint` 节点，这是图中最容易看漏的"多对一"合并。
+
+2. **TTY 隐式降级是 Unix 哲学的体现**。黄菱形 `TtyCheck` 的"否"分支不是"出错"，而是"智能降级"——`echo "fix the bug" | pi` 会自动用 print 模式跑完输出，`pi > out.txt` 也是。这让"管道组合"自然工作而无需 `--print` 显式声明。`--print` 是显式强制，TTY 检测是隐式推断，殊途同归。`TtyCheck -- 否（隐式降级） --> PrintMode` 这条虚线分支在视觉上是图的最右侧一条边。
+
+3. **2 个黄菱形 + 1 个隐式降级 = 5 条入口**。`ModeCheck` 4 路 + `TtyCheck` 1 路隐式 = 5 条入口进模式。看起来多，但每条都对应一个具体的用户场景：rpc（IDE 集成）→ json（CI 日志）→ print（管道）→ TTY（交互）→ TTY 否（管道智能降级）。**没有"通用入口"**——每条路都是显式判定的结果。
+
+4. **`parseArgs` 在模式分发之后、装配之前**。注意 `RunPrint` / `RunRpc` / `RunTui` 三个绿框都 → `ParseArgs`，然后 `ParseArgs` → `CreateSession`。这意味着：**先决定模式，再解析参数，最后装配**。反过来不成立——`parseArgs` 必须在 `resolveAppMode` 之后，因为它需要看 `--mode` 才知道该用哪个 schema；而 `parseArgs` 又必须在 `createAgentSession` 之前，因为它产出的 `Args` 对象是装配的输入。这条顺序链是"启动期的因果律"。
+
+5. **`CreateSession` 是图中节点最多的紫色节点**。它的 label 列出 7 个绑定项：Session / Agent / Harness / Storage / Tools / 提示词 / UI 渲染。这反映了它是"启动期的最后一站"——所有上游（shim、main、模式分发、参数解析）的产出在这里被"装订"成一个完整的运行时。第 9 章会详述 `createAgentSession` 内部如何把这 7 项粘合起来。
+
+**与 1.5 节「中央 vs Harness」决策的呼应**：
+
+8.7 节揭示了 `createAgentSession` 与 `AgentHarness` 的关键区别：产品层**没用** `AgentHarness`（6.10 节详述），而是自建了 `createAgentSession`。原因之一是产品层需要的不是"核心 + 持久化"那一层（harness 范围），而是"产品特性 + UI + 提示词"的更高层（session 范围）。本图的 `CreateSession` 节点列出的 7 个绑定项中，Session / Agent / Harness / Storage 是"运行所需"，Tools / 提示词 / UI 渲染是"产品所需"——前者来自 harness 思路，后者是产品层自加的。
+
+**与 8.4 节 4 模式表格的对应**：
+
+| 本图节点 | 8.4 表格行 | 关键点 |
+| -------- | ---------- | ------ |
+| `RpcMode` / `RunRpc` | `rpc` 行 | 独立路径（不走 `runPrintMode`） |
+| `JsonMode` / `RunPrint` | `json` 行 | 与 print 共享实现 |
+| `PrintMode` / `RunPrint` | `print` 行 | 由 -p 或 TTY 否触发 |
+| `TuiMode` / `RunTui` | `interactive` 行 | 默认入口 |
+| `TtyCheck` | 第三分支精妙说明 | Unix 哲学的"程序按连接方式调整行为" |
+| `CreateSession` | 8.7 节装配中枢 | 7 个绑定项，第 9 章详述 |
+
+---
+
 **上一章**：[第 07 章　上下文压缩与分支摘要](07-上下文压缩与分支摘要)
 **下一章**：[第 09 章　AgentSession——中央编排器](09-AgentSession——中央编排器)
