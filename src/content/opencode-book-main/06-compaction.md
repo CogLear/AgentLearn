@@ -375,6 +375,31 @@ flowchart TD
 2. **五段式模板（紫 5 号 Marker 之前的所有节点）保证不漏关键信息**。`Goal / Instructions / Discoveries / Accomplished / Files` 5 个固定类别——比 Claude Code 自由格式摘要更难"漏 Instructions 这种用户特地强调的事"。
 3. **`Replay` 决策点区分 overflow 与非 overflow**。`OverflowReplay`（回放被截断的 user 消息，媒体附件换文本占位符）vs `SynthContinue`（注入 synthetic 合成 Continue 消息）——两种触发场景对用户感知的"会话连续性"不同。**overflow 是"被强制中断"，非 overflow 是"主动压缩"**。
 
+### 06 实践应用
+
+OpenCode 的两阶段压缩为"如何给 Agent 做上下文治理"提供了四条可迁移的模式。
+
+**prune 优先于 summarize。** 当 prune（零成本裁剪旧工具输出）单独就能释放足够 token 时，**完全跳过 summarize 阶段**——LLM 调用是兜底，不是首选。30 轮 185K 工具输出占 70% 的实战中，prune 一次就够，**0 次 LLM 调用**。它解决的问题是：要么全靠 LLM（贵），要么全靠裁剪（不够）。**两阶段 + 优先 prune = 95% 的会话只付出零成本**。
+
+**结构化 5 段式摘要。** `Goal / Instructions / Discoveries / Accomplished / Files` 5 个固定类别比 Claude Code 的自由格式摘要更难漏关键信息。**Instructions 特别重要**——用户特地强调"用 A 库"这种信息在自由格式里容易被 LLM 总结时省略，但在 5 段式里被强制保留。它解决的问题是：摘要丢关键信息导致 Agent 后续行为错误。**结构化 = 强制分类 = 强制覆盖关键类别**。
+
+**回放机制保留上下文连续性。** overflow 触发时回放被截断的 user 消息（媒体附件换文本占位符），非 overflow 触发时注入 `synthetic: true` 的 Continue 消息。**两种触发场景对用户感知的"会话连续性"不同**——overflow 是"被强制中断"（用户知道有断点），非 overflow 是"主动压缩"（用户感觉连续）。它解决的问题是：压缩后 Agent"失忆"导致用户问"我刚才说的什么"。
+
+**`time.compacted` 时间戳标记。** 被裁剪的工具输出替换为 `"[output compacted]"` 占位文本，**并打 `time.compacted` 时间戳**——这样 Agent 知道"这段是原本输出 vs 段是占位文本"。它解决的问题是：Agent 误把占位文本当实际输出（"输出是 [output compacted]"无意义）。**时间戳 = 区分原始 vs 派生**。
+
+### 06 总结
+
+OpenCode 的压缩是"**两阶段兜底**"模式：prune（零成本优化先榨干）+ summarize（LLM 调用是兜底）+ replay（保留上下文连续性）+ time.compacted（区分原始 vs 占位）。整套设计把"上下文满了怎么办"这个必然问题切成 4 个独立阶段，每阶段都尝试"不付出 LLM 代价"就解决。
+
+30 轮 / 185K token / 释放 97% / 0 LLM 调用（prune 够的情况）——这套数据证明两阶段策略的成本效益。**对比 pi-main 第 7 章的"可逆树状压缩"（存储不动 / 视图折叠）和 Claude Code 的"4 级渐进 + 断路器"，OpenCode 是"两阶段 + 结构化 + 回放"派**——3 个项目代表 3 种压缩哲学。下一章我们看 OpenCode 的文件操作工具：Read / Edit / Write / Glob / Grep。
+
+### 06 与其他章对应
+
+- [pi-main 第 7 章　上下文压缩与分支摘要](/project/pi-main/07-上下文压缩与分支摘要) — pi-main 的"可逆树状压缩"与 OpenCode 两阶段是"存储不动 vs 视图折叠 vs 实际重写"三种哲学
+- [openclaw 第 19 章　记忆系统](/project/openclaw-analysis-main/19-记忆系统) — openclaw 记忆系统与 OpenCode 压缩是"长程 vs 短程"两轴
+- [agent-system-patterns 第 5 章　上下文压缩](/project/agent-system-patterns-main/05-compression) — 5 项目压缩策略横比（claude 4 级 / opencode 2 阶段 / pi 可逆 / df 5 中间件 / claw 多种）
+- [ch16 第 16.4 节　持久化 4 种模型](/project/agent-system-patterns-main/16-isomorphism-deep) — 4 项目持久化横比
+
 ---
 
 **上一节**：[第 05 章　Session 生命周期](05-session.md)

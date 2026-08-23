@@ -283,6 +283,31 @@ flowchart TD
 
 **4 组件**：Compose / Nginx / Gateway / Server。**S3 和 S4 共享配置是双进程解耦的关键**——管理 API 变更不影响执行。
 
+### 23 实践应用
+
+DeerFlow 的 4 组件部署架构为"如何部署复杂 Agent 系统"提供了四条可迁移的模式。
+
+**Docker Compose 为核心。** 单文件 `docker-compose.yml` 定义所有服务（Frontend / Gateway / LangGraph / Nginx）——一个命令 `docker compose up` 启动整个平台。**1 文件 = 1 平台**。它解决的问题是：每个服务写一套部署脚本（运维噩梦）。**Compose = 部署的"单元化"**。
+
+**nginx 反向代理。** 1 个 nginx 进程统一 80/443 端口入口 + TLS 终止 + 路由转发到内部服务。**nginx = 唯一暴露点**。它解决的问题是：每个服务开公网端口（攻击面扩大 / 证书管理 N 份）。**单一入口 = 攻击面收敛**。
+
+**Gateway + LangGraph 双进程分工。** Gateway（FastAPI）是管控面（配置管理 / 文件上传 / 技能管理），LangGraph Server 是执行面（Agent 运行 / Sub-Agent 调度 / 流式返回）。**管控 ≠ 执行 = 两个进程**。它解决的问题是：管控 API 变更影响 Agent 执行（耦合）。**两个进程 = 两个发布节奏**。
+
+**`.env + $VAR` 引用。** 密钥不进 git，配置不进容器镜像，运行时注入。`$VAR` 语法在配置文件中引用环境变量——`OPENAI_API_KEY` / `LANGSMITH_API_KEY` 等 5+ 个环境变量。**3 层分离 = 镜像 / 配置 / 密钥各自独立**。它解决的问题是：要么密钥进 git（泄露），要么每台机器单独配（不一致）。**3 层 = 12-factor app 原则**。
+
+### 23 总结
+
+DeerFlow 的部署是"**Compose 编排 + nginx 代理 + 双进程分工 + 12-factor 密钥**"模式：1 个 Compose 文件定义所有服务、1 个 nginx 收敛攻击面、Gateway 和 LangGraph Server 双进程独立发布、`.env + $VAR` 12-factor 密钥管理。整套设计把"部署的复杂度"切到 4 个独立维度——每个维度可以独立优化。
+
+4 服务 / 5+ 环境变量 / 双进程分工 / 2 种部署模式（Docker / K8s）——这套规模足够覆盖"个人开发 → 团队 → 企业"的所有部署场景。**对比 opencode 第 14 章"Hono Server 8 层中间件"和 openclaw 第 11 章"守护进程 5 步生命周期"，DeerFlow 是"4 组件 + 双进程"派**——它服务的不是"开发者跑 Agent"，而是"运维把 Agent 部署到生产环境"。下一章是附录 A：3 条推荐阅读路径。
+
+### 23 与其他章对应
+
+- [opencode 第 14 章　HTTP Server 与 API 设计](/project/opencode-book-main/14-server) — opencode Hono 8 层中间件与 DeerFlow 4 组件是"单进程 8 层"vs"多进程 4 组件"两种部署观
+- [openclaw 第 11 章　守护进程模块](/project/openclaw-analysis-main/11-守护进程模块) — openclaw 5 步生命周期与 DeerFlow 4 组件是"单进程生命周期"vs"多进程服务网格"
+- [openclaw 第 19 章　配置向导模块](/project/openclaw-analysis-main/19-配置向导模块) — openclaw 12 文件配置向导与 DeerFlow .env 引用是"交互式"vs"声明式"配置
+- [agent-system-patterns 第 12 章　可观测性](/project/agent-system-patterns-main/12-observability) — 5 项目可观测性横比
+
 ## 小结
 
 DeerFlow 的部署架构以 Docker Compose 为核心，通过 Nginx 反向代理统一入口，Gateway 和 LangGraph 双服务分工明确。生产化需要关注四个层面：环境变量安全管理（`.env` + `$VAR` 语法）、反向代理的 SSE 流式传输配置、LangSmith 追踪的可观测性，以及沙箱并发与对话摘要的性能调优。可选的 Provisioner 服务进一步支持了 Kubernetes 上的沙箱编排，为大规模部署提供了扩展路径。
