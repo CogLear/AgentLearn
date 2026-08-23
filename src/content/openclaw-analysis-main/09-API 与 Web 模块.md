@@ -2214,6 +2214,26 @@ async function startAutoReply() {
 **最后更新**: 2026-02-11
 **分析基于**: OpenClaw 源代码
 
+## API + Web 双层接口（v2.0）
+
+> 主图源：`09-API 与 Web 模块.md` Hono + REST + WS
+
+```mermaid
+flowchart TD
+    C([客户端]):::c1
+    C --> A1[REST API<br/>/api/*]:::c2
+    C --> A2[WebSocket<br/>/ws]:::c2
+    C --> A3[Web UI<br/>管理面板]:::c2
+    A1 --> H[Hono 路由]:::c2
+    A2 --> H
+    A3 --> H
+    H --> Core([核心引擎]):::c1
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**3 类客户端接口**：REST + WebSocket + Web UI，**统一走 Hono 路由层**。与 opencode 14 章的 8 层中间件是同构的。
+
 ---
 
 **上一章**：[第 08 章　插件开发系统](08-插件开发系统)

@@ -579,3 +579,19 @@ export async function execute(input: string) {
 
 **上一章**：[第 32 章　Providers 与 Web 模块](32-Providers 与 Web 模块)
 **下一节**：[附录B　分析进度与文档导航](附录B-分析进度与文档导航)
+
+## 3 层扩展对照（v2.0）
+
+> 主图源：`附录A-扩展 - 技能 - 应用层.md` 34 份文档映射
+
+```mermaid
+flowchart TD
+    A([3 层扩展]):::c1
+    A --> L1[1 扩展 Extensions<br/>TypeScript 插件]:::c2
+    A --> L2[2 技能 Skills<br/>Markdown 模板]:::c2
+    A --> L3[3 应用层<br/>直接集成]:::c2
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**3 层扩展**：Extensions（TypeScript）/ Skills（Markdown）/ 应用层。**与 opencode 21 章"4 层扩展"是同构的——只是少了 Agent/Command 配置层**。

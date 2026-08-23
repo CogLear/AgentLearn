@@ -707,6 +707,23 @@ Cron 模块是 OpenClaw 的**定时任务调度系统**，具有以下特点：
 
 **分析完成** 🎉
 
+## Cron 任务调度（v2.0）
+
+> 主图源：`20-Cron 定时任务.md` 调度器 + 触发器
+
+```mermaid
+flowchart TD
+    S([Scheduler]):::c1
+    S --> R[1 注册 cron 表达式]:::c2
+    R --> T[2 触发器]:::c2
+    T --> Exec[3 任务执行<br/>异步 + 隔离]:::c2
+    Exec --> Log([执行日志]):::c1
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**3 步调度**：注册→触发→执行。**与 11 章"守护进程生命周期"是同构的**——都是"调度+执行"双角色。
+
 ---
 
 **上一章**：[第 19 章　记忆系统](19-记忆系统)

@@ -772,6 +772,24 @@ OpenClaw 的 Infra 层是一个设计精良、功能完备的基础设施系统�
 
 整个架构体现了对安全性、可扩展性和可维护性的深度考量，为上层业务逻辑提供了坚实的基础支撑。
 
+## Infra 5 子系统（v2.0）
+
+> 主图源：`31-Infra 基础设施层.md` 配置/日志/错误/缓存/事件
+
+```mermaid
+flowchart TD
+    I([Infra 层]):::c1
+    I --> S1[1 配置<br/>加载/合并/重载]:::c2
+    I --> S2[2 日志<br/>分级/聚合/导出]:::c2
+    I --> S3[3 错误处理<br/>统一异常类型]:::c2
+    I --> S4[4 缓存<br/>LRU + TTL]:::c2
+    I --> S5[5 事件总线<br/>内部通信]:::c2
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**5 子系统**支撑整个 OpenClaw。**事件总线是"内部通信"——与 opencode 15 章"双层 Bus"是同构的**。
+
 ---
 
 **上一章**：[第 30 章　核心工具与类型](30-核心工具与类型)

@@ -302,6 +302,74 @@ OpenClaw 是一个**架构完善、功能丰富**的个人 AI 助手系统：
 
 ---
 
+## OpenClaw 9 模块 + 5 子系统全景（v2.0）
+
+> **本图主图源**：`01-OpenClaw 整体架构.md` + 9 大模块目录树
+
+OpenClaw 是 TypeScript + Bun 构建的多通道 AI Agent 平台，覆盖 40+ 通信渠道（Discord / Telegram / WhatsApp / Slack）。9 大模块围绕 **Agent / Channels / Plugins / Gateway** 4 大子系统组织。
+
+```mermaid
+flowchart TD
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c3 fill:#fff3d6,stroke:#b88a1a,color:#5e4410
+    classDef c4 fill:#fadcdc,stroke:#a83838,color:#5e1f1f
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+
+    User([<b>40+ 渠道用户</b><br/>Discord / Telegram / WhatsApp]):::c1
+
+    subgraph GATEWAY["<b>1 Gateway 子系统（ch10-11）</b>"]
+        direction TB
+        G1[<b>API Server</b><br/>HTTP/WebSocket]:::c2
+        G2[<b>守护进程</b><br/>后台服务]:::c2
+    end
+
+    subgraph CHANNELS["<b>2 Channels 子系统（ch03-07）</b>"]
+        direction TB
+        C1[<b>通道抽象</b><br/>统一接口]:::c2
+        C2[<b>40+ 实现</b><br/>每渠道独立模块]:::c2
+        C3[<b>Plugins</b><br/>扩展机制]:::c2
+        C1 --> C2 --> C3
+    end
+
+    subgraph AGENT["<b>3 Agent 子系统（ch02）</b>"]
+        direction TB
+        A1[<b>300+ 文件核心</b><br/>消息处理 / 工具调度]:::c2
+        A2[<b>LLM 抽象</b><br/>20+ Provider]:::c2
+        A3[<b>记忆 / Cron</b><br/>ch19-20]:::c2
+        A1 --> A2 --> A3
+    end
+
+    subgraph PERI["<b>4 外围子系统</b>"]
+        direction TB
+        P1[<b>媒体理解（ch14-15）</b>]:::c5
+        P2[<b>浏览器控制（ch16-17）</b>]:::c5
+        P3[<b>API + Web（ch09）</b>]:::c5
+    end
+
+    subgraph INFRA["<b>5 基础设施（ch26-32）</b>"]
+        direction TB
+        I1[<b>命令行入口</b>]:::c5
+        I2[<b>TUI / 日志 / 进程</b>]:::c5
+        I3[<b>Providers / Web</b>]:::c5
+    end
+
+    User --> GATEWAY
+    User --> CHANNELS
+    CHANNELS --> AGENT
+    AGENT --> PERI
+    AGENT --> INFRA
+    GATEWAY --> AGENT
+```
+
+**3 个关键观察**：
+
+1. **4 大子系统 + 1 基础设施**是 OpenClaw 的组织骨架。`Gateway / Channels / Agent / 外围` 4 个核心 + `INFRA 基础设施`—— **这是 pi-main 4 章"工具自描述"的 OpenClaw 版本**，但更庞大（40+ 渠道 vs 7 工具）。
+2. **黄 3 / 红 4 缺席按设计**——OpenClaw 是"多渠道平台"，不是"状态机"，没有典型决策点。
+3. **紫 5 号 5 节点 = 4 大子系统外的"扩展面"**。`外围子系统` 3 节点（媒体/浏览器/API Web）+ `基础设施` 3 节点——是 OpenClaw 的"能力广度"。
+
+---
+
 **分析完成** 🎉
 
 ---

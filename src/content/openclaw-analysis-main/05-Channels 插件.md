@@ -202,6 +202,23 @@ type ChannelConfigAdapter<ResolvedAccount> = {
   setAccountEnabled?: (cfg, accountId, enabled) => OpenClawConfig;
   deleteAccount?: (cfg, accountId) => OpenClawConfig;
 
+## Channels 插件契约 4 接口（v2.0）
+
+> 主图源：`05-Channels 插件.md` ChannelPlugin 接口
+
+```mermaid
+flowchart LR
+    Plugin[ChannelPlugin]:::c5
+    Plugin --> Cfg[config 字段]:::c2
+    Plugin --> Acc[resolveAccount]:::c2
+    Plugin --> Def[defaultAccountId]:::c2
+    Plugin --> Set[setAccountEnabled]:::c2
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**ChannelPlugin 4 接口：config + resolveAccount + defaultAccountId + setAccountEnabled**。新渠道只需实现这 4 个 TypeScript 接口。
+
   // 状态查询
   isEnabled?: (account, cfg) => boolean;
   disabledReason?: (account, cfg) => string;

@@ -1238,6 +1238,24 @@ OpenClaw 的 Media Understanding 系统是一个设计精良的多媒体处理�
 
 **代码质量**: 清晰的架构、完善的类型定义、良好的测试覆盖
 
+## Media Understanding 4 步处理（v2.0）
+
+> 主图源：`14-Media Understanding 系统.md` 接收→预处理→识别→结构化
+
+```mermaid
+flowchart TD
+    In([媒体输入<br/>图片/音频/视频]):::c1
+    In --> S1[1 接收 + 格式识别]:::c2
+    S1 --> S2[2 预处理<br/>缩放/转码/采样]:::c2
+    S2 --> S3[3 识别<br/>OCR / ASR / 物体检测]:::c2
+    S3 --> S4[4 结构化输出]:::c2
+    S4 --> Bus([统一事件总线]):::c1
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**4 步处理**：接收→预处理→识别→结构化。**预处理（缩放/转码）是"降本"——把大媒体变成 AI 可处理的尺寸**。
+
 ---
 
 **上一章**：[第 13 章　会话管理模块](13-会话管理模块)

@@ -219,3 +219,23 @@
 ---
 
 **下一章**：[第 01 章　OpenClaw 整体架构](01-OpenClaw 整体架构)
+
+## OpenClaw 全景地图（v2.0）
+
+> 主图源：`overview.md` + 4 大子系统 + 9 大模块
+
+```mermaid
+flowchart TD
+    R([40+ 渠道用户]):::c1
+    R --> CH[1 Channels<br/>40+ 实现<br/>ch03-07]:::c2
+    CH --> AG[2 Agent<br/>300+ 文件<br/>ch02]:::c2
+    AG --> GW[3 Gateway<br/>HTTP / API<br/>ch09-11]:::c2
+    AG --> P1[4 外围<br/>媒体/浏览器<br/>ch14-17]:::c2
+    AG --> P2[5 基础设施<br/>ch26-32]:::c2
+    AG --> A[6 附录<br/>质量/导航<br/>A/B/C]:::c5
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+```
+
+**6 视角：渠道 / Agent / Gateway / 外围 / 基础设施 / 附录**。**这是 36 章 OpenClaw 的"导览图"——任何读者都能快速定位**。

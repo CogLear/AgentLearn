@@ -794,7 +794,20 @@ Telegram 模块是 OpenClaw 的 **Telegram Bot 渠道实现**，具有以下特�
 
 **分析完成** 🎉
 
----
+## Telegram 频道 5 子系统（v2.0）
 
-**上一章**：[第 06 章　40+ 通信渠道综合](06-40+ 通信渠道综合)
-**下一章**：[第 08 章　插件开发系统](08-插件开发系统)
+> 主图源：`07-Telegram 频道模块.md` Bot/Forum/Media/Replies/Auth
+
+```mermaid
+flowchart TD
+    T([Telegram Bot API]):::c1
+    T --> B[1 Bot 注册<br/>@BotFather]:::c2
+    T --> F[2 Forum 支持<br/>is_forum + threadId]:::c2
+    T --> M[3 Media 处理<br/>图片/视频/文档]:::c2
+    T --> R[4 Replies<br/>off/auto/all 模式]:::c2
+    T --> A[5 Auth<br/>token 验证]:::c2
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**Telegram 5 子系统**：Bot + Forum（话题群） + Media + Replies（reply-to 模式） + Auth。**Forum 支持是 openclaw 比 opencode 更深的多渠道能力**。

@@ -723,3 +723,20 @@ async function optimizeImageWithFallback(params: {
 
 **上一章**：[第 31 章　Infra 基础设施层](31-Infra 基础设施层)
 **下一节**：[附录A　扩展 / 技能 / 应用层](附录A-扩展 - 技能 - 应用层)
+
+## Providers + Web 双模块（v2.0）
+
+> 主图源：`32-Providers 与 Web 模块.md` LLM + Web UI 整合
+
+```mermaid
+flowchart LR
+    P[Providers<br/>20+ LLM 适配]:::c2
+    W[Web<br/>管理面板 + REST]:::c2
+    P <--> W
+    P --> Core([核心 Agent]):::c1
+    W --> Core
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**Providers + Web 互相联动**——Web UI 用来管理 Providers（添加 / 删除 / 测试）。**这是"管理面"在 OpenClaw 中的体现**。

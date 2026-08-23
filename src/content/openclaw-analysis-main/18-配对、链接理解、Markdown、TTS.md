@@ -1600,6 +1600,23 @@ OpenClaw 的特性模块展现了高度模块化和可扩展的架构设计：
 
 这为 OpenClaw 提供了坚实的基础，支持复杂的AI代理场景和多样的集成需求。
 
+## 4 辅助模块集成（v2.0）
+
+> 主图源：`18-配对、链接理解、Markdown、TTS.md` 4 个辅助能力
+
+```mermaid
+flowchart TD
+    Core([核心 Agent]):::c1
+    Core --> P[1 配对 Pairing<br/>设备认证二维码]:::c2
+    Core --> L[2 链接理解<br/>URL 抓取/解析]:::c2
+    Core --> M[3 Markdown<br/>渲染/转换]:::c2
+    Core --> T[4 TTS<br/>语音合成]:::c2
+    classDef c1 fill:#dce4f5,stroke:#3860a8,color:#1f335e
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**4 辅助模块**为 Agent 提供"非纯文本"能力。**配对是关键的多设备同步**——用户手机扫码就能同步会话到桌面。
+
 ---
 
 **上一章**：[第 17 章　浏览器核心模块](17-浏览器核心模块)

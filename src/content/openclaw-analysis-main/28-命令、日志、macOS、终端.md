@@ -1357,6 +1357,22 @@ OpenClaw 的系统级功能模块展现了良好的架构设计：
 
 这些模块共同构成了一个健壮、可扩展的 AI 代理系统基础设施。
 
+## 命令 + 日志 + macOS 三模块（v2.0）
+
+> 主图源：`28-命令、日志、macOS、终端.md` 3 系统整合
+
+```mermaid
+flowchart LR
+    Cmd[命令模块<br/>斜杠命令]:::c2
+    Log[日志模块<br/>Winston 风格]:::c2
+    Mac[macOS 集成<br/>Keychain/通知]:::c2
+    Cmd <-.联动.-> Log
+    Log <-.联动.-> Mac
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**3 模块相互联动**：命令执行 → 写日志 → macOS 通知。**OpenClaw 与 opencode 的最大差异是"macOS 原生集成"**。
+
 ---
 
 **上一章**：[第 27 章　终端 UI 模块](27-终端 UI 模块)

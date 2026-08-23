@@ -807,6 +807,24 @@ const TELEPHONY_OUTPUT = {
 
 **分析完成** 🎉
 
+## 路由-Discord-TTS 综合集成（v2.0）
+
+> 主图源：`23-路由 - Discord - TTS 综合.md` 3 系统协同
+
+```mermaid
+flowchart LR
+    R[Router<br/>消息路由]:::c5
+    D[Discord<br/>社交渠道]:::c2
+    T[TTS<br/>语音合成]:::c2
+    R --> D
+    R --> T
+    D <-.消息.-> T
+    classDef c5 fill:#ece9f7,stroke:#5a4d8a,color:#2d264a
+    classDef c2 fill:#dcf2dc,stroke:#2d7a3a,color:#1a4a23
+```
+
+**Router 是中枢**：消息进 Router，分配到 Discord / TTS / 其他。**TTS 可以"读出"Discord 消息——多模态桥接**。
+
 ---
 
 **上一章**：[第 22 章　自动回复系统](22-自动回复系统)
