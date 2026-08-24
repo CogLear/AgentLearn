@@ -40,8 +40,6 @@ Session 是 OpenCode 中管理对话状态的核心实体。从创建到归档�
 
 ## 5.1 Session.Info 数据结构
 
-## 5.1 Session.Info 数据结构
-
 Session 的核心数据结构使用 Zod schema 定义，每个字段都承载着明确的领域语义。理解这些字段是掌握 Session 生命周期的基础。
 
 ```typescript

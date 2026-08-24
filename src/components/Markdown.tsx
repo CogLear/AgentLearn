@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { useHighlightedCode } from '@/lib/markdown'
-import { slugify } from '@/lib/slug'
+import { remarkAddHeadingIds } from '@/lib/headingIds'
 import { Link } from 'react-router-dom'
 import { useTheme } from '@/contexts/ThemeContext'
 import { MermaidBlock } from '@/components/MermaidBlock'
@@ -33,27 +33,20 @@ function CodeHighlight({ code, lang }: { code: string; lang?: string }) {
   )
 }
 
-function extractText(node: React.ReactNode): string {
-  if (node == null || typeof node === 'boolean') return ''
-  if (typeof node === 'string' || typeof node === 'number') return String(node)
-  if (Array.isArray(node)) return node.map(extractText).join('')
-  if (typeof node === 'object' && 'props' in node) {
-    const child = (node as { props: { children?: React.ReactNode } }).props
-      .children
-    return extractText(child)
-  }
-  return ''
-}
-
 interface HeadingProps {
   level: 1 | 2 | 3 | 4
+  /** remark 插件写入的 id；可能为空（heading 文本经 slugify 后为空时） */
+  id?: string
   children?: React.ReactNode
   className?: string
 }
 
-function Heading({ level, children, className }: HeadingProps) {
-  const text = extractText(children)
-  const id = slugify(text)
+/**
+ * Heading 直接读 react-markdown 透传的 `id`（由 remarkAddHeadingIds 在
+ * parse 阶段写入）。不在 render 里计算 id，避免 React 18 strict mode 双
+ * render 时闭包去重状态被污染。
+ */
+function Heading({ level, id, children, className }: HeadingProps) {
   const anchor = id && level >= 2 ? (
     <a
       href={`#${id}`}
@@ -66,7 +59,7 @@ function Heading({ level, children, className }: HeadingProps) {
 
   if (level === 1) {
     return (
-      <h1 id={id || undefined} className={className}>
+      <h1 id={id} className={className}>
         {children}
         {anchor}
       </h1>
@@ -74,7 +67,7 @@ function Heading({ level, children, className }: HeadingProps) {
   }
   if (level === 2) {
     return (
-      <h2 id={id || undefined} className={className}>
+      <h2 id={id} className={className}>
         {children}
         {anchor}
       </h2>
@@ -82,14 +75,14 @@ function Heading({ level, children, className }: HeadingProps) {
   }
   if (level === 3) {
     return (
-      <h3 id={id || undefined} className={className}>
+      <h3 id={id} className={className}>
         {children}
         {anchor}
       </h3>
     )
   }
   return (
-    <h4 id={id || undefined} className={className}>
+    <h4 id={id} className={className}>
       {children}
       {anchor}
     </h4>
@@ -147,59 +140,41 @@ const baseComponents: Components = {
       </a>
     )
   },
-  h1({ children, ...props }) {
-    return (
-      <Heading
-        level={1}
-        className={(props as { className?: string }).className}
-      >
-        {children}
-      </Heading>
-    )
-  },
-  h2({ children, ...props }) {
-    return (
-      <Heading
-        level={2}
-        className={(props as { className?: string }).className}
-      >
-        {children}
-      </Heading>
-    )
-  },
-  h3({ children, ...props }) {
-    return (
-      <Heading
-        level={3}
-        className={(props as { className?: string }).className}
-      >
-        {children}
-      </Heading>
-    )
-  },
-  h4({ children, ...props }) {
-    return (
-      <Heading
-        level={4}
-        className={(props as { className?: string }).className}
-      >
-        {children}
-      </Heading>
-    )
-  },
+  h1: ({ id, children, className }) => (
+    <Heading level={1} id={id} className={className}>
+      {children}
+    </Heading>
+  ),
+  h2: ({ id, children, className }) => (
+    <Heading level={2} id={id} className={className}>
+      {children}
+    </Heading>
+  ),
+  h3: ({ id, children, className }) => (
+    <Heading level={3} id={id} className={className}>
+      {children}
+    </Heading>
+  ),
+  h4: ({ id, children, className }) => (
+    <Heading level={4} id={id} className={className}>
+      {children}
+    </Heading>
+  ),
 }
 
 export function Markdown({ source, anchorHeadings = true }: MarkdownProps) {
-  const components = useMemo(
-    () => (anchorHeadings ? baseComponents : baseComponents),
+  // 锚点由 remarkAddHeadingIds 写入；anchorHeadings=false 时不挂插件，
+  // 渲染出的 heading 没有 id、也不会显示 "#" 锚点链接。
+  const remarkPlugins = useMemo(
+    () => (anchorHeadings ? [remarkGfm, remarkAddHeadingIds] : [remarkGfm]),
     [anchorHeadings],
   )
 
   return (
     <div className="prose-doc">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        components={components}
+        remarkPlugins={remarkPlugins}
+        components={baseComponents}
       >
         {source}
       </ReactMarkdown>

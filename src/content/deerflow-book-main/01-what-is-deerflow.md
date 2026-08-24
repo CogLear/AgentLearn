@@ -9,8 +9,6 @@
 
 ## 1.1　从名字说起
 
-## 1.1　从名字说起
-
 DeerFlow 的全称是 **Deep Exploration and Efficient Research Flow**，由字节跳动开源，是一个 **Super Agent Harness**——给 AI 智能体提供"运行时基础设施"的开源平台。它编排子智能体（sub-agents）、记忆（memory）、沙箱（sandbox），通过可扩展的技能（skills）让 Agent 几乎能做任何事。
 
 2026 年 2 月 28 日，DeerFlow 2.0 发布当天登顶 GitHub Trending 第一名。

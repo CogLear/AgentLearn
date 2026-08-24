@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { slugify } from '@/lib/slug'
+import { slugify, makeUniqueId } from '@/lib/slug'
 
 interface OutlineProps {
   /** 当前章节的 markdown 源文本 */
@@ -16,12 +16,16 @@ interface Heading {
  * 从 markdown 里抽 H2/H3 作为本页大纲（右侧目录）。
  * - 跳过 fenced code block 内的内容
  * - 中文标题 slugify 后仍保留中文字符
+ * - 对同一 source 内的重复 id 自动加 `-2`/`-3` 后缀，确保 React key 唯一
+ *   （重复 key 会让 reconciler 在跨页切换时漏删 DOM 节点，导致旧页的
+ *   目录项残留在新页的 Outline 里）
  */
 function extractH2H3(source: string): Heading[] {
   const lines = source.split('\n')
   const out: Heading[] = []
   let inFence = false
   const FENCE_RE = /^\s*(```|~~~)/
+  const seen = new Set<string>()
   for (const line of lines) {
     if (FENCE_RE.test(line)) {
       inFence = !inFence
@@ -30,16 +34,19 @@ function extractH2H3(source: string): Heading[] {
     if (inFence) continue
     if (line.startsWith('### ')) {
       const text = line.slice(4).trim()
-      const id = slugify(text)
+      const id = makeUniqueId(slugify(text), seen)
       if (id) out.push({ text, id, level: 3 })
     } else if (line.startsWith('## ')) {
       const text = line.slice(3).trim()
-      const id = slugify(text)
+      const id = makeUniqueId(slugify(text), seen)
       if (id) out.push({ text, id, level: 2 })
     }
   }
   return out
 }
+
+/** 若 id 已被占用，加 `-2`/`-3`/... 后缀，直到拿到未占用的。
+ *  实现已抽到 `lib/slug.ts`，Outline 与 Markdown 共享同一份逻辑。 */
 
 /**
  * 右侧"本页目录"：列出当前页内 H2 与 H3，H3 缩进挂在所属 H2 之下。
@@ -48,6 +55,12 @@ function extractH2H3(source: string): Heading[] {
 export function Outline({ source }: OutlineProps) {
   const headings = useMemo(() => extractH2H3(source), [source])
   const [active, setActive] = useState<string | null>(null)
+
+  // source 切换时（跨页/跨章节）重置 active，避免上一页的 active id
+  // 在新页 Outline 上被错误高亮
+  useEffect(() => {
+    setActive(null)
+  }, [source])
 
   useEffect(() => {
     if (headings.length === 0) return
